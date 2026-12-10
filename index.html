@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="th" data-title-th="สื่อการเรียนการสอน วิชา Internet of Things (IoT)" data-title-en="Teaching Materials: Internet of Things (IoT)">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สื่อการเรียนการสอน วิชา Internet of Things (IoT)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
+<script>!function(){var l=localStorage.getItem('lang');if(l==='en')document.documentElement.lang='en'}()</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main id="main-content" tabindex="-1">
+
+<div class="hero">
+  <h1 class="th-only">สื่อการเรียนการสอน<br>วิชา Internet of Things (IoT)</h1>
+  <h1 class="en-only">Teaching Materials<br>Internet of Things (IoT)</h1>
+  <p style="max-width: 780px; opacity: 1;">
+    <span class="th-only">ไมโครคอนโทรลเลอร์ ESP32 • ภาษา C • เซนเซอร์ • ระบบ Smart Home &amp; Smart Farm</span>
+    <span class="en-only">ESP32 Microcontrollers • C Programming • Sensors • Smart Home &amp; Smart Farm</span>
+    <br>
+    <span style="display:inline-block; margin-top:0.9rem; padding:0.38rem 1.25rem; background:rgba(15,23,42,0.58); border:1.5px solid rgba(251,146,60,0.75); border-radius:999px; font-size:0.98rem; font-weight:600; color:#fed7aa;">
+      <span class="th-only">ผู้สอน: วิภาส วงศ์โสภา (ครูแบงค์)</span>
+      <span class="en-only">Instructor: Wiphat Wongsopa (Kru Bank)</span>
+    </span>
+  </p>
+</div>
+
+<div class="container">
+
+  <!-- หมวดหมู่ 1: พื้นฐานไมโครคอนโทรลเลอร์และภาษา C -->
+  <div class="section">
+    <div class="section-title">
+      <span class="th-only">📚 บทเรียนหลัก</span>
+      <span class="en-only">📚 Core Lessons</span>
+    </div>
+
+    <div class="section-subtitle">
+      <span class="th-only">ไมโครคอนโทรลเลอร์และการเขียนโปรแกรม</span>
+      <span class="en-only">Microcontrollers &amp; Programming</span>
+    </div>
+    <div class="grid-3">
+      <a class="topic-card topic-card-blue" href="esp32-intro.html">
+        <span class="icon">🧠</span>
+        <h3 class="th-only">รู้จักบอร์ด ESP32 และ Arduino</h3>
+        <h3 class="en-only">ESP32 &amp; Arduino Boards</h3>
+        <p class="th-only">โครงสร้างบอร์ด • ขา GPIO • ระบบไฟเลี้ยง 3.3V / 5V</p>
+        <p class="en-only">Board architecture • GPIO pins • 3.3V / 5V power</p>
+      </a>
+      <a class="topic-card topic-card-blue" href="c-programming.html">
+        <span class="icon">💻</span>
+        <h3 class="th-only">พื้นฐานภาษา C สำหรับ IoT</h3>
+        <h3 class="en-only">C Programming for IoT</h3>
+        <p class="th-only">ตัวแปร • เงื่อนไข if-else • ลูป for/while • ฟังก์ชัน</p>
+        <p class="en-only">Variables • if-else conditions • Loops • Functions</p>
+      </a>
+      <a class="topic-card topic-card-blue" href="digital-analog.html">
+        <span class="icon">📶</span>
+        <h3 class="th-only">สัญญาณ Digital, Analog และ PWM</h3>
+        <h3 class="en-only">Digital, Analog &amp; PWM Signals</h3>
+        <p class="th-only">digitalRead/Write • ADC 12-bit • การหรี่ไฟและคุมความเร็ว</p>
+        <p class="en-only">digitalRead/Write • 12-bit ADC • Dimming &amp; speed control</p>
+      </a>
+    </div>
+
+    <div class="section-subtitle">
+      <span class="th-only">เซนเซอร์และอุปกรณ์ควบคุมโหลด</span>
+      <span class="en-only">Sensors &amp; Actuators</span>
+    </div>
+    <div class="grid-3">
+      <a class="topic-card topic-card-blue" href="env-sensors.html">
+        <span class="icon">🌡️</span>
+        <h3 class="th-only">เซนเซอร์วัดสภาพแวดล้อม</h3>
+        <h3 class="en-only">Environmental Sensors</h3>
+        <p class="th-only">อุณหภูมิและความชื้น DHT22 • ความชื้นในดิน • แสง LDR</p>
+        <p class="en-only">Temp &amp; Humidity DHT22 • Soil Moisture • LDR Light</p>
+      </a>
+      <a class="topic-card topic-card-blue" href="relay-control.html">
+        <span class="icon">🧲</span>
+        <h3 class="th-only">การขับรีเลย์และโหลดไฟฟ้า</h3>
+        <h3 class="en-only">Relay &amp; Load Control</h3>
+        <p class="th-only">โมดูลรีเลย์ Optocoupler • Active Low/High • ปั๊มน้ำและหลอดไฟ</p>
+        <p class="en-only">Optocoupler relay module • Active Low/High • Pumps &amp; lamps</p>
+      </a>
+      <a class="topic-card topic-card-blue" href="display-oled.html">
+        <span class="icon">📟</span>
+        <h3 class="th-only">การแสดงผลบนจอ OLED และ LCD</h3>
+        <h3 class="en-only">OLED &amp; LCD Displays</h3>
+        <p class="th-only">การสื่อสาร I2C • จอ OLED 0.96 นิ้ว • แสดงค่าเซนเซอร์</p>
+        <p class="en-only">I2C protocol • 0.96" OLED display • Sensor readout</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- หมวดหมู่ 2: งานปฏิบัติ Smart Home & Smart Farm -->
+  <div class="section">
+    <div class="section-title">
+      <span class="th-only">🧰 ใบงานปฏิบัติและโครงงาน IoT</span>
+      <span class="en-only">🧰 Practical Labs &amp; IoT Projects</span>
+    </div>
+    <div class="grid-3">
+      <a class="topic-card topic-card-teal" href="smart-home.html">
+        <span class="icon">🏠</span>
+        <h3 class="th-only">ระบบบ้านอัจฉริยะ (Smart Home)</h3>
+        <h3 class="en-only">Smart Home System</h3>
+        <p class="th-only">สั่งเปิด-ปิดไฟผ่าน Wi-Fi • ตั้งเวลาอัตโนมัติ • เช็กสถานะโหลด</p>
+        <p class="en-only">Wi-Fi lighting control • Scheduling • Load status</p>
+      </a>
+      <a class="topic-card topic-card-teal" href="smart-farm.html">
+        <span class="icon">🌱</span>
+        <h3 class="th-only">ระบบฟาร์มอัจฉริยะ (Smart Farm)</h3>
+        <h3 class="en-only">Smart Farm System</h3>
+        <p class="th-only">รดน้ำอัตโนมัติตามความชื้นดิน • ควบคุมวาล์วและปั๊มน้ำ</p>
+        <p class="en-only">Auto-irrigation by soil moisture • Valve &amp; pump control</p>
+      </a>
+      <a class="topic-card topic-card-teal" href="cloud-bot.html">
+        <span class="icon">☁️</span>
+        <h3 class="th-only">เชื่อมต่อ Cloud และบอทแจ้งเตือน</h3>
+        <h3 class="en-only">Cloud Dashboard &amp; Alert Bot</h3>
+        <p class="th-only">Blynk Console • Telegram Bot API • ส่งค่าแจ้งเตือนเข้ามือถือ</p>
+        <p class="en-only">Blynk Console • Telegram Bot API • Mobile alerts</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- หมวดหมู่ 3: คลังการเรียนรู้ -->
+  <div class="section">
+    <div class="section-title">
+      <span class="th-only">📥 คลังเอกสารและแบบฝึกหัด</span>
+      <span class="en-only">📥 Resources &amp; Exercises</span>
+    </div>
+    <div class="grid-2">
+      <a class="topic-card topic-card-orange" href="quiz.html">
+        <span class="icon">📝</span>
+        <h3 class="th-only">แบบทดสอบท้ายบท</h3>
+        <h3 class="en-only">Chapter Quizzes</h3>
+        <p class="th-only">ทบทวนความรู้ ESP32 ภาษา C และการต่อวงจรเซนเซอร์</p>
+        <p class="en-only">Review ESP32, C programming, and sensor wiring</p>
+      </a>
+      <a class="topic-card topic-card-green" href="downloads.html">
+        <span class="icon">📄</span>
+        <h3 class="th-only">ดาวน์โหลดใบงาน PDF และโค้ดตัวอย่าง</h3>
+        <h3 class="en-only">Download PDF Labs &amp; Sample Code</h3>
+        <p class="th-only">รวมใบงานปฏิบัติ ผังการต่อสาย และซอร์สโค้ด</p>
+        <p class="en-only">Lab sheets, wiring diagrams, and source code</p>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+</main>
+
+<footer>
+  <strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong>
+  <strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong>
+</footer>
+<script>const CURRENT_PAGE='home';</script>
+<script src="js/nav.js"></script>
+</body>
+</html>
