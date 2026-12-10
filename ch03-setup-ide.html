@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="th" data-title-th="บทที่ 03: เตรียมอุปกรณ์และโปรแกรมให้พร้อม | สื่อการเรียนการสอน IoT" data-title-en="Chapter 03: Hardware & Software Setup | IoT Teaching Materials">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 03: เตรียมอุปกรณ์และโปรแกรมให้พร้อม</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+<script>!function(){var l=localStorage.getItem('lang');if(l==='en')document.documentElement.lang='en'}()</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .diagram-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin: 1.25rem 0;
+    overflow-x: auto;
+    text-align: center;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .diagram-caption {
+    font-size: 0.88rem;
+    color: var(--text-light);
+    margin-top: 0.75rem;
+    font-weight: 500;
+  }
+  .inspector-panel {
+    background: linear-gradient(135deg, #eff6ff, #fff7ed);
+    border: 2px solid #1e3a8a;
+    border-radius: 14px;
+    padding: 1.1rem 1.35rem;
+    margin-top: 1rem;
+    text-align: left;
+  }
+  [data-theme="dark"] .inspector-panel {
+    background: linear-gradient(135deg, #172554, #27170c);
+    border-color: #fb923c;
+  }
+  .marker-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: center;
+    margin-top: 0.9rem;
+  }
+  .marker-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid #1e3a8a;
+    background: var(--card);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .marker-btn:hover, .marker-btn.active {
+    background: #f97316;
+    border-color: #ea580c;
+    color: #fff;
+    transform: scale(1.1);
+  }
+  .url-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: #0f172a;
+    color: #38bdf8;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-family: monospace;
+    font-size: 0.86rem;
+    margin: 0.6rem 0;
+    overflow-x: auto;
+    border: 1px solid #334155;
+  }
+  .copy-btn {
+    background: #f97316;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.35rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .copy-btn:hover { background: #ea580c; }
+  .gpio-group-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .gpio-pill-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+  .pin-chip {
+    display: inline-block;
+    background: #1e3a8a;
+    color: #fff;
+    font-family: monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.18rem 0.55rem;
+    border-radius: 6px;
+    margin: 0.18rem;
+  }
+  .pin-chip.warn { background: #dc2626; }
+  .pin-chip.ok { background: #0f766e; }
+  .svg-hotspot { cursor: pointer; transition: transform 0.15s; }
+  .svg-hotspot:hover circle { fill: #f97316; stroke: #fff; }
+</style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main id="main-content" tabindex="-1">
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <span class="page-header-icon">⚙️</span>
+    <div>
+      <h1 class="th-only">บทที่ 03: เตรียมอุปกรณ์และโปรแกรมให้พร้อม</h1>
+      <h1 class="en-only">Chapter 03: Hardware &amp; Software Setup</h1>
+      <p class="th-only">ส่วนประกอบบอร์ด Arduino Uno และ NodeMCU ESP32, การติดตั้ง Arduino IDE, ESP32 Core, ไดรเวอร์ CP2102 และ COM Port</p>
+      <p class="en-only">Arduino Uno &amp; NodeMCU ESP32 Components, Arduino IDE Installation, ESP32 Core, CP2102 Driver &amp; COM Port Setup</p>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- หัวข้อ 3.1 ส่วนประกอบของบอร์ด Arduino Uno -->
+  <div class="section">
+    <h2 class="section-title">
+      <span class="th-only">3.1 ส่วนประกอบของบอร์ด Arduino Uno (จุด A – Z)</span>
+      <span class="en-only">3.1 Components of the Arduino Uno Board (Points A – Z)</span>
+    </h2>
+    <div class="card">
+      <p class="th-only">
+        บอร์ด <strong>Arduino Uno R3</strong> เป็นบอร์ดมาตรฐานสำหรับผู้เริ่มต้นศึกษาไมโครคอนโทรลเลอร์ ใช้ชิปหลัก <strong>ATmega328P</strong> ทำงานที่แรงดัน 5V คลิกที่ปุ่มตัวอักษร <strong>A – Z</strong> ด้านล่างเพื่อดูหน้าที่ของส่วนประกอบแต่ละจุดบนบอร์ด:
+      </p>
+      <p class="en-only">
+        The <strong>Arduino Uno R3</strong> is the standard beginner microcontroller board powered by the <strong>ATmega328P</strong> at 5V. Click any marker <strong>A – Z</strong> below to inspect each component on the board:
+      </p>
+
+      <div class="diagram-wrap">
+        <svg width="760" height="390" viewBox="0 0 760 390" style="max-width:100%; height:auto;" role="img" aria-label="Realistic Arduino Uno R3 Component Diagram">
+          <defs>
+            <linearGradient id="unoPcb" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0e7490"/>
+              <stop offset="100%" stop-color="#155e75"/>
+            </linearGradient>
+            <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e2e8f0"/>
+              <stop offset="50%" stop-color="#94a3b8"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+          </defs>
+
+          <!-- PCB Shape -->
+          <path d="M 140 55 L 595 55 L 615 75 L 615 315 L 595 335 L 140 335 Z" fill="url(#unoPcb)" stroke="#083344" stroke-width="3"/>
+          <!-- White Silkscreen Outline -->
+          <path d="M 148 63 L 590 63 L 607 80 L 607 310 L 590 327 L 148 327 Z" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+
+          <!-- USB-B Connector (Y) -->
+          <rect x="115" y="92" width="78" height="62" rx="4" fill="url(#metalGrad)" stroke="#475569" stroke-width="2"/>
+          <text x="154" y="127" fill="#1e293b" font-size="11" font-weight="800" text-anchor="middle">USB-B</text>
+
+          <!-- Barrel Power Jack (Z) -->
+          <rect x="115" y="245" width="84" height="58" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+          <rect x="115" y="255" width="14" height="38" fill="#475569"/>
+          <text x="160" y="278" fill="#cbd5e1" font-size="10" font-weight="700" text-anchor="middle">7-12V DC</text>
+
+          <!-- Reset Button (W) -->
+          <rect x="152" y="68" width="24" height="20" rx="3" fill="#cbd5e1" stroke="#475569"/>
+          <circle cx="164" cy="78" r="5" fill="#ef4444"/>
+
+          <!-- Voltage Regulator (X) -->
+          <rect x="210" y="232" width="32" height="38" rx="2" fill="#1e293b" stroke="#64748b"/>
+          <rect x="216" y="224" width="20" height="8" fill="#94a3b8"/>
+
+          <!-- Capacitors -->
+          <circle cx="268" cy="272" r="16" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+          <path d="M 255 262 A 16 16 0 0 1 281 262 Z" fill="#1e293b"/>
+          <circle cx="306" cy="272" r="16" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+          <path d="M 293 262 A 16 16 0 0 1 319 262 Z" fill="#1e293b"/>
+
+          <!-- ATmega16U2 USB-to-TTL (U) -->
+          <rect x="235" y="138" width="30" height="30" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="250" y="156" fill="#e2e8f0" font-size="7" font-weight="700" text-anchor="middle">16U2</text>
+
+          <!-- Crystal Oscillator 16MHz (V) -->
+          <rect x="228" y="185" width="44" height="16" rx="8" fill="url(#metalGrad)" stroke="#475569"/>
+          <text x="250" y="196" fill="#0f172a" font-size="8" font-weight="800" text-anchor="middle">16.000</text>
+
+          <!-- Top Female Headers (SCL, SDA, AREF, GND, D13..D0) -->
+          <rect x="275" y="66" width="135" height="20" rx="2" fill="#0f172a" stroke="#475569"/>
+          <rect x="422" y="66" width="150" height="20" rx="2" fill="#0f172a" stroke="#475569"/>
+          <text x="342" y="98" fill="#fff" font-size="9" font-weight="700" text-anchor="middle">SCL SDA AREF GND 13 12 ~11 ~10 ~9 8</text>
+          <text x="497" y="98" fill="#fff" font-size="9" font-weight="700" text-anchor="middle">7 ~6 ~5 4 ~3 2 TX1 RX0</text>
+
+          <!-- Arduino Logo & Text -->
+          <rect x="360" y="118" width="145" height="44" rx="8" fill="rgba(255,255,255,0.12)" stroke="#fff" stroke-width="1.5"/>
+          <text x="432" y="145" fill="#fff" font-size="20" font-weight="800" text-anchor="middle">∞ UNO</text>
+
+          <!-- Status LEDs (L, TX, RX, ON) -->
+          <rect x="305" y="112" width="14" height="8" rx="2" fill="#facc15"/><text x="295" y="119" fill="#fff" font-size="8" font-weight="700">L</text>
+          <rect x="305" y="142" width="14" height="8" rx="2" fill="#fb923c"/><text x="290" y="149" fill="#fff" font-size="8" font-weight="700">TX</text>
+          <rect x="305" y="155" width="14" height="8" rx="2" fill="#fb923c"/><text x="290" y="162" fill="#fff" font-size="8" font-weight="700">RX</text>
+          <rect x="528" y="135" width="14" height="8" rx="2" fill="#4ade80"/><text x="556" y="142" fill="#fff" font-size="8" font-weight="700">ON</text>
+
+          <!-- Main MCU ATmega328P DIP-28 (Q) -->
+          <rect x="345" y="210" width="215" height="54" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+          <path d="M 345 229 A 8 8 0 0 1 345 245" fill="none" stroke="#94a3b8" stroke-width="2"/>
+          <text x="452" y="241" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">ATMEGA328P-PU (MCU 8-bit 16MHz)</text>
+
+          <!-- ICSP Headers (T & O) -->
+          <rect x="285" y="75" width="16" height="22" fill="#1e293b" stroke="#94a3b8"/>
+          <rect x="572" y="180" width="22" height="30" fill="#1e293b" stroke="#94a3b8"/>
+
+          <!-- Bottom Female Headers (POWER & ANALOG IN) -->
+          <rect x="345" y="304" width="125" height="20" rx="2" fill="#0f172a" stroke="#475569"/>
+          <rect x="482" y="304" width="95" height="20" rx="2" fill="#0f172a" stroke="#475569"/>
+          <text x="407" y="298" fill="#fff" font-size="8.5" font-weight="700" text-anchor="middle">IOREF RST 3.3V 5V GND Vin</text>
+          <text x="529" y="298" fill="#fff" font-size="8.5" font-weight="700" text-anchor="middle">A0 A1 A2 A3 A4 A5</text>
+
+          <!-- Callout Badges Around Board -->
+          <!-- Top Callouts -->
+          <g class="svg-hotspot" onclick="inspectUno('E')"><line x1="295" y1="66" x2="295" y2="28" stroke="#f97316" stroke-width="1.5"/><circle cx="295" cy="22" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="295" y="26" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">E/F</text></g>
+          <g class="svg-hotspot" onclick="inspectUno('D')"><line x1="335" y1="66" x2="335" y2="28" stroke="#f97316" stroke-width="1.5"/><circle cx="335" cy="22" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="335" y="26" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">C/D</text></g>
+          <g class="svg-hotspot" onclick="inspectUno('B')"><line x1="455" y1="66" x2="455" y2="28" stroke="#f97316" stroke-width="1.5"/><circle cx="455" cy="22" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="455" y="26" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">B</text></g>
+          <g class="svg-hotspot" onclick="inspectUno('A')"><line x1="555" y1="66" x2="555" y2="28" stroke="#f97316" stroke-width="1.5"/><circle cx="555" cy="22" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="555" y="26" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">A</text></g>
+
+          <!-- Left Callouts -->
+          <g class="svg-hotspot" onclick="inspectUno('W')"><line x1="152" y1="78" x2="72" y2="78" stroke="#f97316" stroke-width="1.5"/><circle cx="58" cy="78" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="58" y="82" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">W</text></g>
+          <g class="svg-hotspot" onclick="inspectUno('Y')"><line x1="115" y1="123" x2="72" y2="123" stroke="#f97316" stroke-width="1.5"/><circle cx="58" cy="123" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="58" y="127" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">Y</text></g>
+          <g class="svg-hotspot" onclick="inspectUno('U')"><line x1="235" y1="153" x2="72" y2="158" stroke="#f97316" stroke-width="1.5"/><circle cx="58" cy="158" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="58" y="162" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">U</text></g>
+          <g class="svg-hotspot" onclick="inspectUno('V')"><line x1="228" y1="193" x2="72" y2="195" stroke="#f97316" stroke-width="1.5"/><circle cx="58" cy="195" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="58" y="199" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">V</text></g>
+          <g class="svg-hotspot" onclick="inspectUno('X')"><line x1="210" y1="238" x2="72" y2="238" stroke="#f97316" stroke-width="1.5"/><circle cx="58" cy="238" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="58" y="242" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">X</text></g>
+          <g class="svg-hotspot" onclick="inspectUno('Z')"><line x1="115" y1="278" x2="72" y2="278" stroke="#f97316" stroke-width="1.5"/><circle cx="58" cy="278" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="58" y="282" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">Z</text></g>
+
+          <!-- Right Callouts -->
+          <g class="svg-hotspot" onclick="inspectUno('R')"><line x1="319" y1="116" x2="682" y2="95" stroke="#f97316" stroke-width="1.5"/><circle cx="696" cy="95" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="696" y="99" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">R/S</text></g>
+          <g class="svg-hotspot" onclick="inspectUno('P')"><line x1="542" y1="139" x2="682" y2="139" stroke="#f97316" stroke-width="1.5"/><circle cx="696" cy="139" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="696" y="143" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">P</text></g>
+          <g class="svg-hotspot" onclick="inspectUno('O')"><line x1="594" y1="195" x2="682" y2="195" stroke="#f97316" stroke-width="1.5"/><circle cx="696" cy="195" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="696" y="199" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">O</text></g>
+          <g class="svg-hotspot" onclick="inspectUno('Q')"><line x1="560" y1="240" x2="682" y2="245" stroke="#f97316" stroke-width="1.5"/><circle cx="696" cy="245" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="696" y="249" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">Q</text></g>
+
+          <!-- Bottom Callouts -->
+          <g class="svg-hotspot" onclick="inspectUno('J')"><line x1="405" y1="324" x2="405" y2="360" stroke="#f97316" stroke-width="1.5"/><circle cx="405" cy="368" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="405" y="372" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">H–N</text></g>
+          <g class="svg-hotspot" onclick="inspectUno('G')"><line x1="530" y1="324" x2="530" y2="360" stroke="#f97316" stroke-width="1.5"/><circle cx="530" cy="368" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="530" y="372" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">G</text></g>
+        </svg>
+
+        <div class="marker-grid" id="unoMarkerGrid"></div>
+
+        <div class="inspector-panel" id="unoInspector">
+          <strong>📍 จุด Q — ชิป MCU หลัก ATmega328P:</strong>
+          <p style="margin-top:0.3rem;">หน่วยประมวลผล 8-bit ความเร็ว 16 MHz มีหน่วยความจำในตัว (2 KB SRAM + 1 KB EEPROM + 32 KB Flash) และพอร์ตเชื่อมต่อ I/O ครบในชิปเดียว ทำงานที่แรงดันไฟ 1.8–5.5V</p>
+        </div>
+
+        <div class="diagram-caption">
+          <span class="th-only">ภาพที่ 3.1 แผนภาพส่วนประกอบและตำแหน่งขาของบอร์ด Arduino Uno R3 (คลิกตัวอักษร A–Z เพื่อดูคำอธิบาย)</span>
+          <span class="en-only">Figure 3.1 Arduino Uno R3 component &amp; pinout diagram (Click letters A–Z to inspect)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- หัวข้อ 3.2 ส่วนประกอบของบอร์ด NodeMCU ESP32 -->
+  <div class="section">
+    <h2 class="section-title">
+      <span class="th-only">3.2 ส่วนประกอบของบอร์ด NodeMCU ESP32 (จุด A – V)</span>
+      <span class="en-only">3.2 Components of the NodeMCU ESP32 Board (Points A – V)</span>
+    </h2>
+    <div class="card">
+      <p class="th-only">
+        <strong>NodeMCU ESP32 (DOIT ESP32 DevKit V1)</strong> เป็นบอร์ดหลักที่ใช้ในหนังสือเล่มนี้ มาพร้อมชิปโมดูล <strong>ESP-WROOM-32</strong> ซีพียู Dual-Core ความเร็ว 80–240 MHz มี Wi-Fi 802.11n, Bluetooth 4.2/BLE, Deep Sleep Mode และเซนเซอร์สัมผัส (Capacitive Touch) ในตัว คลิกตัวอักษร <strong>A – V</strong> เพื่อสำรวจแต่ละส่วนประกอบ:
+      </p>
+      <p class="en-only">
+        <strong>NodeMCU ESP32 (DOIT ESP32 DevKit V1)</strong> is the primary board used in this course, featuring the <strong>ESP-WROOM-32</strong> Dual-Core module (80–240 MHz), Wi-Fi, Bluetooth 4.2/BLE, Deep Sleep, and built-in Capacitive Touch sensors. Click markers <strong>A – V</strong> below to inspect:
+      </p>
+
+      <div class="diagram-wrap">
+        <svg width="760" height="360" viewBox="0 0 760 360" style="max-width:100%; height:auto;" role="img" aria-label="Realistic NodeMCU ESP32 Component Diagram">
+          <!-- Main Dark PCB -->
+          <rect x="155" y="65" width="445" height="225" rx="14" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+          <!-- Micro USB Port (P) -->
+          <rect x="138" y="145" width="44" height="65" rx="4" fill="url(#metalGrad)" stroke="#475569" stroke-width="2"/>
+          <text x="160" y="181" fill="#0f172a" font-size="9" font-weight="800" text-anchor="middle">USB</text>
+
+          <!-- EN Button (O) & BOOT Button (Q) -->
+          <rect x="168" y="95" width="28" height="24" rx="4" fill="#cbd5e1" stroke="#475569"/>
+          <circle cx="182" cy="107" r="6" fill="#334155"/>
+          <text x="206" y="111" fill="#94a3b8" font-size="9" font-weight="700">EN</text>
+
+          <rect x="168" y="232" width="28" height="24" rx="4" fill="#cbd5e1" stroke="#475569"/>
+          <circle cx="182" cy="244" r="6" fill="#334155"/>
+          <text x="212" y="248" fill="#94a3b8" font-size="9" font-weight="700">BOOT</text>
+
+          <!-- 3.3V LDO Regulator (R) -->
+          <rect x="215" y="102" width="24" height="28" rx="2" fill="#0f172a" stroke="#64748b"/>
+          <text x="227" y="119" fill="#94a3b8" font-size="7" font-weight="700" text-anchor="middle">AMS1117</text>
+
+          <!-- CP2102 USB-to-TTL Chip (S) -->
+          <rect x="255" y="160" width="40" height="40" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="275" y="183" fill="#e2e8f0" font-size="8.5" font-weight="700" text-anchor="middle">CP2102</text>
+
+          <!-- Power LED Red (T) & On-board Blue LED (U) -->
+          <rect x="308" y="128" width="12" height="7" rx="2" fill="#ef4444"/>
+          <text x="325" y="135" fill="#fca5a5" font-size="8" font-weight="700">PWR</text>
+          <rect x="308" y="218" width="12" height="7" rx="2" fill="#3b82f6"/>
+          <text x="325" y="225" fill="#93c5fd" font-size="8" font-weight="700">D2 LED</text>
+
+          <!-- ESP-WROOM-32 Metal Shield (V) -->
+          <rect x="360" y="102" width="180" height="150" rx="6" fill="url(#metalGrad)" stroke="#64748b" stroke-width="2"/>
+          <text x="450" y="165" fill="#0f172a" font-size="14" font-weight="800" text-anchor="middle">ESP-WROOM-32</text>
+          <text x="450" y="184" fill="#334155" font-size="10" font-weight="700" text-anchor="middle">Dual-Core 240MHz • Wi-Fi + BLE</text>
+
+          <!-- 2.4GHz PCB Antenna (N) -->
+          <rect x="540" y="102" width="54" height="150" rx="4" fill="#0f172a" stroke="#475569"/>
+          <path d="M 552 120 H 580 V 135 H 552 V 150 H 580 V 165 H 552 V 180 H 580 V 195 H 552 V 210 H 580" fill="none" stroke="#eab308" stroke-width="3"/>
+          <text x="567" y="236" fill="#fde047" font-size="8.5" font-weight="700" text-anchor="middle">2.4GHz</text>
+
+          <!-- Top & Bottom Pin Strips -->
+          <rect x="215" y="72" width="320" height="16" rx="3" fill="#0f172a" stroke="#eab308"/>
+          <text x="375" y="83" fill="#fde047" font-size="8" font-weight="700" text-anchor="middle">VIN  GND  D13 D12 D14 D27 D26 D25  D33 D32 D35 D34  VN  VP  EN</text>
+
+          <rect x="215" y="266" width="320" height="16" rx="3" fill="#0f172a" stroke="#eab308"/>
+          <text x="375" y="277" fill="#fde047" font-size="8" font-weight="700" text-anchor="middle">3V3  GND  D15 D2 D4  RX2 TX2  D5 D18 D19 D21  RX0 TX0  D22 D23</text>
+
+          <!-- Callout Markers -->
+          <g class="svg-hotspot" onclick="inspectEsp('A')"><line x1="230" y1="72" x2="230" y2="32" stroke="#f97316" stroke-width="1.5"/><circle cx="230" cy="24" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="230" y="28" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">A/B</text></g>
+          <g class="svg-hotspot" onclick="inspectEsp('C')"><line x1="315" y1="72" x2="315" y2="32" stroke="#f97316" stroke-width="1.5"/><circle cx="315" cy="24" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="315" y="28" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">C</text></g>
+          <g class="svg-hotspot" onclick="inspectEsp('D')"><line x1="415" y1="72" x2="415" y2="32" stroke="#f97316" stroke-width="1.5"/><circle cx="415" cy="24" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="415" y="28" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">D</text></g>
+          <g class="svg-hotspot" onclick="inspectEsp('E')"><line x1="485" y1="72" x2="485" y2="32" stroke="#f97316" stroke-width="1.5"/><circle cx="485" cy="24" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="485" y="28" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">E/F</text></g>
+
+          <!-- Left Callouts -->
+          <g class="svg-hotspot" onclick="inspectEsp('R')"><line x1="215" y1="112" x2="88" y2="85" stroke="#f97316" stroke-width="1.5"/><circle cx="74" cy="85" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="74" y="89" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">R</text></g>
+          <g class="svg-hotspot" onclick="inspectEsp('O')"><line x1="168" y1="107" x2="88" y2="128" stroke="#f97316" stroke-width="1.5"/><circle cx="74" cy="128" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="74" y="132" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">O</text></g>
+          <g class="svg-hotspot" onclick="inspectEsp('P')"><line x1="138" y1="177" x2="88" y2="177" stroke="#f97316" stroke-width="1.5"/><circle cx="74" cy="177" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="74" y="181" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">P</text></g>
+          <g class="svg-hotspot" onclick="inspectEsp('Q')"><line x1="168" y1="244" x2="88" y2="225" stroke="#f97316" stroke-width="1.5"/><circle cx="74" cy="225" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="74" y="229" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">Q</text></g>
+          <g class="svg-hotspot" onclick="inspectEsp('S')"><line x1="255" y1="185" x2="88" y2="270" stroke="#f97316" stroke-width="1.5"/><circle cx="74" cy="270" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="74" y="274" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">S</text></g>
+
+          <!-- Right Callouts -->
+          <g class="svg-hotspot" onclick="inspectEsp('V')"><line x1="510" y1="102" x2="670" y2="95" stroke="#f97316" stroke-width="1.5"/><circle cx="684" cy="95" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="684" y="99" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">V</text></g>
+          <g class="svg-hotspot" onclick="inspectEsp('N')"><line x1="594" y1="175" x2="670" y2="175" stroke="#f97316" stroke-width="1.5"/><circle cx="684" cy="175" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="684" y="179" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">N</text></g>
+          <g class="svg-hotspot" onclick="inspectEsp('T')"><line x1="320" y1="221" x2="670" y2="250" stroke="#f97316" stroke-width="1.5"/><circle cx="684" cy="250" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="684" y="254" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">T/U</text></g>
+
+          <!-- Bottom Callouts -->
+          <g class="svg-hotspot" onclick="inspectEsp('G')"><line x1="230" y1="282" x2="230" y2="322" stroke="#f97316" stroke-width="1.5"/><circle cx="230" cy="332" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="230" y="336" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">G/H</text></g>
+          <g class="svg-hotspot" onclick="inspectEsp('I')"><line x1="295" y1="282" x2="295" y2="322" stroke="#f97316" stroke-width="1.5"/><circle cx="295" cy="332" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="295" y="336" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">I/J</text></g>
+          <g class="svg-hotspot" onclick="inspectEsp('K')"><line x1="395" y1="282" x2="395" y2="322" stroke="#f97316" stroke-width="1.5"/><circle cx="395" cy="332" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="395" y="336" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">K/L</text></g>
+          <g class="svg-hotspot" onclick="inspectEsp('M')"><line x1="505" y1="282" x2="505" y2="322" stroke="#f97316" stroke-width="1.5"/><circle cx="505" cy="332" r="13" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="505" y="336" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">M</text></g>
+        </svg>
+
+        <div class="marker-grid" id="espMarkerGrid"></div>
+
+        <div class="inspector-panel" id="espInspector">
+          <strong>📍 จุด V — ชิปหลัก ESP32 (ESP-WROOM-32):</strong>
+          <p style="margin-top:0.3rem;">ไมโครโปรเซสเซอร์ Tensilica Xtensa Dual-Core 32-bit LX6 ความถี่ 80–240 MHz หน่วยความจำ 520 KB SRAM + 4 MB Flash ทำงานที่แรงดัน 2.5–3.6V รองรับ Wi-Fi 802.11 b/g/n และ Bluetooth 2.0 / 4.0 BLE ในตัว</p>
+        </div>
+
+        <div class="diagram-caption">
+          <span class="th-only">ภาพที่ 3.2 แผนภาพส่วนประกอบและตำแหน่งขาของบอร์ด NodeMCU ESP32 (คลิกตัวอักษร A–V เพื่อดูคำอธิบาย)</span>
+          <span class="en-only">Figure 3.2 NodeMCU ESP32 component &amp; pinout diagram (Click letters A–V to inspect)</span>
+        </div>
+      </div>
+
+      <h3 style="margin-top:1.25rem;">
+        <span class="th-only">📌 สรุปการแบ่งกลุ่มขา GPIO ทั้ง 25 ขา ของบอร์ด ESP-WROOM-32</span>
+        <span class="en-only">📌 Classification of the 25 GPIO Pins on ESP-WROOM-32</span>
+      </h3>
+      <div class="gpio-group-grid">
+        <div class="gpio-pill-box">
+          <strong>1. Input Only Pins (4 ขา)</strong>
+          <p style="font-size:0.86rem; color:var(--text-light); margin:0.3rem 0;">กำหนดเป็น Input ได้อย่างเดียว สั่ง Output ไม่ได้ และไม่มี Pull-up ภายใน:</p>
+          <div>
+            <span class="pin-chip warn">GPIO34</span>
+            <span class="pin-chip warn">GPIO35</span>
+            <span class="pin-chip warn">GPIO36 (VP)</span>
+            <span class="pin-chip warn">GPIO39 (VN)</span>
+          </div>
+        </div>
+        <div class="gpio-pill-box">
+          <strong>2. Pins with Internal Pull-up (8 ขา)</strong>
+          <p style="font-size:0.86rem; color:var(--text-light); margin:0.3rem 0;">มีตัวต้านทาน Pull-up ภายใน เรียกใช้คำสั่ง <code>INPUT_PULLUP</code> ได้ทันที:</p>
+          <div>
+            <span class="pin-chip ok">GPIO14</span>
+            <span class="pin-chip ok">GPIO16</span>
+            <span class="pin-chip ok">GPIO17</span>
+            <span class="pin-chip ok">GPIO18</span>
+            <span class="pin-chip ok">GPIO19</span>
+            <span class="pin-chip ok">GPIO21</span>
+            <span class="pin-chip ok">GPIO22</span>
+            <span class="pin-chip ok">GPIO23</span>
+          </div>
+        </div>
+        <div class="gpio-pill-box">
+          <strong>3. Pins without Internal Pull-up (6 ขา)</strong>
+          <p style="font-size:0.86rem; color:var(--text-light); margin:0.3rem 0;">ไม่มี Pull-up ภายใน หากต่อสวิตช์ต้องต่อตัวต้านทาน Pull-up ภายนอกเพิ่ม:</p>
+          <div>
+            <span class="pin-chip">GPIO13</span>
+            <span class="pin-chip">GPIO25</span>
+            <span class="pin-chip">GPIO26</span>
+            <span class="pin-chip">GPIO27</span>
+            <span class="pin-chip">GPIO32</span>
+            <span class="pin-chip">GPIO33</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- หัวข้อ 3.3 และ 3.4 การดาวน์โหลดติดตั้งและหน้าจอ Arduino IDE -->
+  <div class="section">
+    <h2 class="section-title">
+      <span class="th-only">3.3 การดาวน์โหลด ติดตั้ง และส่วนประกอบหน้าจอ Arduino IDE</span>
+      <span class="en-only">3.3 Downloading, Installing &amp; Exploring the Arduino IDE Interface</span>
+    </h2>
+    <div class="card">
+      <h3><span class="th-only">ขั้นตอนการดาวน์โหลดและติดตั้ง Arduino IDE (5 ขั้นตอน)</span><span class="en-only">5 Steps to Install Arduino IDE</span></h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content"><strong>เข้าเว็บไซต์ทางการ:</strong> เปิดเบราว์เซอร์ไปที่ <code>www.arduino.cc</code> แล้วคลิกเมนู <strong>SOFTWARE</strong></div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content"><strong>เลือกรุ่นให้ตรงกับระบบปฏิบัติการ:</strong> สำหรับ Windows แนะนำให้เลือกแบบไฟล์ติดตั้ง <strong>Windows Win 7 and newer (Installer .exe)</strong> เพราะระบบจะติดตั้งไดรเวอร์พื้นฐานของบอร์ดให้พร้อมกัน</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content"><strong>เริ่มดาวน์โหลด:</strong> คลิกปุ่ม <strong>JUST DOWNLOAD</strong> เพื่อดาวน์โหลดไฟล์ติดตั้งลงเครื่อง</div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content"><strong>ติดตั้งโปรแกรม:</strong> ดับเบิลคลิกไฟล์ <code>arduino-x.x.x-windows.exe</code> กด I Agree > Next > Install จนเสร็จสิ้น</div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-content"><strong>เปิดใช้งานโปรแกรม:</strong> ดับเบิลคลิกไอคอน Arduino IDE บนหน้าจอ จะพบหน้าต่างเขียนโค้ดที่มีฟังก์ชันหลัก <code>void setup()</code> และ <code>void loop()</code> พร้อมใช้งาน</div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:1.5rem;">
+        <span class="th-only">รายละเอียดส่วนประกอบต่าง ๆ บนหน้าจอโปรแกรม Arduino IDE (จุด A – I)</span>
+        <span class="en-only">Arduino IDE Window Components (Points A – I)</span>
+      </h3>
+
+      <div class="diagram-wrap">
+        <svg width="760" height="360" viewBox="0 0 760 360" style="max-width:100%; height:auto;" role="img" aria-label="Arduino IDE Interface Diagram">
+          <!-- Window Frame -->
+          <rect x="65" y="38" width="630" height="295" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+          <!-- Title Bar (A) -->
+          <rect x="65" y="38" width="630" height="26" rx="8" fill="#0f172a"/>
+          <text x="115" y="55" fill="#e2e8f0" font-size="11" font-weight="700">Blink | Arduino 1.8.16</text>
+          <text x="665" y="55" fill="#94a3b8" font-size="11" font-weight="700">_  □  ✕</text>
+
+          <!-- Menu Bar (B) -->
+          <rect x="65" y="64" width="630" height="22" fill="#e2e8f0"/>
+          <text x="80" y="79" fill="#0f172a" font-size="11" font-weight="600">File   Edit   Sketch   Tools   Help</text>
+
+          <!-- Toolbar (C) -->
+          <rect x="65" y="86" width="630" height="34" fill="#0f766e"/>
+          <circle cx="90" cy="103" r="11" fill="#14b8a6" stroke="#fff"/><text x="90" y="107" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">✓</text>
+          <circle cx="118" cy="103" r="11" fill="#14b8a6" stroke="#fff"/><text x="118" y="107" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">→</text>
+          <rect x="142" y="93" width="20" height="20" rx="3" fill="#0d9488" stroke="#fff"/><text x="152" y="107" fill="#fff" font-size="10" text-anchor="middle">📄</text>
+          <rect x="168" y="93" width="20" height="20" rx="3" fill="#0d9488" stroke="#fff"/><text x="178" y="107" fill="#fff" font-size="10" text-anchor="middle">↑</text>
+          <rect x="194" y="93" width="20" height="20" rx="3" fill="#0d9488" stroke="#fff"/><text x="204" y="107" fill="#fff" font-size="10" text-anchor="middle">↓</text>
+          <!-- Serial Monitor Icon -->
+          <rect x="655" y="92" width="24" height="22" rx="4" fill="#f97316" stroke="#fff"/><text x="667" y="107" fill="#fff" font-size="11" text-anchor="middle">🔍</text>
+
+          <!-- Tab Bar (D & E) -->
+          <rect x="65" y="120" width="630" height="24" fill="#115e59"/>
+          <rect x="75" y="123" width="68" height="21" rx="3" fill="#ffffff"/>
+          <text x="109" y="137" fill="#0f172a" font-size="10.5" font-weight="700" text-anchor="middle">Blink.ino</text>
+          <rect x="665" y="124" width="18" height="16" rx="2" fill="#cbd5e1"/><text x="674" y="136" fill="#0f172a" font-size="10" font-weight="800" text-anchor="middle">▼</text>
+
+          <!-- Code Editor Area (F) -->
+          <rect x="65" y="144" width="630" height="112" fill="#ffffff"/>
+          <text x="82" y="164" fill="#0284c7" font-family="monospace" font-size="11">void setup() {</text>
+          <text x="98" y="180" fill="#0f172a" font-family="monospace" font-size="11">pinMode(LED_BUILTIN, OUTPUT);  // กำหนดขา LED เป็นเอาต์พุต</text>
+          <text x="82" y="196" fill="#0284c7" font-family="monospace" font-size="11">}</text>
+          <text x="82" y="214" fill="#0284c7" font-family="monospace" font-size="11">void loop() {</text>
+          <text x="98" y="230" fill="#0f172a" font-family="monospace" font-size="11">digitalWrite(LED_BUILTIN, HIGH); delay(1000);</text>
+          <text x="82" y="246" fill="#0284c7" font-family="monospace" font-size="11">}</text>
+
+          <!-- Status Bar (G) -->
+          <rect x="65" y="256" width="630" height="20" fill="#0f766e"/>
+          <text x="80" y="270" fill="#ffffff" font-size="10.5" font-weight="700">Done compiling.</text>
+
+          <!-- Console Output (H) -->
+          <rect x="65" y="276" width="630" height="38" fill="#090e1a"/>
+          <text x="80" y="292" fill="#cbd5e1" font-family="monospace" font-size="9.5">Sketch uses 255604 bytes (24%) of program storage space. Maximum is 1044464 bytes.</text>
+          <text x="80" y="306" fill="#94a3b8" font-family="monospace" font-size="9.5">Global variables use 24636 bytes (32%) of dynamic memory, leaving 55324 bytes...</text>
+
+          <!-- Bottom Board/Port Info Bar (I) -->
+          <rect x="65" y="314" width="630" height="19" rx="4" fill="#1e3a8a"/>
+          <text x="682" y="327" fill="#fde047" font-size="9.5" font-weight="700" text-anchor="end">DOIT ESP32 DEVKIT V1, 80MHz, 115200 on COM4</text>
+
+          <!-- Callout Markers A-I -->
+          <g class="svg-hotspot" onclick="inspectIde('A')"><line x1="155" y1="38" x2="155" y2="18" stroke="#f97316" stroke-width="1.5"/><circle cx="155" cy="14" r="12" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="155" y="18" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">A</text></g>
+          <g class="svg-hotspot" onclick="inspectIde('C')"><line x1="350" y1="86" x2="350" y2="18" stroke="#f97316" stroke-width="1.5"/><circle cx="350" cy="14" r="12" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="350" y="18" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">C</text></g>
+          <g class="svg-hotspot" onclick="inspectIde('B')"><line x1="65" y1="75" x2="30" y2="75" stroke="#f97316" stroke-width="1.5"/><circle cx="20" cy="75" r="12" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="20" y="79" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">B</text></g>
+          <g class="svg-hotspot" onclick="inspectIde('D')"><line x1="75" y1="132" x2="30" y2="132" stroke="#f97316" stroke-width="1.5"/><circle cx="20" cy="132" r="12" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="20" y="136" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">D</text></g>
+          <g class="svg-hotspot" onclick="inspectIde('F')"><line x1="65" y1="200" x2="30" y2="200" stroke="#f97316" stroke-width="1.5"/><circle cx="20" cy="200" r="12" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="20" y="204" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">F</text></g>
+          <g class="svg-hotspot" onclick="inspectIde('G')"><line x1="65" y1="266" x2="30" y2="266" stroke="#f97316" stroke-width="1.5"/><circle cx="20" cy="266" r="12" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="20" y="270" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">G</text></g>
+          <g class="svg-hotspot" onclick="inspectIde('H')"><line x1="65" y1="296" x2="30" y2="305" stroke="#f97316" stroke-width="1.5"/><circle cx="20" cy="305" r="12" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="20" y="309" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">H</text></g>
+          <g class="svg-hotspot" onclick="inspectIde('E')"><line x1="683" y1="132" x2="725" y2="132" stroke="#f97316" stroke-width="1.5"/><circle cx="737" cy="132" r="12" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="737" y="136" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">E</text></g>
+          <g class="svg-hotspot" onclick="inspectIde('I')"><line x1="695" y1="323" x2="725" y2="323" stroke="#f97316" stroke-width="1.5"/><circle cx="737" cy="323" r="12" fill="#1e3a8a" stroke="#f97316" stroke-width="2"/><text x="737" y="327" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">I</text></g>
+        </svg>
+
+        <div class="marker-grid" id="ideMarkerGrid"></div>
+
+        <div class="inspector-panel" id="ideInspector">
+          <strong>📍 จุด C — แถบปุ่มคำสั่งลัด (Toolbar):</strong>
+          <p style="margin-top:0.3rem;">ประกอบด้วยปุ่ม <strong>Verify (✓)</strong> ตรวจสอบและ Compile โค้ด, <strong>Upload (→)</strong> อัปโหลดโค้ดลงบอร์ด, <strong>New</strong> สร้างไฟล์ใหม่, <strong>Open</strong> เปิดไฟล์งาน, <strong>Save</strong> บันทึก และ <strong>Serial Monitor</strong> (มุมขวา) สำหรับดูค่าที่บอร์ดส่งกลับมา</p>
+        </div>
+
+        <div class="diagram-caption">
+          <span class="th-only">ภาพที่ 3.3 ส่วนประกอบหน้าต่างโปรแกรม Arduino IDE (คลิกตัวอักษร A–I เพื่อดูหน้าที่แต่ละส่วน)</span>
+          <span class="en-only">Figure 3.3 Arduino IDE window layout (Click letters A–I to inspect each section)</span>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <strong>🌐 ทางเลือกเสริม: Arduino Web Editor (<code>create.arduino.cc/editor</code>)</strong>
+        <ul class="content-list" style="margin-top:0.4rem;">
+          <li><strong>ข้อดี:</strong> เขียนโค้ด Compile และอัปโหลดลงบอร์ดผ่านเว็บเบราว์เซอร์ได้ทันทีโดยไม่ต้องติดตั้งโปรแกรมหลัก (ติดตั้งเฉพาะปลั๊กอิน <em>Arduino Create Agent</em> ครั้งแรก) พกพาไปใช้เครื่องไหนก็ได้</li>
+          <li><strong>ข้อเสีย:</strong> จำเป็นต้องเชื่อมต่ออินเทอร์เน็ตตลอดเวลาที่ใช้งาน</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- หัวข้อ 3.4 การติดตั้งชุดพัฒนา Arduino core ของบอร์ด ESP32 -->
+  <div class="section">
+    <h2 class="section-title">
+      <span class="th-only">3.4 การติดตั้งชุดพัฒนา Arduino Core สำหรับบอร์ด ESP32</span>
+      <span class="en-only">3.4 Installing the Arduino Core for ESP32</span>
+    </h2>
+    <div class="card">
+      <p class="th-only">
+        บอร์ดตระกูล <strong>Arduino Uno</strong> มีชุดพัฒนา (Arduino AVR Boards) ติดตั้งมาให้พร้อมกับโปรแกรมอยู่แล้ว แต่สำหรับ <strong>NodeMCU ESP32</strong> เราต้องติดตั้งชุดพัฒนาเพิ่มเติมตามขั้นตอนต่อไปนี้:
+      </p>
+      <p class="en-only">
+        Standard <strong>Arduino Uno</strong> boards come pre-installed under Arduino AVR Boards, whereas <strong>NodeMCU ESP32</strong> requires adding the Espressif board package:
+      </p>
+
+      <div class="formula-box">
+        <strong>🔗 ลิงก์สำหรับติดตั้ง ESP32 Board Manager (กดปุ่ม Copy ไปวางได้ทันที):</strong>
+        <div style="margin-top:0.5rem;">
+          <small><strong>1. Stable Release Link (รุ่นเสถียร แนะนำสำหรับทั่วไป):</strong></small>
+          <div class="url-box">
+            <span id="urlStable">https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json</span>
+            <button type="button" class="copy-btn" onclick="copyUrl('urlStable', this)">Copy URL</button>
+          </div>
+          <small><strong>2. Development Release Link (สำหรับชิปรุ่นใหม่ เช่น ESP32-S2 / ESP32-C3):</strong></small>
+          <div class="url-box">
+            <span id="urlDev">https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_dev_index.json</span>
+            <button type="button" class="copy-btn" onclick="copyUrl('urlDev', this)">Copy URL</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="steps" style="margin-top:1.25rem;">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content"><strong>คัดลอก URL:</strong> กดปุ่ม <strong>Copy URL</strong> ของชุด <em>Stable release</em> ด้านบน (หรือดูจากหน้า GitHub <code>github.com/espressif/arduino-esp32</code>)</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content"><strong>เปิดหน้าตั้งค่า Preferences:</strong> ในโปรแกรม Arduino IDE ไปที่เมนู <strong>File &gt; Preferences</strong></div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content"><strong>วาง URL ลงในช่อง Additional Boards Manager URLs:</strong> หากมี URL เดิมอยู่แล้ว (เช่นของ ESP8266) ให้คลิกปุ่มไอคอนหน้าต่างด้านหลังช่อง แล้ววาง URL ของ ESP32 เพิ่มขึ้นบรรทัดใหม่ จากนั้นกด <strong>OK</strong></div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content"><strong>เปิด Boards Manager:</strong> คลิกเมนู <strong>Tools &gt; Board &gt; Boards Manager...</strong></div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-content"><strong>ค้นหาและติดตั้ง:</strong> พิมพ์คำว่า <code>esp32</code> ในช่องค้นหา จะพบแพ็กเกจ <strong>esp32 by Espressif Systems</strong> คลิกปุ่ม <strong>Install</strong> รอจนดาวน์โหลดเสร็จแล้วกด <strong>Close</strong></div>
+        </div>
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-content"><strong>เลือกรุ่นบอร์ดใช้งาน:</strong> ไปที่ <strong>Tools &gt; Board &gt; ESP32 Arduino</strong> แล้วคลิกเลือก <strong>DOIT ESP32 DEVKIT V1</strong></div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <strong>💡 เทคนิคติดตั้ง Arduino Core แบบออฟไลน์ (Copy &amp; Paste) สำหรับห้องคอมพิวเตอร์:</strong>
+        <p style="margin-top:0.35rem;">เมื่อติดตั้งแพ็กเกจ <code>esp32</code> บนเครื่องต้นแบบสำเร็จแล้ว สามารถเข้าไปที่โฟลเดอร์ <code>C:\Users\&lt;ชื่อผู้ใช้&gt;\AppData\Local\Arduino15\packages</code> แล้วคัดลอกโฟลเดอร์ <strong><code>esp32</code></strong> ไปวางในพาธเดียวกันของเครื่องคอมพิวเตอร์เครื่องอื่น (พร้อมวาง URL ใน Preferences) ก็จะใช้งานบอร์ด ESP32 ได้ทันทีโดยไม่ต้องต่ออินเทอร์เน็ตดาวน์โหลดใหม่ทุกเครื่อง</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- หัวข้อ 3.5 และ 3.6 ไดรเวอร์และการเลือก COM Port -->
+  <div class="section">
+    <h2 class="section-title">
+      <span class="th-only">3.5 การติดตั้งไดรเวอร์ (CP2102) และการเลือกพอร์ต (COM Port)</span>
+      <span class="en-only">3.5 Installing the CP2102 Driver &amp; Selecting the COM Port</span>
+    </h2>
+    <div class="card">
+      <p class="th-only">
+        บอร์ด <strong>DOIT ESP32 DevKit V1</strong> ใช้ชิปแปลงสัญญาณ USB เป็น Serial เบอร์ <strong>CP2102 (Silicon Labs)</strong> หากเสียบสาย USB แล้วคอมพิวเตอร์ยังไม่พบพอร์ต ให้ติดตั้งไดรเวอร์และตรวจสอบพอร์ตตามขั้นตอนดังนี้:
+      </p>
+      <p class="en-only">
+        The <strong>DOIT ESP32 DevKit V1</strong> uses the <strong>Silicon Labs CP2102</strong> USB-to-UART bridge chip. If Windows does not automatically detect the board, install the driver and verify the COM port:
+      </p>
+
+      <div class="diagram-wrap">
+        <svg width="760" height="230" viewBox="0 0 760 230" style="max-width:100%; height:auto;" role="img" aria-label="Device Manager and Arduino IDE Port Selection">
+          <!-- Left Window: Device Manager -->
+          <rect x="18" y="18" width="345" height="190" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="18" y="18" width="345" height="26" rx="8" fill="#1e3a8a"/>
+          <text x="32" y="35" fill="#fff" font-size="11" font-weight="700">1. Device Manager (พิมพ์ devmgmt.msc)</text>
+          <text x="36" y="65" fill="#334155" font-size="11">▸ Network adapters</text>
+          <text x="36" y="86" fill="#0f172a" font-size="11" font-weight="700">▾ Ports (COM &amp; LPT)</text>
+          <rect x="46" y="95" width="302" height="28" rx="6" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+          <text x="56" y="113" fill="#ea580c" font-size="10.5" font-weight="800">🔌 Silicon Labs CP210x USB to UART Bridge (COM4)</text>
+          <text x="36" y="144" fill="#334155" font-size="11">▸ Print queues</text>
+          <text x="36" y="164" fill="#334155" font-size="11">▸ Universal Serial Bus controllers</text>
+          <text x="36" y="190" fill="#0f766e" font-size="10.5" font-weight="700">✓ จำหมายเลข COM Port ที่ปรากฏ (เช่น COM4)</text>
+
+          <!-- Arrow -->
+          <path d="M 372 110 L 396 110" stroke="#f97316" stroke-width="3"/>
+          <polygon points="396,104 408,110 396,116" fill="#f97316"/>
+
+          <!-- Right Window: Arduino IDE Tools Menu -->
+          <rect x="415" y="18" width="328" height="190" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="415" y="18" width="328" height="26" rx="8" fill="#0f766e"/>
+          <text x="428" y="35" fill="#fff" font-size="11" font-weight="700">2. Arduino IDE → เมนู Tools</text>
+          <text x="432" y="66" fill="#334155" font-size="11">Serial Monitor (Ctrl+Shift+M)</text>
+          <rect x="426" y="76" width="305" height="26" rx="5" fill="#eff6ff" stroke="#3b82f6"/>
+          <text x="434" y="93" fill="#1e3a8a" font-size="10.5" font-weight="700">Board: "DOIT ESP32 DEVKIT V1"  ▸</text>
+          <text x="432" y="120" fill="#64748b" font-size="10.5">Upload Speed: "921600"</text>
+          <rect x="426" y="130" width="180" height="26" rx="5" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+          <text x="434" y="147" fill="#ea580c" font-size="10.5" font-weight="800">Port: "COM4"  ▸</text>
+          <rect x="614" y="130" width="115" height="26" rx="5" fill="#f97316"/>
+          <text x="671" y="147" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle">✓ COM4</text>
+          <text x="432" y="186" fill="#0f766e" font-size="10.5" font-weight="700">✓ พร้อมเขียนและอัปโหลดโค้ดลงบอร์ด!</text>
+        </svg>
+        <div class="diagram-caption">
+          <span class="th-only">ภาพที่ 3.4 การตรวจสอบหมายเลข COM Port ใน Device Manager และการเลือกบอร์ดกับพอร์ตใน Arduino IDE</span>
+          <span class="en-only">Figure 3.4 Checking the COM port in Device Manager and selecting Board &amp; Port in Arduino IDE</span>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content"><strong>ดาวน์โหลดไดรเวอร์ CP2102:</strong> เข้าไปที่ <code>www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers</code> ดาวน์โหลดไฟล์ <code>CP210x_Universal_Windows_Driver.zip</code> แล้วแตกไฟล์</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content"><strong>รันตัวติดตั้ง:</strong> ดับเบิลคลิกไฟล์ <code>CP210xVCPInstaller_x64.exe</code> (สำหรับ Windows 64-bit) คลิก <strong>Next</strong> จนเสร็จแล้วกด <strong>Finish</strong></div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content"><strong>ตรวจสอบพอร์ตใน Device Manager:</strong> กดปุ่ม <strong>Windows + R</strong> พิมพ์ <code>devmgmt.msc</code> กด Enter คลิกขยายหัวข้อ <strong>Ports (COM &amp; LPT)</strong> จะเห็นชื่อ <code>Silicon Labs CP210x USB to UART Bridge (COMx)</code></div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content"><strong>เลือกพอร์ตใน Arduino IDE:</strong> เปิด Arduino IDE ไปที่ <strong>Tools &gt; Port</strong> แล้วคลิกเลือกหมายเลข <strong>COMx</strong> ที่ตรงกับบอร์ดเป็นอันเสร็จสมบูรณ์</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ปุ่มนำทาง -->
+  <div class="page-nav">
+    <a href="ch02-iot-boards.html">← <span class="th-only">บทที่ 02: บอร์ดสำหรับการพัฒนา IoT</span><span class="en-only">Chapter 02: IoT Development Boards</span></a>
+    <a href="ch04-upload-serial.html" class="next"><span class="th-only">บทที่ 04: การทดสอบและอัปโหลดโปรแกรม</span><span class="en-only">Chapter 04: Testing &amp; Uploading Code</span> →</a>
+  </div>
+
+</div>
+</main>
+
+<footer>
+  <strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong>
+  <strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong>
+</footer>
+<script>
+const CURRENT_PAGE = 'ch03';
+
+const unoData = {
+  A: ['จุด A — ขา RX / TX (D0 / D1)', 'เป็นทั้งขาดิจิทัล Input/Output และขาที่ใช้รับ-ส่งข้อมูลแบบอนุกรม (Serial) กับคอมพิวเตอร์หรือโมดูลอื่น'],
+  B: ['จุด B — ขาดิจิทัล D2 – D13 (PWM & SPI)', 'ขาดิจิทัลเป็นได้ทั้ง Input และ Output ขาที่มีเครื่องหมาย (~) คือ D3, D5, D6, D9, D10, D11 สามารถส่งสัญญาณ PWM ได้ และขา D10–D13 ใช้สื่อสารผ่านบัส SPI'],
+  C: ['จุด C — ขากราวด์ (GND)', 'ขากราวด์ (Ground 0V) ของวงจร'],
+  D: ['จุด D — ขา AREF', 'ใช้อ้างอิงระดับแรงดันไฟฟ้าสูงสุดให้กับขา Analog Input (A0–A5)'],
+  E: ['จุด E — ขา SDA (I2C Data)', 'ใช้รับ-ส่งข้อมูลกับโมดูลอื่นผ่านอินเทอร์เฟส I2C (มีเฉพาะรุ่น Uno R3 ขึ้นไป)'],
+  F: ['จุด F — ขา SCL (I2C Clock)', 'ใช้ส่งสัญญาณนาฬิกาควบคุมจังหวะการรับ-ส่งข้อมูลผ่านบัส I2C'],
+  G: ['จุด G — ขา Analog Input (A0 – A5)', 'รับสัญญาณแอนะล็อกจากเซนเซอร์ (0–5V) เพื่อแปลงเป็นค่าดิจิทัลด้วยวงจร ADC 10-bit (0–1023)'],
+  H: ['จุด H — ขา Vin', 'ขาสำหรับรับไฟเลี้ยงจากแหล่งจ่ายภายนอกเพื่อจ่ายให้บอร์ดและอุปกรณ์เชื่อมต่ออื่น ๆ'],
+  I: ['จุด I — ขากราวด์ (GND)', 'ขากราวด์ (Ground) ในโซนภาคจ่ายไฟ (POWER)'],
+  J: ['จุด J — ขาไฟเลี้ยง 5V', 'จ่ายแรงดันไฟคงที่ +5V ออกไปเลี้ยงเซนเซอร์หรือโมดูลภายนอก'],
+  K: ['จุด K — ขาไฟเลี้ยง 3.3V', 'จ่ายแรงดันไฟคงที่ +3.3V (กระแสสูงสุดประมาณ 50 mA)'],
+  L: ['จุด L — ขา RESET', 'ใช้ต่อสวิตช์ภายนอกเพื่อรีเซ็ตให้บอร์ดเริ่มทำงานโปรแกรมใหม่ (ทำงานแบบ Active Low)'],
+  M: ['จุด M — ขา IOREF', 'บอกระดับแรงดันลอจิกที่บอร์ดทำงานอยู่ (5V สำหรับ Uno) เพื่อให้บอร์ดเสริม (Shield) ปรับตัวได้ถูกต้อง'],
+  N: ['จุด N — ขาว่าง (Not Connected)', 'ไม่มีการเชื่อมต่อวงจรภายใน (สำรองไว้สำหรับ Shield รุ่นอนาคต)'],
+  O: ['จุด O — ขั้วต่อ ICSP (สำหรับ ATmega328P)', 'ใช้โปรแกรมชิปผ่านบัส SPI โดยตรงหรือเชื่อมต่อกับ Arduino Shield'],
+  P: ['จุด P — หลอดไฟ Power LED (ON)', 'แสดงสถานะว่าบอร์ดได้รับไฟเลี้ยงและพร้อมทำงาน'],
+  Q: ['จุด Q — ชิป MCU หลัก ATmega328P', 'หน่วยประมวลผล 8-bit ความเร็ว 16 MHz มีหน่วยความจำ (2 KB SRAM + 1 KB EEPROM + 32 KB Flash) และพอร์ต I/O ครบในชิปเดียว ทำงานที่แรงดัน 1.8–5.5V'],
+  R: ['จุด R — หลอดไฟ LED บนบอร์ด (ขา D13)', 'เชื่อมต่อกับขา D13 ใช้ทดสอบโปรแกรมไฟกะพริบ (Blink) ได้ทันทีโดยไม่ต้องต่อ LED ภายนอก'],
+  S: ['จุด S — หลอดไฟ TX และ RX LED', 'กะพริบแสดงสถานะขณะบอร์ดกำลังส่งข้อมูล (TX) หรือรับข้อมูล (RX) ผ่านพอร์ต USB'],
+  T: ['จุด T — ขั้วต่อ ICSP (สำหรับชิป USB)', 'ใช้โปรแกรมเฟิร์มแวร์ให้กับชิปแปลงสัญญาณ USB ATmega16U2'],
+  U: ['จุด U — ชิป USB to TTL Converter (ATmega16U2)', 'แปลงข้อมูลจากพอร์ต USB ของคอมพิวเตอร์ให้เป็นสัญญาณ Serial (UART) ส่งไปยังชิปหลัก ATmega328P เพื่ออัปโหลดโค้ด'],
+  V: ['จุด V — Crystal Oscillator 16 MHz', 'ตัวกำเนิดความถี่สัญญาณนาฬิกา 16 MHz กำหนดจังหวะการทำงานของไมโครคอนโทรลเลอร์'],
+  W: ['จุด W — ปุ่มกด RESET', 'กดเพื่อรีสตาร์ตการทำงานของโปรแกรมบนบอร์ดใหม่ตั้งแต่ต้น'],
+  X: ['จุด X — ชิป Voltage Regulator', 'ไอซีควบคุมและรักษาระดับแรงดันไฟ +5V บนบอร์ดให้คงที่เมื่อรับไฟจากแจ็ค DC'],
+  Y: ['จุด Y — พอร์ต USB-B', 'ใช้เสียบสาย USB เชื่อมต่อกับคอมพิวเตอร์เพื่อจ่ายไฟ 5V อัปโหลดโค้ด และส่งข้อมูล Serial'],
+  Z: ['จุด Z — รูเสียบแจ็คไฟเลี้ยงภายนอก (Power Jack)', 'รับไฟตรงจากอะแดปเตอร์หรือแบตเตอรี่ (แนะนำ 7–12V DC)']
+};
+
+const espData = {
+  A: ['จุด A — ขา VIN', 'รับไฟเข้าจากแหล่งจ่ายภายนอก (+5V) เพื่อจ่ายไฟให้บอร์ดและอุปกรณ์อื่น ๆ'],
+  B: ['จุด B — ขากราวด์ (GND)', 'ขากราวด์ (Ground 0V) ของระบบ'],
+  C: ['จุด C — ขา D13, D12, D14, D27, D26 และ D25', 'เป็นได้ทั้ง Digital GPIO, Analog Input (ADC), Capacitive Touch และบัส HSPI โดยขา D25 และ D26 ยังทำหน้าที่เป็นขา DAC (Analog Output) จ่ายแรงดันแอนะล็อกได้ด้วย'],
+  D: ['จุด D — ขา D33, D32, D35 และ D34', 'เป็นขา GPIO และ ADC โดย D32/D33 รองรับ Touch Sensor ด้วย ส่วนขา D34 และ D35 กำหนดสถานะเป็น Input ได้เท่านั้น'],
+  E: ['จุด E — ขา VN (GPIO39) และ VP (GPIO36)', 'เป็นขา GPIO และ ADC ความแม่นยำสูง (รองรับภาคขยายสัญญาณรบกวนต่ำ) กำหนดสถานะเป็น Input ได้เท่านั้น'],
+  F: ['จุด F — ขา EN (Enable)', 'ควบคุมการเปิดทำงานของโมดูล ESP32 (ทำงานแบบ Active High)'],
+  G: ['จุด G — ขาไฟเลี้ยง 3V3', 'จ่ายแรงดันไฟคงที่ +3.3V ที่ปรับลดแรงดันมาจากไอซี Regulator บนบอร์ด'],
+  H: ['จุด H — ขากราวด์ (GND)', 'ขากราวด์ (Ground) ฝั่งล่างของบอร์ด'],
+  I: ['จุด I — ขา D15, D2 และ D4', 'เป็นขา GPIO, ADC, บัส HSPI และรองรับเซนเซอร์สัมผัส Capacitive Touch'],
+  J: ['จุด J — ขา RX2 (GPIO16) และ TX2 (GPIO17)', 'นอกจากเป็นขา GPIO แล้วยังทำหน้าที่เป็นพอร์ต UART2 สำหรับรับ-ส่งข้อมูลอนุกรมกับอุปกรณ์อื่น'],
+  K: ['จุด K — ขา D5, D18, D19 และ D21', 'รองรับการสื่อสารความเร็วสูง VSPI และขา D21 ทำหน้าที่เป็นขา SDA ของบัส I2C'],
+  L: ['จุด L — ขา RX0 (GPIO3) และ TX0 (GPIO1)', 'พอร์ต UART0 หลักที่เชื่อมต่อกับชิปแปลงสัญญาณ USB สำหรับอัปโหลดโค้ดและ Serial Monitor'],
+  M: ['จุด M — ขา D22 และ D23', 'ขา D22 ทำหน้าที่เป็นขา SCL ของบัส I2C และขา D23 เป็นขา MOSI ของบัส VSPI'],
+  N: ['จุด N — สายอากาศ 2.4 GHz (PCB Antenna)', 'สายอากาศบนแผ่นปริ้นต์สำหรับรับ-ส่งสัญญาณ Wi-Fi และ Bluetooth ย่านความถี่ 2.4 GHz'],
+  O: ['จุด O — ปุ่มกด EN', 'ปุ่มรีเซ็ตบอร์ด (Reset) เพื่อเริ่มรันโปรแกรมใหม่'],
+  P: ['จุด P — พอร์ต Micro USB', 'ใช้เสียบสาย Micro USB เพื่อจ่ายไฟเลี้ยง 5V และอัปโหลดโปรแกรมจากคอมพิวเตอร์'],
+  Q: ['จุด Q — ปุ่มกด BOOT', 'ใช้กดค้างไว้ในจังหวะอัปโหลดโปรแกรม (สำหรับบอร์ดบางรุ่นที่ไม่ได้เข้าโหมด Flash อัตโนมัติ)'],
+  R: ['จุด R — ชิป 3.3V LDO Voltage Regulator', 'แปลงแรงดันไฟ 5V จากพอร์ต USB หรือ VIN ให้เหลือ 3.3V คงที่เพื่อเลี้ยงชิป ESP32'],
+  S: ['จุด S — ชิป USB to TTL Converter (CP2102)', 'ชิปจากค่าย Silicon Labs ทำหน้าที่แปลงข้อมูล USB เป็นสัญญาณ Serial เพื่อสื่อสารระหว่างคอมพิวเตอร์กับ ESP32'],
+  T: ['จุด T — Power LED (หลอดไฟสีแดง)', 'ติดสว่างเมื่อบอร์ดมีไฟเลี้ยง 3.3V พร้อมทำงาน'],
+  U: ['จุด U — On-Board LED (หลอดไฟสีฟ้า ขา D2)', 'หลอดไฟที่เชื่อมต่ออยู่กับขา GPIO2 ใช้ทดสอบโปรแกรมไฟกะพริบได้ทันที'],
+  V: ['จุด V — ชิปหลัก ESP32 (ESP-WROOM-32)', 'ไมโครโปรเซสเซอร์ Tensilica Xtensa Dual-Core 32-bit LX6 ความถี่ 80–240 MHz หน่วยความจำ 520 KB SRAM + 4 MB Flash ทำงานที่ 2.5–3.6V มี Wi-Fi 802.11 b/g/n และ Bluetooth 2.0/4.0 BLE ในตัว']
+};
+
+const ideData = {
+  A: ['จุด A — แถบชื่อไฟล์และเวอร์ชันโปรแกรม', 'แสดงชื่อไฟล์ Sketchbook ที่กำลังเปิดอยู่ (เช่น Blink) และเวอร์ชันของโปรแกรม Arduino IDE'],
+  B: ['จุด B — แถบเมนูคำสั่งหลัก (Menu Bar)', 'รวมคำสั่งจัดการไฟล์ แก้ไขโค้ด เพิ่มไลบรารี (Sketch) และตั้งค่าบอร์ด/พอร์ต (Tools)'],
+  C: ['จุด C — แถบปุ่มคำสั่งลัด (Toolbar)', 'ปุ่ม Verify (ตรวจสอบ/Compile โค้ด), Upload (อัปโหลดลงบอร์ด), New, Open, Save และปุ่มเปิด Serial Monitor ทางขวาสุด'],
+  D: ['จุด D — แท็บเขียนโค้ด (Code Tabs)', 'แสดงชื่อไฟล์โค้ดที่เปิดใช้งานอยู่ สามารถแยกโค้ดออกเป็นหลายแท็บเพื่อง่ายต่อการจัดการโปรเจกต์ใหญ่'],
+  E: ['จุด E — ปุ่มจัดการแท็บ', 'คลิกเพื่อเพิ่มแท็บใหม่ เปลี่ยนชื่อ ลบแท็บ หรือสลับไปยังแท็บโค้ดที่ต้องการ'],
+  F: ['จุด F — พื้นที่เขียนโค้ดโปรแกรม (Editor)', 'พื้นที่พิมพ์คำสั่งภาษา C/C++ และจะไฮไลต์แถบสีแจ้งเตือนเมื่อตรวจพบบรรทัดที่เขียนโค้ดผิดไวยากรณ์'],
+  G: ['จุด G — แถบแจ้งสถานะการทำงาน (Status Bar)', 'แจ้งผลลัพธ์สั้น ๆ เช่น Compiling sketch..., Done compiling หรือ Done uploading (หากโค้ดผิดจะขึ้นแถบสีส้ม)'],
+  H: ['จุด H — หน้าต่างแสดงรายละเอียดและข้อผิดพลาด (Console)', 'แสดงปริมาณหน่วยความจำ Flash และ RAM ที่โค้ดใช้ไป รวมถึงข้อความแจ้งเตือน Error อย่างละเอียด'],
+  I: ['จุด I — แถบแสดงข้อมูลบอร์ดและ COM Port', 'แสดงชื่อบอร์ดที่เลือกไว้ ความเร็วสัญญาณ และหมายเลขพอร์ต COM ที่กำลังเชื่อมต่ออยู่มุมขวาล่าง']
+};
+
+function buildButtons(containerId, dataObj, handlerName) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  Object.keys(dataObj).forEach(key => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'marker-btn';
+    btn.textContent = key;
+    btn.onclick = () => window[handlerName](key);
+    el.appendChild(btn);
+  });
+}
+
+function inspectUno(key) {
+  const item = unoData[key];
+  if (!item) return;
+  document.getElementById('unoInspector').innerHTML = '<strong>📍 ' + item[0] + ':</strong><p style="margin-top:0.3rem;">' + item[1] + '</p>';
+  document.querySelectorAll('#unoMarkerGrid .marker-btn').forEach(b => b.classList.toggle('active', b.textContent === key));
+}
+
+function inspectEsp(key) {
+  const item = espData[key];
+  if (!item) return;
+  document.getElementById('espInspector').innerHTML = '<strong>📍 ' + item[0] + ':</strong><p style="margin-top:0.3rem;">' + item[1] + '</p>';
+  document.querySelectorAll('#espMarkerGrid .marker-btn').forEach(b => b.classList.toggle('active', b.textContent === key));
+}
+
+function inspectIde(key) {
+  const item = ideData[key];
+  if (!item) return;
+  document.getElementById('ideInspector').innerHTML = '<strong>📍 ' + item[0] + ':</strong><p style="margin-top:0.3rem;">' + item[1] + '</p>';
+  document.querySelectorAll('#ideMarkerGrid .marker-btn').forEach(b => b.classList.toggle('active', b.textContent === key));
+}
+
+function copyUrl(spanId, btn) {
+  const text = document.getElementById(spanId).textContent.trim();
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => { btn.textContent = old; }, 1800);
+  });
+}
+
+buildButtons('unoMarkerGrid', unoData, 'inspectUno');
+buildButtons('espMarkerGrid', espData, 'inspectEsp');
+buildButtons('ideMarkerGrid', ideData, 'inspectIde');
+</script>
+<script src="js/nav.js"></script>
+</body>
+</html>
