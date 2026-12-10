@@ -14,22 +14,26 @@ document.addEventListener('DOMContentLoaded', function () {
           '<div class="nav-menu" id="navMenu">' +
             '<a href="index.html" class="nav-link ' + (page === 'home' ? 'active' : '') + '"><span class="th-only">หน้าแรก</span><span class="en-only">Home</span></a>' +
             '<div class="nav-dropdown">' +
-              '<button class="nav-dropdown-toggle" type="button"><span class="th-only">บทเรียน</span><span class="en-only">Lessons</span> <span class="nav-chevron">▼</span></button>' +
+              '<button class="nav-dropdown-toggle" type="button"><span class="th-only">บทที่ 01–06</span><span class="en-only">Ch 01–06</span> <span class="nav-chevron">▼</span></button>' +
               '<div class="nav-dropdown-menu">' +
-                '<a href="esp32-intro.html">🧠 <span class="th-only">บอร์ด ESP32 &amp; Arduino</span><span class="en-only">ESP32 &amp; Arduino</span></a>' +
-                '<a href="c-programming.html">💻 <span class="th-only">พื้นฐานภาษา C</span><span class="en-only">C Programming</span></a>' +
-                '<a href="digital-analog.html">📶 <span class="th-only">Digital / Analog / PWM</span><span class="en-only">Digital / Analog / PWM</span></a>' +
-                '<a href="env-sensors.html">🌡️ <span class="th-only">เซนเซอร์สภาพแวดล้อม</span><span class="en-only">Sensors</span></a>' +
-                '<a href="relay-control.html">🧲 <span class="th-only">การขับรีเลย์และโหลด</span><span class="en-only">Relay Control</span></a>' +
-                '<a href="display-oled.html">📟 <span class="th-only">จอแสดงผล OLED / LCD</span><span class="en-only">OLED / LCD Display</span></a>' +
+                '<a href="ch01-iot-intro.html">🌐 <span class="th-only">01. รู้จักกับ IoT</span><span class="en-only">01. Intro to IoT</span></a>' +
+                '<a href="ch02-iot-boards.html">🧠 <span class="th-only">02. บอร์ดพัฒนา IoT</span><span class="en-only">02. IoT Boards</span></a>' +
+                '<a href="ch03-setup-ide.html">⚙️ <span class="th-only">03. เตรียมอุปกรณ์และ IDE</span><span class="en-only">03. Setup &amp; IDE</span></a>' +
+                '<a href="ch04-upload-serial.html">💻 <span class="th-only">04. ทดสอบและอัปโหลดโค้ด</span><span class="en-only">04. Upload &amp; Serial</span></a>' +
+                '<a href="ch05-gpio.html">🔌 <span class="th-only">05. ขาอินพุต/เอาต์พุต GPIO</span><span class="en-only">05. Digital GPIO</span></a>' +
+                '<a href="ch06-adc-dac.html">📈 <span class="th-only">06. การเชื่อมต่อ ADC / DAC</span><span class="en-only">06. ADC &amp; DAC</span></a>' +
               '</div>' +
             '</div>' +
             '<div class="nav-dropdown">' +
-              '<button class="nav-dropdown-toggle" type="button"><span class="th-only">งานปฏิบัติ</span><span class="en-only">Labs</span> <span class="nav-chevron">▼</span></button>' +
+              '<button class="nav-dropdown-toggle" type="button"><span class="th-only">บทที่ 07–12</span><span class="en-only">Ch 07–12</span> <span class="nav-chevron">▼</span></button>' +
               '<div class="nav-dropdown-menu">' +
-                '<a href="smart-home.html">🏠 <span class="th-only">ระบบ Smart Home</span><span class="en-only">Smart Home</span></a>' +
-                '<a href="smart-farm.html">🌱 <span class="th-only">ระบบ Smart Farm</span><span class="en-only">Smart Farm</span></a>' +
-                '<a href="cloud-bot.html">☁️ <span class="th-only">Cloud &amp; Bot แจ้งเตือน</span><span class="en-only">Cloud &amp; Alert Bot</span></a>' +
+                '<a href="ch07-pwm.html">🌊 <span class="th-only">07. สัญญาณ PWM</span><span class="en-only">07. PWM Control</span></a>' +
+                '<a href="ch08-communication.html">🔗 <span class="th-only">08. การสื่อสาร &amp; จอ LCD/OLED</span><span class="en-only">08. UART/SPI/I2C &amp; OLED</span></a>' +
+                '<a href="ch09-led-displays.html">📟 <span class="th-only">09. 7-Segment &amp; LED Matrix</span><span class="en-only">09. 7-Seg &amp; Matrix</span></a>' +
+                '<a href="ch10-sensors.html">🌡️ <span class="th-only">10. เซนเซอร์และการใช้งาน</span><span class="en-only">10. Sensors</span></a>' +
+                '<a href="ch11-actuators.html">🦾 <span class="th-only">11. การควบคุม Actuators</span><span class="en-only">11. Actuators</span></a>' +
+                '<a href="ch12-blynk-iot.html">📱 <span class="th-only">12. แพลตฟอร์ม Blynk IoT</span><span class="en-only">12. Blynk IoT Cloud</span></a>' +
+                '<a href="appendix-ide2.html">🛠️ <span class="th-only">ภาคผนวก: Arduino IDE 2.0</span><span class="en-only">Appendix: IDE 2.0</span></a>' +
               '</div>' +
             '</div>' +
             '<a href="downloads.html" class="nav-link ' + (page === 'downloads' ? 'active' : '') + '"><span class="th-only">ใบงาน PDF</span><span class="en-only">PDF Labs</span></a>' +

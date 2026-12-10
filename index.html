@@ -18,8 +18,8 @@
   <h1 class="th-only">สื่อการเรียนการสอน<br>วิชา Internet of Things (IoT)</h1>
   <h1 class="en-only">Teaching Materials<br>Internet of Things (IoT)</h1>
   <p style="max-width: 780px; opacity: 1;">
-    <span class="th-only">ไมโครคอนโทรลเลอร์ ESP32 • ภาษา C • เซนเซอร์ • ระบบ Smart Home &amp; Smart Farm</span>
-    <span class="en-only">ESP32 Microcontrollers • C Programming • Sensors • Smart Home &amp; Smart Farm</span>
+    <span class="th-only">ครบทั้ง 12 บทเรียนและเวิร์กชอปปฏิบัติ — ตั้งแต่พื้นฐาน ESP32/Arduino เซนเซอร์ จนถึงระบบ Blynk IoT</span>
+    <span class="en-only">Complete 12 Chapters &amp; Hands-on Workshops — From ESP32/Arduino Basics &amp; Sensors to Blynk IoT</span>
     <br>
     <span style="display:inline-block; margin-top:0.9rem; padding:0.38rem 1.25rem; background:rgba(15,23,42,0.58); border:1.5px solid rgba(251,146,60,0.75); border-radius:999px; font-size:0.98rem; font-weight:600; color:#fed7aa;">
       <span class="th-only">ผู้สอน: วิภาส วงศ์โสภา (ครูแบงค์)</span>
@@ -30,121 +30,147 @@
 
 <div class="container">
 
-  <!-- หมวดหมู่ 1: พื้นฐานไมโครคอนโทรลเลอร์และภาษา C -->
+  <!-- ส่วนที่ 1: บทที่ 01 - 04 -->
   <div class="section">
     <div class="section-title">
-      <span class="th-only">📚 บทเรียนหลัก</span>
-      <span class="en-only">📚 Core Lessons</span>
-    </div>
-
-    <div class="section-subtitle">
-      <span class="th-only">ไมโครคอนโทรลเลอร์และการเขียนโปรแกรม</span>
-      <span class="en-only">Microcontrollers &amp; Programming</span>
-    </div>
-    <div class="grid-3">
-      <a class="topic-card topic-card-blue" href="esp32-intro.html">
-        <span class="icon">🧠</span>
-        <h3 class="th-only">รู้จักบอร์ด ESP32 และ Arduino</h3>
-        <h3 class="en-only">ESP32 &amp; Arduino Boards</h3>
-        <p class="th-only">โครงสร้างบอร์ด • ขา GPIO • ระบบไฟเลี้ยง 3.3V / 5V</p>
-        <p class="en-only">Board architecture • GPIO pins • 3.3V / 5V power</p>
-      </a>
-      <a class="topic-card topic-card-blue" href="c-programming.html">
-        <span class="icon">💻</span>
-        <h3 class="th-only">พื้นฐานภาษา C สำหรับ IoT</h3>
-        <h3 class="en-only">C Programming for IoT</h3>
-        <p class="th-only">ตัวแปร • เงื่อนไข if-else • ลูป for/while • ฟังก์ชัน</p>
-        <p class="en-only">Variables • if-else conditions • Loops • Functions</p>
-      </a>
-      <a class="topic-card topic-card-blue" href="digital-analog.html">
-        <span class="icon">📶</span>
-        <h3 class="th-only">สัญญาณ Digital, Analog และ PWM</h3>
-        <h3 class="en-only">Digital, Analog &amp; PWM Signals</h3>
-        <p class="th-only">digitalRead/Write • ADC 12-bit • การหรี่ไฟและคุมความเร็ว</p>
-        <p class="en-only">digitalRead/Write • 12-bit ADC • Dimming &amp; speed control</p>
-      </a>
-    </div>
-
-    <div class="section-subtitle">
-      <span class="th-only">เซนเซอร์และอุปกรณ์ควบคุมโหลด</span>
-      <span class="en-only">Sensors &amp; Actuators</span>
-    </div>
-    <div class="grid-3">
-      <a class="topic-card topic-card-blue" href="env-sensors.html">
-        <span class="icon">🌡️</span>
-        <h3 class="th-only">เซนเซอร์วัดสภาพแวดล้อม</h3>
-        <h3 class="en-only">Environmental Sensors</h3>
-        <p class="th-only">อุณหภูมิและความชื้น DHT22 • ความชื้นในดิน • แสง LDR</p>
-        <p class="en-only">Temp &amp; Humidity DHT22 • Soil Moisture • LDR Light</p>
-      </a>
-      <a class="topic-card topic-card-blue" href="relay-control.html">
-        <span class="icon">🧲</span>
-        <h3 class="th-only">การขับรีเลย์และโหลดไฟฟ้า</h3>
-        <h3 class="en-only">Relay &amp; Load Control</h3>
-        <p class="th-only">โมดูลรีเลย์ Optocoupler • Active Low/High • ปั๊มน้ำและหลอดไฟ</p>
-        <p class="en-only">Optocoupler relay module • Active Low/High • Pumps &amp; lamps</p>
-      </a>
-      <a class="topic-card topic-card-blue" href="display-oled.html">
-        <span class="icon">📟</span>
-        <h3 class="th-only">การแสดงผลบนจอ OLED และ LCD</h3>
-        <h3 class="en-only">OLED &amp; LCD Displays</h3>
-        <p class="th-only">การสื่อสาร I2C • จอ OLED 0.96 นิ้ว • แสดงค่าเซนเซอร์</p>
-        <p class="en-only">I2C protocol • 0.96" OLED display • Sensor readout</p>
-      </a>
-    </div>
-  </div>
-
-  <!-- หมวดหมู่ 2: งานปฏิบัติ Smart Home & Smart Farm -->
-  <div class="section">
-    <div class="section-title">
-      <span class="th-only">🧰 ใบงานปฏิบัติและโครงงาน IoT</span>
-      <span class="en-only">🧰 Practical Labs &amp; IoT Projects</span>
-    </div>
-    <div class="grid-3">
-      <a class="topic-card topic-card-teal" href="smart-home.html">
-        <span class="icon">🏠</span>
-        <h3 class="th-only">ระบบบ้านอัจฉริยะ (Smart Home)</h3>
-        <h3 class="en-only">Smart Home System</h3>
-        <p class="th-only">สั่งเปิด-ปิดไฟผ่าน Wi-Fi • ตั้งเวลาอัตโนมัติ • เช็กสถานะโหลด</p>
-        <p class="en-only">Wi-Fi lighting control • Scheduling • Load status</p>
-      </a>
-      <a class="topic-card topic-card-teal" href="smart-farm.html">
-        <span class="icon">🌱</span>
-        <h3 class="th-only">ระบบฟาร์มอัจฉริยะ (Smart Farm)</h3>
-        <h3 class="en-only">Smart Farm System</h3>
-        <p class="th-only">รดน้ำอัตโนมัติตามความชื้นดิน • ควบคุมวาล์วและปั๊มน้ำ</p>
-        <p class="en-only">Auto-irrigation by soil moisture • Valve &amp; pump control</p>
-      </a>
-      <a class="topic-card topic-card-teal" href="cloud-bot.html">
-        <span class="icon">☁️</span>
-        <h3 class="th-only">เชื่อมต่อ Cloud และบอทแจ้งเตือน</h3>
-        <h3 class="en-only">Cloud Dashboard &amp; Alert Bot</h3>
-        <p class="th-only">Blynk Console • Telegram Bot API • ส่งค่าแจ้งเตือนเข้ามือถือ</p>
-        <p class="en-only">Blynk Console • Telegram Bot API • Mobile alerts</p>
-      </a>
-    </div>
-  </div>
-
-  <!-- หมวดหมู่ 3: คลังการเรียนรู้ -->
-  <div class="section">
-    <div class="section-title">
-      <span class="th-only">📥 คลังเอกสารและแบบฝึกหัด</span>
-      <span class="en-only">📥 Resources &amp; Exercises</span>
+      <span class="th-only">📘 ส่วนที่ 1: พื้นฐาน IoT และการเตรียมระบบ (บทที่ 01 – 04)</span>
+      <span class="en-only">📘 Part 1: IoT Fundamentals &amp; Setup (Chapters 01 – 04)</span>
     </div>
     <div class="grid-2">
-      <a class="topic-card topic-card-orange" href="quiz.html">
-        <span class="icon">📝</span>
-        <h3 class="th-only">แบบทดสอบท้ายบท</h3>
-        <h3 class="en-only">Chapter Quizzes</h3>
-        <p class="th-only">ทบทวนความรู้ ESP32 ภาษา C และการต่อวงจรเซนเซอร์</p>
-        <p class="en-only">Review ESP32, C programming, and sensor wiring</p>
+      <a class="topic-card topic-card-blue" href="ch01-iot-intro.html">
+        <span class="icon">🌐</span>
+        <h3 class="th-only">บทที่ 01: รู้จักกับ IoT</h3>
+        <h3 class="en-only">Chapter 01: Introduction to IoT</h3>
+        <p class="th-only">IoT คืออะไร • ระบบเครือข่ายและ NB-IoT • การประยุกต์ใช้งาน • ทักษะที่จำเป็น</p>
+        <p class="en-only">What is IoT • Networks &amp; NB-IoT • Applications • Required skills</p>
+      </a>
+      <a class="topic-card topic-card-blue" href="ch02-iot-boards.html">
+        <span class="icon">🧠</span>
+        <h3 class="th-only">บทที่ 02: บอร์ดสำหรับการพัฒนา IoT</h3>
+        <h3 class="en-only">Chapter 02: IoT Development Boards</h3>
+        <p class="th-only">MCU vs MPU • Arduino • NodeMCU ESP8266 / ESP32 • Raspberry Pi • KidBright</p>
+        <p class="en-only">MCU vs MPU • Arduino • NodeMCU ESP8266 / ESP32 • Raspberry Pi • KidBright</p>
+      </a>
+      <a class="topic-card topic-card-blue" href="ch03-setup-ide.html">
+        <span class="icon">⚙️</span>
+        <h3 class="th-only">บทที่ 03: เตรียมอุปกรณ์และโปรแกรมให้พร้อม</h3>
+        <h3 class="en-only">Chapter 03: Hardware &amp; Software Setup</h3>
+        <p class="th-only">ส่วนประกอบบอร์ด Uno/ESP32 • ติดตั้ง Arduino IDE • Core บอร์ด • Driver และ COM Port</p>
+        <p class="en-only">Uno/ESP32 layout • Install Arduino IDE • Board Core • Driver &amp; COM Port</p>
+      </a>
+      <a class="topic-card topic-card-blue" href="ch04-upload-serial.html">
+        <span class="icon">💻</span>
+        <h3 class="th-only">บทที่ 04: การทดสอบและอัปโหลดโปรแกรม</h3>
+        <h3 class="en-only">Chapter 04: Testing &amp; Uploading Code</h3>
+        <p class="th-only">ไฟกะพริบ Blink • โครงสร้างภาษา C • Active Low/High • Serial Monitor &amp; Plotter</p>
+        <p class="en-only">Blink LED • C Structure • Active Low/High • Serial Monitor &amp; Plotter</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- ส่วนที่ 2: บทที่ 05 - 08 -->
+  <div class="section">
+    <div class="section-title">
+      <span class="th-only">⚡ ส่วนที่ 2: สัญญาณอินพุต/เอาต์พุตและการสื่อสาร (บทที่ 05 – 08)</span>
+      <span class="en-only">⚡ Part 2: I/O Signals &amp; Device Communication (Chapters 05 – 08)</span>
+    </div>
+    <div class="grid-2">
+      <a class="topic-card topic-card-blue" href="ch05-gpio.html">
+        <span class="icon">🔌</span>
+        <h3 class="th-only">บทที่ 05: ขาอินพุต/เอาต์พุต GPIO</h3>
+        <h3 class="en-only">Chapter 05: Digital Input/Output (GPIO)</h3>
+        <p class="th-only">Digital Output/Input • Pull-up/Pull-down • การคำนวณค่า R สำหรับหลอดไฟ LED</p>
+        <p class="en-only">Digital Output/Input • Pull-up/Pull-down • Calculating LED resistor values</p>
+      </a>
+      <a class="topic-card topic-card-blue" href="ch06-adc-dac.html">
+        <span class="icon">📈</span>
+        <h3 class="th-only">บทที่ 06: การเชื่อมต่อ ADC และ DAC</h3>
+        <h3 class="en-only">Chapter 06: ADC &amp; DAC Interfacing</h3>
+        <p class="th-only">วัดสัญญาณ Analog • ปรับช่วงค่าด้วยฟังก์ชัน map() • แปลงสัญญาณเอาต์พุต DAC</p>
+        <p class="en-only">Reading Analog signals • Scaling with map() • DAC voltage output</p>
+      </a>
+      <a class="topic-card topic-card-blue" href="ch07-pwm.html">
+        <span class="icon">🌊</span>
+        <h3 class="th-only">บทที่ 07: Pulse Width Modulation (PWM)</h3>
+        <h3 class="en-only">Chapter 07: Pulse Width Modulation (PWM)</h3>
+        <p class="th-only">หลักการ PWM • สร้างแรงดันแอนะล็อก • คุมความสว่าง LED ด้วย Serial และ R ปรับค่าได้</p>
+        <p class="en-only">PWM principles • Analog output • Dimming LED via Serial &amp; Potentiometer</p>
+      </a>
+      <a class="topic-card topic-card-blue" href="ch08-communication.html">
+        <span class="icon">🔗</span>
+        <h3 class="th-only">บทที่ 08: การรับส่งข้อมูลระหว่างอุปกรณ์</h3>
+        <h3 class="en-only">Chapter 08: Device Data Communication</h3>
+        <p class="th-only">UART • SPI • I2C • การเช็ก Address จอ LCD • การแสดงข้อความและกราฟิกบนจอ OLED</p>
+        <p class="en-only">UART • SPI • I2C • Finding LCD I2C Address • Text &amp; Graphics on OLED</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- ส่วนที่ 3: บทที่ 09 - 11 -->
+  <div class="section">
+    <div class="section-title">
+      <span class="th-only">🧰 ส่วนที่ 3: จอแสดงผล เซนเซอร์ และอุปกรณ์ควบคุม (บทที่ 09 – 11)</span>
+      <span class="en-only">🧰 Part 3: Displays, Sensors &amp; Actuators (Chapters 09 – 11)</span>
+    </div>
+    <div class="grid-3">
+      <a class="topic-card topic-card-teal" href="ch09-led-displays.html">
+        <span class="icon">📟</span>
+        <h3 class="th-only">บทที่ 09: 7 Segment และ 8x8 LED Matrix</h3>
+        <h3 class="en-only">Chapter 09: 7-Segment &amp; 8x8 LED Matrix</h3>
+        <p class="th-only">7 Segment • ไอซี 74HC595 • โมดูล TM1637 • นาฬิกา RTC DS3231 • ป้ายไฟวิ่ง Matrix</p>
+        <p class="en-only">7-Segment • 74HC595 IC • TM1637 • RTC DS3231 clock • Scrolling LED Matrix</p>
+      </a>
+      <a class="topic-card topic-card-teal" href="ch10-sensors.html">
+        <span class="icon">🌡️</span>
+        <h3 class="th-only">บทที่ 10: เซ็นเซอร์ และการใช้งาน</h3>
+        <h3 class="en-only">Chapter 10: Sensors &amp; Applications</h3>
+        <p class="th-only">DHT • LDR • Ultrasonic • PIR จับเคลื่อนไหว • Touch • Hall Effect • ฝุ่น PM2.5</p>
+        <p class="en-only">DHT • LDR • Ultrasonic • PIR Motion • Touch • Hall Effect • PM2.5 Dust</p>
+      </a>
+      <a class="topic-card topic-card-teal" href="ch11-actuators.html">
+        <span class="icon">🦾</span>
+        <h3 class="th-only">บทที่ 11: การสั่งการและควบคุม Actuators</h3>
+        <h3 class="en-only">Chapter 11: Controlling Actuators</h3>
+        <p class="th-only">Relay • DC Motor • บอร์ดขับ L298N • Servo SG90 • Stepper ULN2003 • กลอนแม่เหล็ก</p>
+        <p class="en-only">Relay • DC Motor • L298N driver • Servo SG90 • Stepper ULN2003 • Electric Lock</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- ส่วนที่ 4: บทที่ 12, ภาคผนวก และคลังเอกสาร -->
+  <div class="section">
+    <div class="section-title">
+      <span class="th-only">☁️ ส่วนที่ 4: ระบบคลาวด์ Blynk IoT ภาคผนวก และคลังใบงาน</span>
+      <span class="en-only">☁️ Part 4: Blynk IoT Cloud, Appendix &amp; Lab Resources</span>
+    </div>
+    <div class="grid-2">
+      <a class="topic-card topic-card-orange" href="ch12-blynk-iot.html">
+        <span class="icon">📱</span>
+        <h3 class="th-only">บทที่ 12: ควบคุมอุปกรณ์ผ่านแพลตฟอร์ม Blynk IoT</h3>
+        <h3 class="en-only">Chapter 12: Cloud Control with Blynk IoT</h3>
+        <p class="th-only">Blynk.Console &amp; Apps • ติดตั้งไลบรารี • สั่งเปิด/ปิดไฟบ้านและรายงานค่า DHT ผ่านเน็ต</p>
+        <p class="en-only">Blynk.Console &amp; Apps • Library setup • Remote switch &amp; DHT monitoring</p>
+      </a>
+      <a class="topic-card topic-card-orange" href="appendix-ide2.html">
+        <span class="icon">🛠️</span>
+        <h3 class="th-only">ภาคผนวก: การใช้งาน Arduino IDE 2.0</h3>
+        <h3 class="en-only">Appendix: Using Arduino IDE 2.0</h3>
+        <p class="th-only">ฟีเจอร์ใหม่ใน IDE 2.0 • ส่วนประกอบหน้าจอโปรแกรม • ตัวอย่างทดสอบไฟกะพริบ Blink</p>
+        <p class="en-only">What's new in IDE 2.0 • Interface overview • Blink sketch walkthrough</p>
       </a>
       <a class="topic-card topic-card-green" href="downloads.html">
-        <span class="icon">📄</span>
-        <h3 class="th-only">ดาวน์โหลดใบงาน PDF และโค้ดตัวอย่าง</h3>
-        <h3 class="en-only">Download PDF Labs &amp; Sample Code</h3>
-        <p class="th-only">รวมใบงานปฏิบัติ ผังการต่อสาย และซอร์สโค้ด</p>
-        <p class="en-only">Lab sheets, wiring diagrams, and source code</p>
+        <span class="icon">📥</span>
+        <h3 class="th-only">ดาวน์โหลดใบงาน PDF และซอร์สโค้ด</h3>
+        <h3 class="en-only">Download PDF Labs &amp; Source Code</h3>
+        <p class="th-only">รวมใบงานเวิร์กชอปทั้ง 12 บท ผังการต่อวงจร และโค้ดตัวอย่างพร้อมใช้งาน</p>
+        <p class="en-only">All 12 chapters' workshop sheets, wiring diagrams, and sample sketches</p>
+      </a>
+      <a class="topic-card topic-card-green" href="quiz.html">
+        <span class="icon">📝</span>
+        <h3 class="th-only">แบบทดสอบทบทวนความรู้</h3>
+        <h3 class="en-only">Chapter Review Quizzes</h3>
+        <p class="th-only">แบบฝึกหัดวัดความเข้าใจแยกตามบทเรียน 01 – 12</p>
+        <p class="en-only">Practice quizzes organized by Chapters 01 – 12</p>
       </a>
     </div>
   </div>
