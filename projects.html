@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="th" data-title-th="รวมไอเดียโปรเจกต์ IoT | สื่อการเรียนการสอน" data-title-en="IoT Project Ideas | Teaching Materials">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รวมไอเดียโปรเจกต์ IoT | สื่อการเรียนการสอน</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script>!function(){var l=localStorage.getItem('lang');if(l==='en')document.documentElement.lang='en'}()</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  /* สไตล์เพิ่มเติมเฉพาะหน้าโปรเจกต์ */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+    margin-bottom: 1.75rem;
+  }
+  .filter-btn {
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-family: 'Anuphan', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .filter-btn:hover {
+    border-color: #0284c7;
+    color: #0284c7;
+  }
+  .filter-btn.active {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+  }
+
+  .project-card {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .project-card.hidden {
+    display: none;
+  }
+  .project-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .badge-level {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .lvl-easy { background: #dcfce7; color: #166534; }
+  .lvl-mid  { background: #fef3c7; color: #92400e; }
+  .lvl-adv  { background: #fee2e2; color: #991b1b; }
+
+  .hw-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+  }
+  .hw-tag {
+    font-size: 0.78rem;
+    background: rgba(148, 163, 184, 0.16);
+    color: inherit;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .card-action {
+    margin-top: 1rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #0284c7;
+  }
+
+  /* หน้าต่าง Modal แสดงรายละเอียดโปรเจกต์ */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 9999;
+  }
+  .modal-overlay.open {
+    display: flex;
+  }
+  .modal-box {
+    background: #ffffff;
+    color: #1e293b;
+    width: 100%;
+    max-width: 640px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    padding: 1.75rem;
+    position: relative;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+    animation: modalPop 0.2s ease-out;
+  }
+  @keyframes modalPop {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+  .modal-close:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .modal-section {
+    margin-top: 1.1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+  }
+  .modal-section h4 {
+    margin: 0 0 0.45rem 0;
+    font-size: 0.98rem;
+    color: #0284c7;
+  }
+  .modal-section ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    line-height: 1.65;
+  }
+</style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main id="main-content" tabindex="-1">
+
+<div class="hero">
+  <h1 class="th-only">💡 รวมไอเดียโปรเจกต์ IoT</h1>
+  <h1 class="en-only">💡 IoT Project Ideas</h1>
+  <p style="max-width: 780px; opacity: 1;">
+    <span class="th-only">แนวทางพัฒนาชิ้นงานจริงจากเนื้อหาบทที่ 01 – 12 สำหรับฝึกปฏิบัติและทำโปรเจกต์จบหลักสูตร</span>
+    <span class="en-only">Practical project ideas built upon Chapters 01 – 12 for hands-on practice and capstone builds</span>
+  </p>
+</div>
+
+<div class="container">
+
+  <!-- ปุ่มกรองหมวดหมู่ -->
+  <div class="filter-bar" role="group" aria-label="Filter projects">
+    <button class="filter-btn active" data-filter="all">
+      <span class="th-only">ทั้งหมด (10)</span>
+      <span class="en-only">All Projects (10)</span>
+    </button>
+    <button class="filter-btn" data-filter="smarthome">
+      <span class="th-only">🏠 Smart Home</span>
+      <span class="en-only">🏠 Smart Home</span>
+    </button>
+    <button class="filter-btn" data-filter="smartfarm">
+      <span class="th-only">🌱 Smart Farm</span>
+      <span class="en-only">🌱 Smart Farm</span>
+    </button>
+    <button class="filter-btn" data-filter="security">
+      <span class="th-only">🔐 ความปลอดภัย & แจ้งเตือน</span>
+      <span class="en-only">🔐 Security & Alerts</span>
+    </button>
+    <button class="filter-btn" data-filter="energy">
+      <span class="th-only">⚡ พลังงาน & สิ่งแวดล้อม</span>
+      <span class="en-only">⚡ Energy & Environment</span>
+    </button>
+  </div>
+
+  <!-- รายการการ์ดโปรเจกต์ -->
+  <div class="grid-2" id="project-grid"></div>
+
+</div>
+</main>
+
+<!-- Modal แสดงรายละเอียดโปรเจกต์ -->
+<div class="modal-overlay" id="project-modal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<footer>
+  <strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong>
+  <strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong>
+</footer>
+
+<script>const CURRENT_PAGE='projects';</script>
+<script src="js/nav.js"></script>
+<script>
+const PROJECTS = [
+  {
+    id: 1,
+    category: 'smarthome',
+    cardColor: 'topic-card-blue',
+    icon: '💡',
+    levelClass: 'lvl-easy',
+    levelTh: 'ระดับเริ่มต้น',
+    levelEn: 'Beginner',
+    titleTh: 'ระบบควบคุมไฟและปลั๊กอัจฉริยะผ่านมือถือ',
+    titleEn: 'Smart Wi-Fi Light & Outlet Controller',
+    descTh: 'สั่งเปิด-ปิดเครื่องใช้ไฟฟ้าผ่านแอป Blynk พร้อมตั้งเวลาทำงานอัตโนมัติและปุ่มกดหน้าตู้ควบคุม',
+    descEn: 'Control appliances via Blynk app with automated schedules and physical manual override buttons.',
+    tags: ['ESP32', 'Relay 4-Ch', 'Push Button', 'Blynk IoT'],
+    chaptersTh: 'บทที่ 05 (GPIO), บทที่ 11 (Relay), บทที่ 12 (Blynk IoT)',
+    chaptersEn: 'Ch. 05 (GPIO), Ch. 11 (Relay), Ch. 12 (Blynk IoT)',
+    principleTh: 'ใช้ ESP32 รับคำสั่งจากแอป Blynk ผ่าน Wi-Fi เพื่อสั่งงานโมดูล Relay ตัดต่อวงจรไฟบ้าน พร้อมอ่านสถานะสวิตช์กดติดปล่อยดับ (Active Low) เพื่ออัปเดตสถานะปุ่มบนมือถือให้ตรงกันเสมอ',
+    principleEn: 'ESP32 receives commands from Blynk over Wi-Fi to toggle Relay channels, while reading local push buttons (Active Low) to sync switch states in real time.',
+    bom: ['ESP32 Development Board', 'Relay Module 2 หรือ 4 ช่อง (Optocoupler)', 'สวิตช์กดติดปล่อยดับ (Tactile Switch)', 'แหล่งจ่ายไฟ 5V 2A'],
+    upgradeTh: 'เพิ่มเซ็นเซอร์วัดกระแส (ACS712) เพื่อเช็กว่าเครื่องใช้ไฟฟ้าเปิดทำงานอยู่จริงหรือไม่',
+    upgradeEn: 'Add an ACS712 current sensor to verify whether the appliance is actually drawing power.'
+  },
+  {
+    id: 2,
+    category: 'smarthome',
+    cardColor: 'topic-card-blue',
+    icon: '🌡️',
+    levelClass: 'lvl-mid',
+    levelTh: 'ระดับกลาง',
+    levelEn: 'Intermediate',
+    titleTh: 'ระบบควบคุมพัดลมและแอร์ตามอุณหภูมิห้อง',
+    titleEn: 'Auto Room Climate & Fan Controller',
+    descTh: 'วัดอุณหภูมิและความชื้น แสดงผลบนจอ OLED และสั่งเปิดพัดลมระบายอากาศอัตโนมัติเมื่อร้อนเกินกำหนด',
+    descEn: 'Monitor room temperature/humidity on an OLED display and trigger cooling fans automatically.',
+    tags: ['ESP32', 'DHT22', 'OLED I2C', 'Relay / PWM'],
+    chaptersTh: 'บทที่ 08 (I2C OLED), บทที่ 10 (DHT), บทที่ 12 (Blynk)',
+    chaptersEn: 'Ch. 08 (I2C OLED), Ch. 10 (DHT), Ch. 12 (Blynk)',
+    principleTh: 'อ่านค่าอุณหภูมิและความชื้นจากเซ็นเซอร์ DHT22 แสดงผลบนจอ OLED 0.96 นิ้ว (I2C) และส่งขึ้นกราฟ Blynk ผู้ใช้สามารถปรับตั้งค่าอุณหภูมิเป้าหมาย (Threshold) ผ่าน Slider บนมือถือได้',
+    principleEn: 'Reads temperature/humidity via DHT22, displays values on a 0.96" I2C OLED, plots history on Blynk, and triggers a fan when exceeding the user-defined threshold.',
+    bom: ['ESP32', 'เซ็นเซอร์ DHT22 หรือ SHT31', 'จอ OLED 0.96" I2C', 'Relay Module หรือบอร์ดขับพัดลม DC'],
+    upgradeTh: 'เพิ่มหลอดส่งสัญญาณอินฟราเรด (IR Transmitter) เพื่อจำลองรีโมตสั่งเปิด-ปิดแอร์บ้าน',
+    upgradeEn: 'Add an IR transmitter LED to control existing air conditioners via infrared signals.'
+  },
+  {
+    id: 3,
+    category: 'smartfarm',
+    cardColor: 'topic-card-teal',
+    icon: '🌱',
+    levelClass: 'lvl-easy',
+    levelTh: 'ระดับเริ่มต้น',
+    levelEn: 'Beginner',
+    titleTh: 'ระบบรดน้ำต้นไม้อัตโนมัติตามความชื้นในดิน',
+    titleEn: 'Automated Soil Moisture Plant Watering',
+    descTh: 'วัดความชื้นในดินด้วยเซ็นเซอร์แบบ Capacitive และสั่งปั๊มน้ำขนาดเล็กทำงานอัตโนมัติเมื่อดินแห้ง',
+    descEn: 'Measure soil moisture with a capacitive sensor and activate a mini water pump when soil dries out.',
+    tags: ['ESP32', 'Soil Sensor', 'Mini Pump', 'Relay'],
+    chaptersTh: 'บทที่ 06 (ADC map), บทที่ 10 (Sensors), บทที่ 11 (Relay)',
+    chaptersEn: 'Ch. 06 (ADC map), Ch. 10 (Sensors), Ch. 11 (Relay)',
+    principleTh: 'อ่านสัญญาณแอนะล็อกจาก Capacitive Soil Moisture Sensor แปลงเป็นเปอร์เซ็นต์ 0–100% ด้วยฟังก์ชัน map() หากต่ำกว่าค่าที่ตั้งไว้จะสั่งเปิดปั๊มน้ำเป็นเวลา 5 วินาที แล้วพักเพื่อรอให้น้ำซึมลงดิน',
+    principleEn: 'Reads analog soil values, scales to 0–100% using map(), and activates a water pump for timed bursts when moisture drops below the target.',
+    bom: ['ESP32', 'Capacitive Soil Moisture Sensor v1.2', 'Relay 1 Channel', 'ปั๊มน้ำ DC 5V–12V + สายยาง'],
+    upgradeTh: 'เพิ่มเซ็นเซอร์ลูกลอยวัดระดับน้ำในถังพัก เพื่อแจ้งเตือนเมื่อน้ำหมดถังและป้องกันปั๊มไหม้',
+    upgradeEn: 'Add a float switch in the water tank to prevent dry-running the pump and alert when empty.'
+  },
+  {
+    id: 4,
+    category: 'smartfarm',
+    cardColor: 'topic-card-teal',
+    icon: '🏡',
+    levelClass: 'lvl-mid',
+    levelTh: 'ระดับกลาง',
+    levelEn: 'Intermediate',
+    titleTh: 'ระบบโรงเรือนอัจฉริยะ (พ่นหมอก + ม่านพรางแสง)',
+    titleEn: 'Smart Greenhouse (Misting & Shade Control)',
+    descTh: 'ควบคุมความชื้นอากาศด้วยหัวพ่นหมอก และใช้เซอร์โว/มอเตอร์ปรับม่านบังแดดตามความเข้มแสง LDR',
+    descEn: 'Regulate greenhouse humidity via misting valve and adjust sunshade angle based on LDR light intensity.',
+    tags: ['ESP32', 'DHT22', 'LDR', 'Servo / Solenoid'],
+    chaptersTh: 'บทที่ 06 (ADC), บทที่ 10 (DHT/LDR), บทที่ 11 (Servo/Relay)',
+    chaptersEn: 'Ch. 06 (ADC), Ch. 10 (DHT/LDR), Ch. 11 (Servo/Relay)',
+    principleTh: 'ผสานการทำงาน 2 ระบบ: ใช้ LDR วัดความเข้มแสงเพื่อหมุน Servo/มอเตอร์เปิด-ปิดหลังคากรองแสง และใช้ DHT22 ควบคุมโซลินอยด์วาล์วพ่นหมอกลดความร้อนในโรงเรือน พร้อมสลับโหมด Auto/Manual บน Blynk',
+    principleEn: 'Combines LDR light sensing to adjust shade louvers via servo/motor and DHT22 sensing to trigger a misting solenoid valve, with Auto/Manual mode on Blynk.',
+    bom: ['ESP32', 'เซ็นเซอร์ DHT22 + โมดูล LDR', 'Servo Motor หรือ DC Motor + L298N', 'Solenoid Valve 12V + Relay'],
+    upgradeTh: 'เพิ่มนาฬิกา RTC DS3231 เพื่อให้ระบบทำงานตามตารางเวลาได้แม้ช่วงที่อินเทอร์เน็ตหลุด',
+    upgradeEn: 'Add a DS3231 RTC module to maintain scheduled operations even during Wi-Fi outages.'
+  },
+  {
+    id: 5,
+    category: 'security',
+    cardColor: 'topic-card-orange',
+    icon: '🔐',
+    levelClass: 'lvl-mid',
+    levelTh: 'ระดับกลาง',
+    levelEn: 'Intermediate',
+    titleTh: 'ระบบล็อกประตูอัจฉริยะ (คีย์การ์ด + ปลดล็อกผ่านแอป)',
+    titleEn: 'Smart Door Lock (RFID / Touch + App Unlock)',
+    descTh: 'สั่งปลดล็อกกลอนแม่เหล็กไฟฟ้าผ่านมือถือหรือเซ็นเซอร์สัมผัส พร้อมบันทึกประวัติการเข้า-ออก',
+    descEn: 'Unlock an electric magnetic lock via mobile app or touch sensor with access event logging.',
+    tags: ['ESP32', 'Electric Lock', 'Touch / PIR', 'Blynk Event'],
+    chaptersTh: 'บทที่ 08 (SPI/I2C), บทที่ 10 (Touch), บทที่ 11 (Electric Lock)',
+    chaptersEn: 'Ch. 08 (SPI/I2C), Ch. 10 (Touch), Ch. 11 (Electric Lock)',
+    principleTh: 'ใช้ ESP32 ควบคุมกลอนแม่เหล็กไฟฟ้า 12V ผ่าน Relay เมื่อแตะบัตร RFID หรือกดปุ่มปลดล็อกในแอป Blynk ระบบจะจ่ายไฟให้กลอนเปิดออก 3 วินาที แล้วล็อกกลับอัตโนมัติพร้อมส่งแจ้งเตือนเข้ามือถือ',
+    principleEn: 'ESP32 drives a 12V electric lock via Relay upon valid RFID tag or Blynk button press, unlocking for 3 seconds and logging an event notification.',
+    bom: ['ESP32', 'โมดูลอ่านบัตร RFID RC522', 'กลอนแม่เหล็กไฟฟ้า (Electric Lock 12V)', 'Relay 1-Ch + Adapter 12V 2A'],
+    upgradeTh: 'เพิ่มเซ็นเซอร์แม่เหล็ก (Hall Effect / Reed Switch) เพื่อตรวจจับว่าประตูปิดสนิทแล้วหรือยัง',
+    upgradeEn: 'Add a Hall Effect or magnetic reed switch to detect whether the door is fully closed.'
+  },
+  {
+    id: 6,
+    category: 'security',
+    cardColor: 'topic-card-orange',
+    icon: '🚨',
+    levelClass: 'lvl-easy',
+    levelTh: 'ระดับเริ่มต้น',
+    levelEn: 'Beginner',
+    titleTh: 'ระบบตรวจจับผู้บุกรุกและแจ้งเตือนเข้ามือถือ',
+    titleEn: 'PIR Motion Intruder Alarm & Mobile Alert',
+    descTh: 'ตรวจจับความเคลื่อนไหวด้วยเซ็นเซอร์ PIR ส่งเสียงไซเรนเตือนและส่งแจ้งเตือนเข้ามือถือทันที',
+    descEn: 'Detect unauthorized movement with a PIR sensor, trigger a buzzer alarm, and push instant alerts.',
+    tags: ['ESP32', 'PIR Sensor', 'Buzzer', 'Blynk Notification'],
+    chaptersTh: 'บทที่ 05 (Digital Input), บทที่ 10 (PIR), บทที่ 12 (Blynk)',
+    chaptersEn: 'Ch. 05 (Digital Input), Ch. 10 (PIR), Ch. 12 (Blynk)',
+    principleTh: 'เมื่อเปิดโหมดกันขโมย (Armed) บนแอป Blynk หากเซ็นเซอร์ PIR ตรวจพบความร้อนและการเคลื่อนไหวของคน ESP32 จะส่งเสียง Buzzer และเรียกฟังก์ชัน Blynk.logEvent() เพื่อแจ้งเตือนเข้ามือถือทันที',
+    principleEn: 'When armed via Blynk, any motion detected by the PIR sensor triggers an audible buzzer and fires Blynk.logEvent() to send a push notification.',
+    bom: ['ESP32', 'เซ็นเซอร์ตรวจจับการเคลื่อนไหว PIR (HC-SR501)', 'Active Buzzer 5V', 'LED แสดงสถานะ Armed/Disarmed'],
+    upgradeTh: 'อัปเกรดใช้บอร์ด ESP32-S3-CAM เพื่อถ่ายภาพผู้บุกรุกส่งเข้า Telegram Bot ทันที',
+    upgradeEn: 'Upgrade to an ESP32-S3-CAM board to capture and send intruder photos directly to Telegram.'
+  },
+  {
+    id: 7,
+    category: 'security',
+    cardColor: 'topic-card-orange',
+    icon: '🔥',
+    levelClass: 'lvl-mid',
+    levelTh: 'ระดับกลาง',
+    levelEn: 'Intermediate',
+    titleTh: 'ระบบตรวจจับแก๊สรั่วและควันไฟในห้องครัว',
+    titleEn: 'Smart Kitchen Gas Leak & Smoke Detector',
+    descTh: 'ตรวจวัดปริมาณแก๊สหุงต้ม (LPG) และควันไฟ พร้อมสั่งเปิดพัดลมดูดอากาศอัตโนมัติเมื่อค่าเกินเกณฑ์',
+    descEn: 'Detect LPG gas leaks and smoke, automatically activating an exhaust fan and mobile alerts.',
+    tags: ['ESP32', 'MQ-2 Sensor', 'Buzzer', 'Relay Exhaust'],
+    chaptersTh: 'บทที่ 06 (ADC), บทที่ 10 (Sensors), บทที่ 11 (Relay)',
+    chaptersEn: 'Ch. 06 (ADC), Ch. 10 (Sensors), Ch. 11 (Relay)',
+    principleTh: 'อ่านค่าความเข้มข้นของแก๊สและควันจากโมดูล MQ-2 ผ่านขา ADC แสดงระดับอันตรายบนจอ OLED และแอป Blynk หากเกินระดับปลอดภัยจะสั่งเปิดพัดลมระบายอากาศและส่งเสียงเตือนทันที',
+    principleEn: 'Reads analog gas/smoke concentrations from an MQ-2 sensor, displays levels on OLED/Blynk, and activates an exhaust fan relay plus alarm when unsafe.',
+    bom: ['ESP32', 'เซ็นเซอร์ตรวจจับแก๊สและควัน MQ-2', 'Active Buzzer + จอ OLED 0.96"', 'Relay 1-Ch (คุมพัดลมดูดอากาศ)'],
+    upgradeTh: 'ต่อเซอร์โวหมุนปิดวาล์วถังแก๊สอัตโนมัติเมื่อตรวจพบการรั่วไหลระดับรุนแรง',
+    upgradeEn: 'Add a high-torque servo motor to mechanically shut off the gas valve during severe leaks.'
+  },
+  {
+    id: 8,
+    category: 'energy',
+    cardColor: 'topic-card-green',
+    icon: '⚡',
+    levelClass: 'lvl-adv',
+    levelTh: 'ระดับประยุกต์',
+    levelEn: 'Advanced',
+    titleTh: 'มิเตอร์วัดการใช้ไฟฟ้าและคำนวณค่าไฟ Real-time',
+    titleEn: 'Real-Time Smart Energy & Power Meter',
+    descTh: 'วัดแรงดัน (V), กระแส (A), กำลังไฟฟ้า (W) และหน่วยไฟฟ้า (kWh) พร้อมแจ้งเตือนเมื่อใช้ไฟเกินพิกัด',
+    descEn: 'Measure Voltage, Current, Power, and kWh energy consumption with overload alerts on Blynk.',
+    tags: ['ESP32', 'PZEM-004T', 'UART Serial', 'Blynk Gauge'],
+    chaptersTh: 'บทที่ 08 (UART Serial), บทที่ 12 (Blynk Dashboard)',
+    chaptersEn: 'Ch. 08 (UART Serial), Ch. 12 (Blynk Dashboard)',
+    principleTh: 'ESP32 สื่อสารผ่านพอร์ต UART (Serial2) กับโมดูล PZEM-004T ที่คล้อง CT Sensor รอบสายไฟหลัก เพื่ออ่านค่าทางไฟฟ้าอย่างแม่นยำ คำนวณค่าไฟรายเดือนและแสดงกราฟการใช้พลังงานบน Blynk',
+    principleEn: 'ESP32 communicates via UART with a PZEM-004T energy monitor and CT clamp to read V, A, W, and kWh, calculating estimated electricity costs on Blynk.',
+    bom: ['ESP32', 'โมดูลวัดพลังงานไฟฟ้า PZEM-004T v3.0 + CT Coil', 'กล่องพลาสติกกันไฟ (Enclosure)', 'แหล่งจ่ายไฟ 5V'],
+    upgradeTh: 'เพิ่ม Contactor ร่วมกับ Relay เพื่อตัดโหลดเครื่องใช้ไฟฟ้าอัตโนมัติเมื่อกระแสเกินกำหนด',
+    upgradeEn: 'Pair a Relay with a magnetic contactor to automatically shed heavy loads during overcurrent.'
+  },
+  {
+    id: 9,
+    category: 'energy',
+    cardColor: 'topic-card-green',
+    icon: '😷',
+    levelClass: 'lvl-mid',
+    levelTh: 'ระดับกลาง',
+    levelEn: 'Intermediate',
+    titleTh: 'สถานีตรวจวัดฝุ่น PM2.5 และคุณภาพอากาศ',
+    titleEn: 'PM2.5 Air Quality Monitoring Station',
+    descTh: 'วัดค่าฝุ่น PM2.5 แสดงสีไฟแจ้งเตือนตามเกณฑ์มาตรฐาน AQI และสั่งเปิดเครื่องฟอกอากาศอัตโนมัติ',
+    descEn: 'Measure PM2.5 dust levels, indicate AQI status with LEDs, and automate an air purifier.',
+    tags: ['ESP32', 'PMS5003 / GP2Y10', 'OLED I2C', 'Blynk'],
+    chaptersTh: 'บทที่ 08 (UART/I2C), บทที่ 10 (PM2.5 Sensor), บทที่ 12 (Blynk)',
+    chaptersEn: 'Ch. 08 (UART/I2C), Ch. 10 (PM2.5 Sensor), Ch. 12 (Blynk)',
+    principleTh: 'รับข้อมูลค่าฝุ่น PM1.0, PM2.5 และ PM10 จากเซ็นเซอร์ PMS5003 ผ่าน UART แสดงผลบนจอ OLED และเปลี่ยนสีไฟสถานะ (เขียว/เหลือง/แดง) พร้อมสั่งเปิดปลั๊กเครื่องฟอกอากาศผ่าน Relay เมื่อฝุ่นเกินมาตรฐาน',
+    principleEn: 'Reads PM1.0, PM2.5, and PM10 data from a PMS5003 sensor via UART, displays AQI levels on OLED, and triggers an air purifier relay when air quality drops.',
+    bom: ['ESP32', 'เซ็นเซอร์ฝุ่น PMS5003 หรือ GP2Y1010AU0F', 'จอ OLED 0.96" I2C', 'หลอดไฟ RGB LED + Relay 1-Ch'],
+    upgradeTh: 'เพิ่มเซ็นเซอร์วัดก๊าซคาร์บอนไดออกไซด์ (CO2) สำหรับใช้ตรวจวัดคุณภาพอากาศในห้องเรียน',
+    upgradeEn: 'Add an MH-Z19 CO2 sensor to monitor classroom ventilation and air freshness.'
+  },
+  {
+    id: 10,
+    category: 'energy',
+    cardColor: 'topic-card-green',
+    icon: '💧',
+    levelClass: 'lvl-easy',
+    levelTh: 'ระดับเริ่มต้น',
+    levelEn: 'Beginner',
+    titleTh: 'ระบบวัดระดับน้ำในถังและควบคุมปั๊มเติมน้ำอัตโนมัติ',
+    titleEn: 'Ultrasonic Water Tank Level & Pump Control',
+    descTh: 'วัดระดับน้ำแบบไร้สัมผัสด้วย Ultrasonic แสดงเปอร์เซ็นต์น้ำคงเหลือและสั่งปั๊มเติมน้ำอัตโนมัติ',
+    descEn: 'Measure tank water level non-contact via Ultrasonic sensor and automate refill pumping.',
+    tags: ['ESP32', 'Ultrasonic HC-SR04', 'Relay', 'Blynk Gauge'],
+    chaptersTh: 'บทที่ 06 (map), บทที่ 10 (Ultrasonic), บทที่ 11 (Relay)',
+    chaptersEn: 'Ch. 06 (map), Ch. 10 (Ultrasonic), Ch. 11 (Relay)',
+    principleTh: 'ติดตั้งเซ็นเซอร์ Ultrasonic ไว้ที่ฝาถังด้านบนเพื่อวัดระยะห่างถึงผิวน้ำ คำนวณเป็นเปอร์เซ็นต์ความจุถัง แสดงบนเกจวัดในแอป Blynk สั่งเปิดปั๊มเมื่อน้ำต่ำกว่า 20% และหยุดเมื่อเต็ม 90%',
+    principleEn: 'Mounts an Ultrasonic sensor on the tank lid to measure water distance, converts it to tank percentage on Blynk, refills below 20%, and stops at 90%.',
+    bom: ['ESP32', 'เซ็นเซอร์อัลตราโซนิกกันน้ำ JSN-SR04T หรือ HC-SR04', 'Relay 1-Ch (คุมปั๊มน้ำ)', 'จอ 7-Segment TM1637 หรือ OLED'],
+    upgradeTh: 'เปลี่ยนมาใช้เซ็นเซอร์อัลตราโซนิกแบบกันน้ำ (JSN-SR04T) เพื่อความทนทานต่อไอน้ำในถังจริง',
+    upgradeEn: 'Use a waterproof ultrasonic probe (JSN-SR04T) for long-term durability inside humid water tanks.'
+  }
+];
+
+const grid = document.getElementById('project-grid');
+const modal = document.getElementById('project-modal');
+const modalContent = document.getElementById('modal-content');
+
+function renderProjects(filter = 'all') {
+  grid.innerHTML = '';
+  const filtered = filter === 'all' ? PROJECTS : PROJECTS.filter(p => p.category === filter);
+
+  filtered.forEach(p => {
+    const card = document.createElement('div');
+    card.className = `topic-card ${p.cardColor} project-card`;
+    card.innerHTML = `
+      <div>
+        <div class="project-top">
+          <span class="icon">${p.icon}</span>
+          <span class="badge-level ${p.levelClass}">
+            <span class="th-only">${p.levelTh}</span>
+            <span class="en-only">${p.levelEn}</span>
+          </span>
+        </div>
+        <h3 class="th-only">${p.titleTh}</h3>
+        <h3 class="en-only">${p.titleEn}</h3>
+        <p class="th-only">${p.descTh}</p>
+        <p class="en-only">${p.descEn}</p>
+      </div>
+      <div>
+        <div class="hw-tags">
+          ${p.tags.map(t => `<span class="hw-tag">${t}</span>`).join('')}
+        </div>
+        <div class="card-action">
+          <span class="th-only">คลิกดูรายละเอียดอุปกรณ์และหลักการทำงาน →</span>
+          <span class="en-only">Click for hardware & working principle →</span>
+        </div>
+      </div>
+    `;
+    card.addEventListener('click', () => openModal(p));
+    grid.appendChild(card);
+  });
+}
+
+function openModal(p) {
+  modalContent.innerHTML = `
+    <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.4rem;">
+      <span style="font-size:1.8rem;">${p.icon}</span>
+      <span class="badge-level ${p.levelClass}">
+        <span class="th-only">${p.levelTh}</span>
+        <span class="en-only">${p.levelEn}</span>
+      </span>
+    </div>
+    <h2 style="margin:0.2rem 0 0.5rem 0; font-size:1.35rem;" class="th-only">${p.titleTh}</h2>
+    <h2 style="margin:0.2rem 0 0.5rem 0; font-size:1.35rem;" class="en-only">${p.titleEn}</h2>
+    <p style="margin:0; color:#475569; font-size:0.9rem;">
+      <strong class="th-only">บทเรียนที่เกี่ยวข้อง: </strong>
+      <strong class="en-only">Related Chapters: </strong>
+      <span class="th-only">${p.chaptersTh}</span>
+      <span class="en-only">${p.chaptersEn}</span>
+    </p>
+
+    <div class="modal-section">
+      <h4 class="th-only">⚙️ หลักการทำงาน</h4>
+      <h4 class="en-only">⚙️ Working Principle</h4>
+      <p style="margin:0; line-height:1.65;" class="th-only">${p.principleTh}</p>
+      <p style="margin:0; line-height:1.65;" class="en-only">${p.principleEn}</p>
+    </div>
+
+    <div class="modal-section">
+      <h4 class="th-only">🧰 อุปกรณ์หลักที่ต้องเตรียม</h4>
+      <h4 class="en-only">🧰 Hardware Components</h4>
+      <ul>
+        ${p.bom.map(item => `<li>${item}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="modal-section">
+      <h4 class="th-only">🚀 ไอเดียต่อยอดขั้นสูง</h4>
+      <h4 class="en-only">🚀 Next-Level Upgrade Idea</h4>
+      <p style="margin:0; line-height:1.65;" class="th-only">${p.upgradeTh}</p>
+      <p style="margin:0; line-height:1.65;" class="en-only">${p.upgradeEn}</p>
+    </div>
+  `;
+  modal.classList.add('open');
+}
+
+document.getElementById('modal-close').addEventListener('click', () => modal.classList.remove('open'));
+modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.classList.remove('open'); });
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderProjects(btn.dataset.filter);
+  });
+});
+
+renderProjects('all');
+</script>
+</body>
+</html>
