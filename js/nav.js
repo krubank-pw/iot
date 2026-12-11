@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const navPlaceholder = document.getElementById('nav-placeholder');
   const page = typeof CURRENT_PAGE !== 'undefined' ? CURRENT_PAGE : '';
 
-  const pcbIcon = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;"><rect x="2" y="3" width="20" height="18" rx="3" fill="#0ea5e9" stroke="#fff" stroke-width="1.5"/><circle cx="6" cy="7" r="1.5" fill="#fff"/><circle cx="18" cy="17" r="1.5" fill="#fff"/><circle cx="18" cy="7" r="1.5" fill="#fff"/><path d="M7.5 7H11L13 9H16.5M6 8.5V15L8.5 17H16.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><rect x="9" y="10" width="6" height="5" rx="1" fill="#0f172a"/></svg>';
+  const pcbIcon = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;"><rect x="2" y="3" width="20" height="18" rx="3" fill="#f97316" stroke="#fff" stroke-width="1.5"/><circle cx="6" cy="7" r="1.5" fill="#fff"/><circle cx="18" cy="17" r="1.5" fill="#fff"/><circle cx="18" cy="7" r="1.5" fill="#fff"/><path d="M7.5 7H11L13 9H16.5M6 8.5V15L8.5 17H16.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><rect x="9" y="10" width="6" height="5" rx="1" fill="#0f172a"/></svg>';
 
   if (navPlaceholder) {
     navPlaceholder.innerHTML =
