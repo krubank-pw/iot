@@ -114,7 +114,7 @@
 
   <!-- กลาง: โต๊ะทดลอง 3D -->
   <div class="viewport-wrap" id="viewportWrap">
-    <div class="hud-hint" id="hudHint">คลิกจุดสีทองบนขาอุปกรณ์เพื่อลากสายไฟ • ลากตัวอุปกรณ์เพื่อย้ายตำแหน่ง</div>
+    <div class="hud-hint" id="hudHint">ชี้เมาส์ที่ขาพินของบอร์ดแล้วคลิกเพื่อลากสายไฟ • ลากตัวอุปกรณ์เพื่อย้ายตำแหน่ง</div>
     <div id="pinTooltip"></div>
     <canvas id="canvas3d"></canvas>
 
@@ -355,16 +355,14 @@ function spawnComponent(typeId, customPos) {
     group.position.set((idx % 3 - 1) * 4.2, 0, Math.floor(idx / 3) * 4.2 - 1.5);
   }
 
-  // สร้างจุดพินขนาดกะทัดรัดพอดีรูพินสำหรับคลิกต่อสาย
+  // สร้างจุดรับคลิกตรงขาพินจริงของทุกบอร์ด (โปร่งใสตอนปกติ และสว่างเมื่อเอาเมาส์ชี้)
   const pinMeshes = [];
   spec.pins.forEach(p => {
-    const pinGeo = new THREE.SphereGeometry(0.075, 16, 16);
-    const pinMat = new THREE.MeshStandardMaterial({
-      color: 0xf59e0b,
-      emissive: 0xd97706,
-      emissiveIntensity: 0.35,
-      metalness: 0.4,
-      roughness: 0.25
+    const pinGeo = new THREE.SphereGeometry(0.11, 14, 14);
+    const pinMat = new THREE.MeshBasicMaterial({
+      color: 0xf97316,
+      transparent: true,
+      opacity: 0.0
     });
     const pinMesh = new THREE.Mesh(pinGeo, pinMat);
     pinMesh.position.set(p.x, p.y, p.z);
@@ -422,7 +420,7 @@ function createWireMesh(pinA, pinB, hexColor) {
   mid.y += Math.max(0.85, p1.distanceTo(p2) * 0.26);
 
   const curve = new THREE.CatmullRomCurve3([p1, mid, p2]);
-  const geo = new THREE.TubeGeometry(curve, 24, 0.05, 8, false);
+  const geo = new THREE.TubeGeometry(curve, 24, 0.045, 8, false);
   const mat = new THREE.MeshStandardMaterial({ color: hexColor, roughness: 0.35 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
@@ -440,8 +438,11 @@ function rebuildAllWires() {
 function clearAllWires() {
   wires.forEach(w => scene.remove(w.mesh));
   wires = [];
-  pendingPin = null;
-  document.getElementById('hudHint').textContent = 'ล้างสายไฟทั้งหมดแล้ว • คลิกจุดสีทองบนขาอุปกรณ์เพื่อเริ่มต่อสายใหม่';
+  if (pendingPin) {
+    pendingPin.material.opacity = 0.0;
+    pendingPin = null;
+  }
+  document.getElementById('hudHint').textContent = 'ล้างสายไฟทั้งหมดแล้ว • ชี้เมาส์ที่ขาพินของอุปกรณ์เพื่อเริ่มต่อสายใหม่';
 }
 
 // ── 4. RAYCASTING (CLICK PINS & DRAG PARTS) ───────────────────
@@ -473,10 +474,11 @@ renderer.domElement.addEventListener('pointermove', e => {
     return;
   }
 
-  // แสดง Tooltip ชื่อพินและขยายจุดเมื่อเอาเมาส์ชี้
+  // แสดง Tooltip ชื่อพินและจุดไฮไลต์เฉพาะตอนเอาเมาส์ชี้
   const allPins = placedParts.flatMap(p => p.pinMeshes);
   const hits = raycaster.intersectObjects(allPins);
   if (hoveredPin && (!hits.length || hits[0].object !== hoveredPin)) {
+    if (hoveredPin !== pendingPin) hoveredPin.material.opacity = 0.0;
     hoveredPin.scale.setScalar(1);
     hoveredPin = null;
   }
@@ -484,7 +486,8 @@ renderer.domElement.addEventListener('pointermove', e => {
   if (hits.length > 0) {
     const pin = hits[0].object;
     hoveredPin = pin;
-    pin.scale.setScalar(1.45);
+    pin.material.opacity = 0.9;
+    pin.scale.setScalar(1.25);
     tooltip.style.display = 'block';
     tooltip.style.left = (e.offsetX + 14) + 'px';
     tooltip.style.top = (e.offsetY - 12) + 'px';
@@ -508,7 +511,8 @@ renderer.domElement.addEventListener('pointerdown', e => {
     if (!pendingPin) {
       pendingPin = clickedPin;
       clickedPin.material.color.setHex(0xef4444);
-      document.getElementById('hudHint').textContent = 'จุดเริ่มต้น: ' + clickedPin.userData.pinLabel + ' → คลิกจุดปลายทาง';
+      clickedPin.material.opacity = 1.0;
+      document.getElementById('hudHint').textContent = 'จุดเริ่มต้น: ' + clickedPin.userData.pinLabel + ' → คลิกขาปลายทาง';
     } else {
       if (pendingPin !== clickedPin) {
         const mesh = createWireMesh(pendingPin, clickedPin, currentWireColor);
@@ -516,9 +520,10 @@ renderer.domElement.addEventListener('pointerdown', e => {
         wires.push({ fromPin: pendingPin, toPin: clickedPin, color: currentWireColor, mesh });
         updateMultimeterReading();
       }
-      pendingPin.material.color.setHex(0xf59e0b);
+      pendingPin.material.color.setHex(0xf97316);
+      pendingPin.material.opacity = 0.0;
       pendingPin = null;
-      document.getElementById('hudHint').textContent = 'ต่อสายไฟสำเร็จ! • คลิกจุดสีทองเพื่อต่อสายเส้นถัดไป';
+      document.getElementById('hudHint').textContent = 'ต่อสายไฟสำเร็จ! • ชี้เมาส์ที่ขาพินเพื่อต่อสายเส้นถัดไป';
     }
     return;
   }
@@ -548,16 +553,21 @@ window.addEventListener('pointerup', () => {
   }
 });
 
-// ── 5. CIRCUIT CHECKER & MULTIMETER LOGIC ────────────────────
+// ── 5. CIRCUIT CHECKER & MULTIMETER LOGIC (รองรับทุกบอร์ด) ────
+function normalizePinKey(typeId, pinId) {
+  if (/^GND\d*$/.test(pinId)) return typeId + ':GND';
+  if (/^3V3_\d+$/.test(pinId)) return typeId + ':3V3';
+  return typeId + ':' + pinId;
+}
+
 function arePinsConnected(typeA, pinA, typeB, pinB) {
-  const norm = (t, p) => (p === 'GND1' || p === 'GND2') ? (t + ':GND') : (t + ':' + p);
-  const targetA = norm(typeA, pinA);
-  const targetB = norm(typeB, pinB);
+  const targetA = normalizePinKey(typeA, pinA);
+  const targetB = normalizePinKey(typeB, pinB);
 
   const adj = {};
   wires.forEach(w => {
-    const k1 = norm(w.fromPin.userData.typeId, w.fromPin.userData.pinId);
-    const k2 = norm(w.toPin.userData.typeId, w.toPin.userData.pinId);
+    const k1 = normalizePinKey(w.fromPin.userData.typeId, w.fromPin.userData.pinId);
+    const k2 = normalizePinKey(w.toPin.userData.typeId, w.toPin.userData.pinId);
     if (!adj[k1]) adj[k1] = [];
     if (!adj[k2]) adj[k2] = [];
     adj[k1].push(k2);
@@ -584,13 +594,21 @@ function updateMultimeterReading() {
   if (!dmm || !dmm.group.userData.updateLcd) return;
 
   let reading = '0.00 V';
-  if (arePinsConnected('multimeter', 'COM', 'esp32', 'GND1')) {
-    if (arePinsConnected('multimeter', 'VPLUS', 'esp32', '3V3')) reading = '3.30 V';
-    else if (arePinsConnected('multimeter', 'VPLUS', 'esp32', 'VIN')) reading = '5.00 V';
-  }
-  if (arePinsConnected('multimeter', 'COM', 'uno', 'GND')) {
-    if (arePinsConnected('multimeter', 'VPLUS', 'uno', '5V')) reading = '5.00 V';
-    else if (arePinsConnected('multimeter', 'VPLUS', 'uno', '3V3')) reading = '3.30 V';
+  const boards = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
+  for (let i = 0; i < boards.length; i++) {
+    const b = boards[i];
+    if (arePinsConnected('multimeter', 'COM', b, 'GND')) {
+      if (arePinsConnected('multimeter', 'VPLUS', b, '3V3')) {
+        reading = '3.30 V';
+        break;
+      }
+      if (arePinsConnected('multimeter', 'VPLUS', b, '5V') ||
+          arePinsConnected('multimeter', 'VPLUS', b, 'VIN') ||
+          arePinsConnected('multimeter', 'VPLUS', b, 'VU')) {
+        reading = '5.00 V';
+        break;
+      }
+    }
   }
   dmm.group.userData.updateLcd(reading);
 }
@@ -663,8 +681,20 @@ function toggleSimulation() {
 
 function runSimulationStep() {
   const serial = document.getElementById('serialMonitor');
-  const ledOk = arePinsConnected('esp32', 'D2', 'led', 'ANODE') && arePinsConnected('esp32', 'GND1', 'led', 'CATHODE');
-  const btnOk = arePinsConnected('esp32', 'D4', 'button', 'SIG') && arePinsConnected('esp32', 'GND1', 'button', 'GND');
+  const boards = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
+
+  let ledOk = false;
+  let btnOk = false;
+  for (let i = 0; i < boards.length; i++) {
+    const b = boards[i];
+    if (arePinsConnected(b, 'D2', 'led', 'ANODE') && arePinsConnected(b, 'GND', 'led', 'CATHODE')) {
+      ledOk = true;
+    }
+    if (arePinsConnected(b, 'D4', 'button', 'SIG') && arePinsConnected(b, 'GND', 'button', 'GND')) {
+      btnOk = true;
+    }
+  }
+
   const usOk = arePinsConnected('esp32', 'VIN', 'ultrasonic', 'VCC') && arePinsConnected('esp32', 'D5', 'ultrasonic', 'TRIG') && arePinsConnected('esp32', 'D18', 'ultrasonic', 'ECHO');
   const dhtOk = arePinsConnected('esp32', '3V3', 'dht11', 'VCC') && arePinsConnected('esp32', 'D4', 'dht11', 'DATA');
 
