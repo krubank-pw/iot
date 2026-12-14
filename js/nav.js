@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
           '<button class="nav-hamburger" id="navHamburger" aria-label="Menu">☰</button>' +
           '<div class="nav-menu" id="navMenu">' +
             '<a href="index.html" class="nav-link ' + (page === 'home' ? 'active' : '') + '"><span class="th-only">หน้าแรก</span><span class="en-only">Home</span></a>' +
+            '<a href="lab-3d.html" class="nav-link ' + (page === 'lab-3d' ? 'active' : '') + '">🧪 <span class="th-only">ห้องทดลอง 3D</span><span class="en-only">3D Lab</span></a>' +
             '<div class="nav-dropdown">' +
               '<button class="nav-dropdown-toggle" type="button"><span class="th-only">บทเรียน 01–12</span><span class="en-only">Lessons 01–12</span> <span class="nav-chevron">▼</span></button>' +
               '<div class="nav-dropdown-menu" style="max-height:72vh; overflow-y:auto;">' +
