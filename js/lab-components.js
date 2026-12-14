@@ -8,7 +8,7 @@ window.loadGlbIntoGroup = function (group, modelPath, targetSpan, fallbackMesh) 
     window._sharedGltfLoader = new THREE.GLTFLoader();
     if (typeof THREE.DRACOLoader !== 'undefined') {
       const draco = new THREE.DRACOLoader();
-      draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/gltf/');
+      draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/');
       window._sharedGltfLoader.setDRACOLoader(draco);
     }
   }
@@ -121,7 +121,7 @@ window.LAB_COMPONENTS = {
     desc: 'บอร์ดขนาดกะทัดรัด ATmega328P เสียบลง Breadboard ได้',
     pins: [
       { id: '5V', label: '5V', x: -0.75, y: 0.35, z: 0.9, voltage: 5.0 },
-      { id: '3V3', label: '3V3', x: -0.75, y: 0.35, z: -0.5, voltage: 3.3 },
+      { id: '3V3', label: '3.3V', x: -0.75, y: 0.35, z: -0.5, voltage: 3.3 },
       { id: 'GND', label: 'GND', x: -0.75, y: 0.35, z: 1.2, voltage: 0 },
       { id: 'A0', label: 'A0', x: -0.75, y: 0.35, z: -0.1 },
       { id: 'D2', label: 'D2', x: 0.75, y: 0.35, z: 0.6 },
