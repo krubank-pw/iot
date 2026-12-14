@@ -1,1 +1,691 @@
+<!DOCTYPE html>
+<html lang="th" data-title-th="ห้องทดลองต่อวงจร 3D — วิชา Internet of Things (IoT)" data-title-en="3D Circuit Lab — Internet of Things (IoT)">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ห้องทดลองต่อวงจร 3D — วิชา Internet of Things (IoT)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/lab-components.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Anuphan', sans-serif; background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
+  /* Top Bar */
+  .lab-topbar {
+    height: 54px; background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%);
+    border-bottom: 2px solid #f97316; display: flex; align-items: center; padding: 0 1rem; gap: 0.75rem; z-index: 20;
+  }
+  .lab-brand { font-weight: 700; font-size: 1rem; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.45rem; }
+  .lab-badge { background: #f97316; color: #fff; font-size: 0.72rem; padding: 0.15rem 0.55rem; border-radius: 999px; font-weight: 700; }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
+  .top-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: #fff; padding: 0.35rem 0.85rem; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 0.82rem; font-weight: 600; transition: 0.15s; text-decoration: none; }
+  .top-btn:hover { background: #f97316; border-color: #f97316; }
+  .top-btn.run { background: #10b981; border-color: #10b981; color: #fff; }
+  .top-btn.run.active { background: #ef4444; border-color: #ef4444; }
+
+  /* Workspace Grid */
+  .lab-workspace { flex: 1; display: grid; grid-template-columns: 260px 1fr 310px; height: calc(100vh - 54px); }
+
+  /* Left Palette */
+  .panel-left { background: #1e293b; border-right: 1px solid #334155; overflow-y: auto; padding: 0.85rem; }
+  .panel-title { font-size: 0.85rem; font-weight: 700; color: #fb923c; margin-bottom: 0.6rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  .cat-label { font-size: 0.75rem; color: #94a3b8; margin: 0.75rem 0 0.35rem; font-weight: 600; }
+  .comp-item {
+    background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 0.6rem 0.75rem; margin-bottom: 0.45rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; transition: 0.15s;
+  }
+  .comp-item:hover { border-color: #f97316; }
+  .comp-info h4 { font-size: 0.84rem; font-weight: 600; color: #f1f5f9; }
+  .comp-info p { font-size: 0.72rem; color: #94a3b8; line-height: 1.3; margin-top: 0.15rem; }
+  .add-btn { background: #1e3a8a; color: #fff; border: none; width: 28px; height: 28px; border-radius: 8px; font-size: 1.1rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+  .add-btn:hover { background: #f97316; }
+
+  /* Center 3D Viewport */
+  .viewport-wrap { position: relative; background: #f1f5f9; overflow: hidden; }
+  #canvas3d { width: 100%; height: 100%; display: block; }
+
+  /* Floating Status & Pin Tooltip */
+  .hud-hint {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,23,42,0.88); color: #f8fafc; padding: 0.4rem 1rem; border-radius: 999px;
+    font-size: 0.8rem; border: 1px solid rgba(251,146,60,0.5); pointer-events: none; white-space: nowrap;
+  }
+  #pinTooltip {
+    position: absolute; display: none; background: #0f172a; color: #fbbf24; border: 1.5px solid #f97316;
+    padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.78rem; font-weight: 700; pointer-events: none; z-index: 15;
+  }
+
+  /* Bottom Workbench Toolbar */
+  .bottom-bar {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,23,42,0.94); border: 1px solid #334155; border-radius: 14px;
+    padding: 0.45rem 0.85rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.35); max-width: 96%;
+  }
+  .tool-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 0.32rem 0.65rem; border-radius: 8px; font-size: 0.78rem; font-family: inherit; cursor: pointer; font-weight: 600; }
+  .tool-btn:hover { border-color: #f97316; color: #fff; }
+  .tool-btn.danger:hover { background: #dc2626; border-color: #dc2626; }
+  .tool-btn.check { background: #f97316; border-color: #f97316; color: #fff; }
+  .color-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .color-dot.active { border-color: #fff; transform: scale(1.2); }
+
+  /* Right Panel (Missions & Simulator) */
+  .panel-right { background: #1e293b; border-left: 1px solid #334155; display: flex; flex-direction: column; overflow-y: auto; padding: 0.9rem; gap: 0.85rem; }
+  .box-card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 0.85rem; }
+  select.mission-select { width: 100%; background: #1e293b; color: #fff; border: 1px solid #475569; padding: 0.45rem; border-radius: 8px; font-family: inherit; font-size: 0.83rem; margin-bottom: 0.6rem; }
+  .mission-desc { font-size: 0.82rem; color: #cbd5e1; line-height: 1.5; }
+  .pin-guide { margin-top: 0.55rem; padding-top: 0.55rem; border-top: 1px dashed #334155; font-size: 0.78rem; color: #93c5fd; }
+  .status-alert { margin-top: 0.6rem; padding: 0.55rem 0.7rem; border-radius: 8px; font-size: 0.8rem; display: none; line-height: 1.4; }
+  .status-alert.ok { display: block; background: #064e3b; border: 1px solid #10b981; color: #6ee7b7; }
+  .status-alert.err { display: block; background: #450a0a; border: 1px solid #ef4444; color: #fca5a5; }
+
+  .sim-control { margin-top: 0.5rem; font-size: 0.8rem; }
+  .sim-control label { display: flex; justify-content: space-between; color: #cbd5e1; margin-bottom: 0.2rem; }
+  .sim-control input[type="range"] { width: 100%; accent-color: #f97316; }
+  .serial-box { background: #020617; border: 1px solid #334155; border-radius: 8px; padding: 0.55rem; font-family: monospace; font-size: 0.76rem; color: #38bdf8; height: 125px; overflow-y: auto; line-height: 1.45; }
+
+  @media (max-width: 960px) {
+    .lab-workspace { grid-template-columns: 1fr; grid-template-rows: 140px 1fr 220px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="lab-topbar">
+  <a href="index.html" class="lab-brand">🧪 ห้องทดลองต่อวงจร 3D <span class="lab-badge">IoT Lab</span></a>
+  <div class="topbar-right">
+    <button class="top-btn" onclick="resetCamera(false)">มุมมอง 3D</button>
+    <button class="top-btn" onclick="resetCamera(true)">มุมมองบน (2D)</button>
+    <button class="top-btn run" id="simBtn" onclick="toggleSimulation()">▶ เริ่มจำลองการทำงาน</button>
+    <a href="index.html" class="top-btn">← กลับหน้าหลัก</a>
+  </div>
+</div>
+
+<div class="lab-workspace">
+  <!-- ซ้าย: คลังอุปกรณ์ -->
+  <div class="panel-left" id="paletteContainer">
+    <div class="panel-title">📦 คลังอุปกรณ์ (กด + เพื่อวาง)</div>
+  </div>
+
+  <!-- กลาง: โต๊ะทดลอง 3D -->
+  <div class="viewport-wrap" id="viewportWrap">
+    <div class="hud-hint" id="hudHint">คลิกจุดสีทองบนอุปกรณ์เพื่อลากสายไฟ • ลากตัวอุปกรณ์เพื่อย้ายตำแหน่ง</div>
+    <div id="pinTooltip"></div>
+    <canvas id="canvas3d"></canvas>
+
+    <div class="bottom-bar">
+      <span style="font-size:0.78rem; color:#94a3b8;" id="selectedLabel">ยังไม่ได้เลือกอุปกรณ์</span>
+      <button class="tool-btn" onclick="rotateSelected()">หมุน 90°</button>
+      <button class="tool-btn danger" onclick="deleteSelected()">ลบอุปกรณ์</button>
+      <button class="tool-btn danger" onclick="clearAllWires()">ล้างสายไฟ</button>
+      <span style="width:1px; height:18px; background:#475569;"></span>
+      <div id="wireColors" style="display:flex; gap:5px; align-items:center;"></div>
+      <span style="width:1px; height:18px; background:#475569;"></span>
+      <button class="tool-btn check" onclick="checkCircuit()">✔ ตรวจวงจร</button>
+    </div>
+  </div>
+
+  <!-- ขวา: ใบงานภารกิจ & ตัวจำลอง -->
+  <div class="panel-right">
+    <div class="box-card">
+      <div class="panel-title">🎯 ใบงานฝึกปฏิบัติ (Missions)</div>
+      <select class="mission-select" id="missionSelect" onchange="loadMissionInfo()"></select>
+      <div class="mission-desc" id="missionDesc"></div>
+      <div class="pin-guide" id="missionPins"></div>
+      <button class="tool-btn" style="width:100%; margin-top:0.65rem;" onclick="autoPlaceMissionParts()">⚡ จัดวางอุปกรณ์ของภารกิจนี้ให้อัตโนมัติ</button>
+      <div class="status-alert" id="checkResult"></div>
+    </div>
+
+    <div class="box-card">
+      <div class="panel-title">🎛️ แผงจำลองค่าเซนเซอร์</div>
+      <div id="simControls">
+        <p style="font-size:0.78rem; color:#94a3b8;">กดปุ่ม "▶ เริ่มจำลองการทำงาน" ด้านบนเพื่อทดสอบวงจรและดูค่าจากเซนเซอร์</p>
+      </div>
+    </div>
+
+    <div class="box-card" style="flex:1; display:flex; flex-direction:column;">
+      <div class="panel-title">💻 Serial Monitor (115200 baud)</div>
+      <div class="serial-box" id="serialMonitor">พร้อมจำลองการทำงาน...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── 1. MISSIONS DATA ─────────────────────────────────────────
+const MISSIONS = [
+  {
+    id: 'm1',
+    title: 'ภารกิจ 1: วัดแรงดันไฟเลี้ยง 3.3V ด้วยมัลติมิเตอร์',
+    desc: 'ฝึกใช้ดิจิทัลมัลติมิเตอร์วัดแรงดันไฟตรงจากบอร์ด ESP32 เพื่อตรวจสอบความพร้อมของแหล่งจ่ายไฟ',
+    pinsText: 'การต่อสาย: ต่อขา 3V3 (ESP32) ↔ VΩmA (สายแดง) และ GND (ESP32) ↔ COM (สายดำ)',
+    parts: ['esp32', 'multimeter'],
+    rules: [
+      { a: ['esp32', '3V3'], b: ['multimeter', 'VPLUS'], msg: 'ยังไม่ต่อสายแดง VΩmA เข้ากับขา 3V3 ของ ESP32' },
+      { a: ['esp32', 'GND1'], b: ['multimeter', 'COM'], msg: 'ยังไม่ต่อสายดำ COM เข้ากับขา GND ของ ESP32' }
+    ]
+  },
+  {
+    id: 'm2',
+    title: 'ภารกิจ 2: ควบคุมหลอดไฟ LED ผ่านขา D2',
+    desc: 'ต่อวงจรพื้นฐานสั่งเปิด-ปิดหลอดไฟ LED ภายนอกด้วยขา GPIO D2 ของบอร์ด ESP32',
+    pinsText: 'การต่อสาย: ต่อขา D2 (ESP32) ↔ ขา + (LED) และ GND (ESP32) ↔ ขา - (LED)',
+    parts: ['esp32', 'led'],
+    rules: [
+      { a: ['esp32', 'D2'], b: ['led', 'ANODE'], msg: 'ยังไม่ต่อขา D2 เข้ากับขา + (Anode) ของหลอด LED' },
+      { a: ['esp32', 'GND1'], b: ['led', 'CATHODE'], msg: 'ยังไม่ต่อขา - (Cathode) ของ LED ลง GND' }
+    ]
+  },
+  {
+    id: 'm3',
+    title: 'ภารกิจ 3: สวิตช์ปุ่มกดสั่งเปิดไฟ LED',
+    desc: 'รับค่าอินพุตดิจิทัลจากปุ่มกด (ขา D4 แบบ INPUT_PULLUP) เพื่อสั่งเปิดหลอด LED ที่ขา D2',
+    pinsText: 'การต่อสาย: ปุ่มกดต่อ D4 กับ GND • หลอด LED ต่อขา + เข้า D2 และขา - เข้า GND',
+    parts: ['esp32', 'button', 'led'],
+    rules: [
+      { a: ['esp32', 'D4'], b: ['button', 'SIG'], msg: 'ยังไม่ต่อขา A ของปุ่มกดเข้ากับขา D4' },
+      { a: ['esp32', 'GND1'], b: ['button', 'GND'], msg: 'ยังไม่ต่อขา B ของปุ่มกดลง GND' },
+      { a: ['esp32', 'D2'], b: ['led', 'ANODE'], msg: 'ยังไม่ต่อขา + ของ LED เข้ากับขา D2' },
+      { a: ['esp32', 'GND1'], b: ['led', 'CATHODE'], msg: 'ยังไม่ต่อขา - ของ LED ลง GND' }
+    ]
+  },
+  {
+    id: 'm4',
+    title: 'ภารกิจ 4: เซนเซอร์วัดระยะทาง Ultrasonic HC-SR04',
+    desc: 'เชื่อมต่อโมดูลอัลตราโซนิกเพื่อวัดระยะสิ่งกีดขวางและแสดงผลบน Serial Monitor',
+    pinsText: 'การต่อสาย: VCC ↔ VIN (5V), GND ↔ GND, TRIG ↔ D5, ECHO ↔ D18',
+    parts: ['esp32', 'ultrasonic'],
+    rules: [
+      { a: ['esp32', 'VIN'], b: ['ultrasonic', 'VCC'], msg: 'ยังไม่ต่อไฟเลี้ยง VCC ของ HC-SR04 เข้าขา VIN (5V)' },
+      { a: ['esp32', 'GND1'], b: ['ultrasonic', 'GND'], msg: 'ยังไม่ต่อขา GND ของ HC-SR04 ลง GND' },
+      { a: ['esp32', 'D5'], b: ['ultrasonic', 'TRIG'], msg: 'ยังไม่ต่อขา TRIG เข้ากับขา D5' },
+      { a: ['esp32', 'D18'], b: ['ultrasonic', 'ECHO'], msg: 'ยังไม่ต่อขา ECHO เข้ากับขา D18' }
+    ]
+  },
+  {
+    id: 'm5',
+    title: 'ภารกิจ 5: สถานีวัดอุณหภูมิและความชื้น DHT11',
+    desc: 'อ่านค่าอุณหภูมิ (°C) และความชื้นสัมพัทธ์ (%) จากเซนเซอร์ DHT11 ผ่านขา D4',
+    pinsText: 'การต่อสาย: VCC (+) ↔ 3V3, DATA ↔ D4, GND (-) ↔ GND',
+    parts: ['esp32', 'dht11'],
+    rules: [
+      { a: ['esp32', '3V3'], b: ['dht11', 'VCC'], msg: 'ยังไม่ต่อไฟเลี้ยง VCC ของ DHT11 เข้าขา 3V3' },
+      { a: ['esp32', 'GND1'], b: ['dht11', 'GND'], msg: 'ยังไม่ต่อขา GND ของ DHT11 ลง GND' },
+      { a: ['esp32', 'D4'], b: ['dht11', 'DATA'], msg: 'ยังไม่ต่อขา DATA ของ DHT11 เข้าขา D4' }
+    ]
+  }
+];
+
+// ── 2. THREE.JS SCENE SETUP ──────────────────────────────────
+const canvas = document.getElementById('canvas3d');
+const wrap = document.getElementById('viewportWrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe2e8f0);
+
+const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+camera.position.set(0, 11, 11);
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+renderer.shadowMap.enabled = true;
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI / 2.15;
+
+// แสงสว่างและพื้นโต๊ะทดลอง
+scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+dirLight.position.set(8, 16, 10);
+dirLight.castShadow = true;
+scene.add(dirLight);
+
+const tableMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(36, 36),
+  new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 })
+);
+tableMesh.rotation.x = -Math.PI / 2;
+tableMesh.receiveShadow = true;
+scene.add(tableMesh);
+
+const gridHelper = new THREE.GridHelper(32, 32, 0x94a3b8, 0xcbd5e1);
+gridHelper.position.y = 0.01;
+scene.add(gridHelper);
+
+// ── 3. STATE & INTERACTION ───────────────────────────────────
+let placedParts = []; // { uid, typeId, group, pinMeshes: [] }
+let wires = [];       // { fromPin, toPin, color, mesh }
+let selectedPart = null;
+let pendingPin = null;
+let currentWireColor = '#ef4444';
+let isSimulating = false;
+let simState = { buttonPressed: false, distance: 45, temp: 28, pot: 512 };
+let simTimer = null;
+
+const WIRE_PALETTE = [
+  { name: 'แดง (VCC)', hex: '#ef4444' },
+  { name: 'ดำ (GND)', hex: '#0f172a' },
+  { name: 'เหลือง', hex: '#eab308' },
+  { name: 'เขียว', hex: '#10b981' },
+  { name: 'น้ำเงิน', hex: '#2563eb' },
+  { name: 'ส้ม', hex: '#f97316' },
+  { name: 'ขาว', hex: '#ffffff' }
+];
+
+// สร้าง UI คลังอุปกรณ์และสีสายไฟ
+function initUI() {
+  const paletteDiv = document.getElementById('paletteContainer');
+  const groups = {};
+  Object.values(window.LAB_COMPONENTS).forEach(comp => {
+    if (!groups[comp.category]) groups[comp.category] = [];
+    groups[comp.category].push(comp);
+  });
+
+  Object.keys(groups).forEach(cat => {
+    const catEl = document.createElement('div');
+    catEl.className = 'cat-label';
+    catEl.textContent = cat;
+    paletteDiv.appendChild(catEl);
+
+    groups[cat].forEach(comp => {
+      const item = document.createElement('div');
+      item.className = 'comp-item';
+      item.innerHTML =
+        '<div class="comp-info"><h4>' + comp.name + '</h4><p>' + comp.desc + '</p></div>' +
+        '<button class="add-btn" title="วางบนโต๊ะ">+</button>';
+      item.querySelector('button').onclick = () => spawnComponent(comp.id);
+      paletteDiv.appendChild(item);
+    });
+  });
+
+  const colorDiv = document.getElementById('wireColors');
+  WIRE_PALETTE.forEach((c, idx) => {
+    const dot = document.createElement('span');
+    dot.className = 'color-dot' + (idx === 0 ? ' active' : '');
+    dot.style.background = c.hex;
+    dot.title = c.name;
+    dot.onclick = () => {
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+      currentWireColor = c.hex;
+    };
+    colorDiv.appendChild(dot);
+  });
+
+  const mSel = document.getElementById('missionSelect');
+  MISSIONS.forEach((m, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = m.title;
+    mSel.appendChild(opt);
+  });
+  loadMissionInfo();
+}
+
+// วางอุปกรณ์ลงบนโต๊ะ 3D
+function spawnComponent(typeId, customPos) {
+  const spec = window.LAB_COMPONENTS[typeId];
+  if (!spec) return null;
+
+  const group = spec.buildMesh();
+  const uid = typeId + '_' + Date.now() + '_' + Math.floor(Math.random() * 100);
+  group.userData.uid = uid;
+  group.userData.typeId = typeId;
+
+  if (customPos) {
+    group.position.set(customPos.x, 0, customPos.z);
+  } else {
+    const idx = placedParts.length;
+    group.position.set((idx % 3 - 1) * 4.2, 0, Math.floor(idx / 3) * 4.2 - 1.5);
+  }
+
+  // สร้างจุดพินสีทองสำหรับคลิกต่อสาย
+  const pinMeshes = [];
+  spec.pins.forEach(p => {
+    const pinGeo = new THREE.SphereGeometry(0.14, 16, 16);
+    const pinMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.6, roughness: 0.2 });
+    const pinMesh = new THREE.Mesh(pinGeo, pinMat);
+    pinMesh.position.set(p.x, p.y, p.z);
+    pinMesh.userData.isPin = true;
+    pinMesh.userData.partUid = uid;
+    pinMesh.userData.typeId = typeId;
+    pinMesh.userData.pinId = p.id;
+    pinMesh.userData.pinLabel = spec.name + ' • ' + p.label;
+    group.add(pinMesh);
+    pinMeshes.push(pinMesh);
+  });
+
+  scene.add(group);
+  const record = { uid, typeId, group, pinMeshes };
+  placedParts.push(record);
+  selectPart(record);
+  return record;
+}
+
+function selectPart(record) {
+  selectedPart = record;
+  const lbl = document.getElementById('selectedLabel');
+  lbl.textContent = record ? ('เลือก: ' + window.LAB_COMPONENTS[record.typeId].name) : 'ยังไม่ได้เลือกอุปกรณ์';
+}
+
+function rotateSelected() {
+  if (!selectedPart) return;
+  selectedPart.group.rotation.y += Math.PI / 2;
+  rebuildAllWires();
+}
+
+function deleteSelected() {
+  if (!selectedPart) return;
+  const uid = selectedPart.uid;
+  wires = wires.filter(w => {
+    if (w.fromPin.userData.partUid === uid || w.toPin.userData.partUid === uid) {
+      scene.remove(w.mesh);
+      return false;
+    }
+    return true;
+  });
+  scene.remove(selectedPart.group);
+  placedParts = placedParts.filter(p => p.uid !== uid);
+  selectPart(null);
+}
+
+// สร้างเส้นสายไฟโค้ง 3D ระหว่าง 2 พิน
+function createWireMesh(pinA, pinB, hexColor) {
+  const p1 = new THREE.Vector3();
+  const p2 = new THREE.Vector3();
+  pinA.getWorldPosition(p1);
+  pinB.getWorldPosition(p2);
+
+  const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+  mid.y += Math.max(0.9, p1.distanceTo(p2) * 0.28);
+
+  const curve = new THREE.CatmullRomCurve3([p1, mid, p2]);
+  const geo = new THREE.TubeGeometry(curve, 24, 0.055, 8, false);
+  const mat = new THREE.MeshStandardMaterial({ color: hexColor, roughness: 0.35 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  return mesh;
+}
+
+function rebuildAllWires() {
+  wires.forEach(w => {
+    scene.remove(w.mesh);
+    w.mesh = createWireMesh(w.fromPin, w.toPin, w.color);
+    scene.add(w.mesh);
+  });
+}
+
+function clearAllWires() {
+  wires.forEach(w => scene.remove(w.mesh));
+  wires = [];
+  pendingPin = null;
+  document.getElementById('hudHint').textContent = 'ล้างสายไฟทั้งหมดแล้ว • คลิกจุดสีทองเพื่อเริ่มต่อสายใหม่';
+}
+
+// ── 4. RAYCASTING (CLICK PINS & DRAG PARTS) ───────────────────
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+let draggingPart = null;
+const tooltip = document.getElementById('pinTooltip');
+
+function updateMouse(e) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+}
+
+renderer.domElement.addEventListener('pointermove', e => {
+  updateMouse(e);
+  raycaster.setFromCamera(mouse, camera);
+
+  // ลากย้ายอุปกรณ์บนโต๊ะ
+  if (draggingPart) {
+    const intersectPt = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(dragPlane, intersectPt)) {
+      draggingPart.group.position.x = Math.max(-14, Math.min(14, intersectPt.x));
+      draggingPart.group.position.z = Math.max(-14, Math.min(14, intersectPt.z));
+      rebuildAllWires();
+    }
+    return;
+  }
+
+  // แสดง Tooltip ชื่อพินเมื่อเอาเมาส์ชี้
+  const allPins = placedParts.flatMap(p => p.pinMeshes);
+  const hits = raycaster.intersectObjects(allPins);
+  if (hits.length > 0) {
+    const pin = hits[0].object;
+    tooltip.style.display = 'block';
+    tooltip.style.left = (e.offsetX + 14) + 'px';
+    tooltip.style.top = (e.offsetY - 12) + 'px';
+    tooltip.textContent = pin.userData.pinLabel;
+    renderer.domElement.style.cursor = 'pointer';
+  } else {
+    tooltip.style.display = 'none';
+    renderer.domElement.style.cursor = 'grab';
+  }
+});
+
+renderer.domElement.addEventListener('pointerdown', e => {
+  updateMouse(e);
+  raycaster.setFromCamera(mouse, camera);
+
+  // 1. ตรวจสอบการคลิกที่จุดพิน (ต่อสายไฟ)
+  const allPins = placedParts.flatMap(p => p.pinMeshes);
+  const pinHits = raycaster.intersectObjects(allPins);
+  if (pinHits.length > 0) {
+    const clickedPin = pinHits[0].object;
+    if (!pendingPin) {
+      pendingPin = clickedPin;
+      clickedPin.material.color.setHex(0xef4444);
+      document.getElementById('hudHint').textContent = 'จุดเริ่มต้น: ' + clickedPin.userData.pinLabel + ' → คลิกจุดปลายทาง';
+    } else {
+      if (pendingPin !== clickedPin) {
+        const mesh = createWireMesh(pendingPin, clickedPin, currentWireColor);
+        scene.add(mesh);
+        wires.push({ fromPin: pendingPin, toPin: clickedPin, color: currentWireColor, mesh });
+        updateMultimeterReading();
+      }
+      pendingPin.material.color.setHex(0xfbbf24);
+      pendingPin = null;
+      document.getElementById('hudHint').textContent = 'ต่อสายไฟสำเร็จ! • คลิกจุดสีทองเพื่อต่อสายเส้นถัดไป';
+    }
+    return;
+  }
+
+  // 2. ตรวจสอบการคลิกที่ตัวอุปกรณ์ (เลือก / กดปุ่ม / ลากย้าย)
+  for (let i = 0; i < placedParts.length; i++) {
+    const part = placedParts[i];
+    const hits = raycaster.intersectObjects(part.group.children, true);
+    if (hits.length > 0) {
+      selectPart(part);
+      if (part.typeId === 'button' && isSimulating) {
+        simState.buttonPressed = !simState.buttonPressed;
+        part.group.userData.cap.position.y = simState.buttonPressed ? 0.38 : 0.5;
+        runSimulationStep();
+      }
+      draggingPart = part;
+      controls.enabled = false;
+      return;
+    }
+  }
+});
+
+window.addEventListener('pointerup', () => {
+  if (draggingPart) {
+    draggingPart = null;
+    controls.enabled = true;
+  }
+});
+
+// ── 5. CIRCUIT CHECKER & MULTIMETER LOGIC ────────────────────
+function arePinsConnected(typeA, pinA, typeB, pinB) {
+  // เชื่อมโยงขา GND เข้าด้วยกันเสมือนกราวด์ร่วมบนบอร์ด
+  const norm = (t, p) => (p === 'GND1' || p === 'GND2') ? (t + ':GND') : (t + ':' + p);
+  const targetA = norm(typeA, pinA);
+  const targetB = norm(typeB, pinB);
+
+  const adj = {};
+  wires.forEach(w => {
+    const k1 = norm(w.fromPin.userData.typeId, w.fromPin.userData.pinId);
+    const k2 = norm(w.toPin.userData.typeId, w.toPin.userData.pinId);
+    if (!adj[k1]) adj[k1] = [];
+    if (!adj[k2]) adj[k2] = [];
+    adj[k1].push(k2);
+    adj[k2].push(k1);
+  });
+
+  const visited = new Set([targetA]);
+  const queue = [targetA];
+  while (queue.length > 0) {
+    const curr = queue.shift();
+    if (curr === targetB) return true;
+    (adj[curr] || []).forEach(nxt => {
+      if (!visited.has(nxt)) {
+        visited.add(nxt);
+        queue.push(nxt);
+      }
+    });
+  }
+  return false;
+}
+
+function updateMultimeterReading() {
+  const dmm = placedParts.find(p => p.typeId === 'multimeter');
+  if (!dmm || !dmm.group.userData.updateLcd) return;
+
+  let reading = '0.00 V';
+  if (arePinsConnected('multimeter', 'COM', 'esp32', 'GND1')) {
+    if (arePinsConnected('multimeter', 'VPLUS', 'esp32', '3V3')) reading = '3.30 V';
+    else if (arePinsConnected('multimeter', 'VPLUS', 'esp32', 'VIN')) reading = '5.00 V';
+  }
+  if (arePinsConnected('multimeter', 'COM', 'uno', 'GND')) {
+    if (arePinsConnected('multimeter', 'VPLUS', 'uno', '5V')) reading = '5.00 V';
+    else if (arePinsConnected('multimeter', 'VPLUS', 'uno', '3V3')) reading = '3.30 V';
+  }
+  dmm.group.userData.updateLcd(reading);
+}
+
+function checkCircuit() {
+  const m = MISSIONS[document.getElementById('missionSelect').value];
+  const resDiv = document.getElementById('checkResult');
+  for (let i = 0; i < m.rules.length; i++) {
+    const r = m.rules[i];
+    if (!arePinsConnected(r.a[0], r.a[1], r.b[0], r.b[1])) {
+      resDiv.className = 'status-alert err';
+      resDiv.innerHTML = '❌ <strong>ยังไม่ครบ:</strong> ' + r.msg;
+      return;
+    }
+  }
+  resDiv.className = 'status-alert ok';
+  resDiv.innerHTML = '✅ <strong>ยอดเยี่ยม! ต่อวงจรถูกต้องครบถ้วน</strong> กดปุ่ม "▶ เริ่มจำลองการทำงาน" ด้านบนเพื่อดูผลลัพธ์ได้เลย';
+}
+
+// ── 6. MISSION LOADER & SIMULATION ───────────────────────────
+function loadMissionInfo() {
+  const m = MISSIONS[document.getElementById('missionSelect').value];
+  document.getElementById('missionDesc').textContent = m.desc;
+  document.getElementById('missionPins').textContent = m.pinsText;
+  document.getElementById('checkResult').className = 'status-alert';
+}
+
+function autoPlaceMissionParts() {
+  clearAllWires();
+  placedParts.forEach(p => scene.remove(p.group));
+  placedParts = [];
+
+  const m = MISSIONS[document.getElementById('missionSelect').value];
+  m.parts.forEach((typeId, idx) => {
+    spawnComponent(typeId, { x: (idx - (m.parts.length - 1) / 2) * 4.5, z: 0 });
+  });
+}
+
+function toggleSimulation() {
+  isSimulating = !isSimulating;
+  const btn = document.getElementById('simBtn');
+  const serial = document.getElementById('serialMonitor');
+  const simDiv = document.getElementById('simControls');
+
+  if (isSimulating) {
+    btn.classList.add('active');
+    btn.textContent = '⏹ หยุดจำลอง';
+    updateMultimeterReading();
+
+    simDiv.innerHTML =
+      '<div class="sim-control"><label><span>ระยะทาง Ultrasonic:</span><strong id="lblDist">' + simState.distance + ' cm</strong></label>' +
+      '<input type="range" min="2" max="200" value="' + simState.distance + '" oninput="simState.distance=this.value;document.getElementById(\'lblDist\').textContent=this.value+\' cm\'"></div>' +
+      '<div class="sim-control"><label><span>อุณหภูมิ DHT11:</span><strong id="lblTemp">' + simState.temp + ' °C</strong></label>' +
+      '<input type="range" min="10" max="50" value="' + simState.temp + '" oninput="simState.temp=this.value;document.getElementById(\'lblTemp\').textContent=this.value+\' °C\'"></div>' +
+      '<p style="font-size:0.75rem; color:#fbbf24; margin-top:0.5rem;">* หากวางปุ่มกดบนโต๊ะ สามารถคลิกที่ปุ่มสีส้มบนโต๊ะ 3D เพื่อกดเปิด-ปิดไฟได้</p>';
+
+    serial.innerHTML = '--- เริ่มการทำงานของบอร์ด ---<br>';
+    runSimulationStep();
+    simTimer = setInterval(runSimulationStep, 1200);
+  } else {
+    btn.classList.remove('active');
+    btn.textContent = '▶ เริ่มจำลองการทำงาน';
+    clearInterval(simTimer);
+    placedParts.forEach(p => {
+      if (p.typeId === 'led') p.group.userData.bulbMat.emissive.setHex(0x000000);
+    });
+    serial.innerHTML += '--- หยุดการจำลอง ---<br>';
+  }
+}
+
+function runSimulationStep() {
+  const serial = document.getElementById('serialMonitor');
+  const ledOk = arePinsConnected('esp32', 'D2', 'led', 'ANODE') && arePinsConnected('esp32', 'GND1', 'led', 'CATHODE');
+  const btnOk = arePinsConnected('esp32', 'D4', 'button', 'SIG') && arePinsConnected('esp32', 'GND1', 'button', 'GND');
+  const usOk = arePinsConnected('esp32', 'VIN', 'ultrasonic', 'VCC') && arePinsConnected('esp32', 'D5', 'ultrasonic', 'TRIG') && arePinsConnected('esp32', 'D18', 'ultrasonic', 'ECHO');
+  const dhtOk = arePinsConnected('esp32', '3V3', 'dht11', 'VCC') && arePinsConnected('esp32', 'D4', 'dht11', 'DATA');
+
+  // ควบคุมหลอด LED 3D
+  placedParts.forEach(p => {
+    if (p.typeId === 'led') {
+      const turnOn = ledOk && (!btnOk || simState.buttonPressed);
+      p.group.userData.bulbMat.emissive.setHex(turnOn ? 0xff2222 : 0x000000);
+    }
+  });
+
+  if (usOk) {
+    serial.innerHTML += '[HC-SR04] Distance: ' + simState.distance + ' cm<br>';
+  } else if (dhtOk) {
+    serial.innerHTML += '[DHT11] Temp: ' + simState.temp + '.0 °C | Humidity: 62%<br>';
+  } else if (ledOk) {
+    const stateTxt = (!btnOk || simState.buttonPressed) ? 'ON (สว่าง)' : 'OFF (รอการกดปุ่ม)';
+    serial.innerHTML += '[GPIO D2] LED Status: ' + stateTxt + '<br>';
+  } else {
+    serial.innerHTML += 'กำลังทำงาน... (ต่อสายเซนเซอร์เพื่อดูค่า)<br>';
+  }
+  serial.scrollTop = serial.scrollHeight;
+}
+
+function resetCamera(topView) {
+  if (topView) {
+    camera.position.set(0, 16, 0.01);
+  } else {
+    camera.position.set(0, 11, 11);
+  }
+  controls.target.set(0, 0, 0);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = wrap.clientWidth / wrap.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+initUI();
+autoPlaceMissionParts(); // วางอุปกรณ์ภารกิจแรกให้พร้อมทดลองทันทีเมื่อเปิดหน้า
+animate();
+</script>
+</body>
+</html>
