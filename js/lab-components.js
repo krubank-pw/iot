@@ -1,4 +1,56 @@
-// คลังโมเดลอุปกรณ์ 3D สำหรับห้องทดลอง IoT (Three.js Procedural 3D)
+// คลังโมเดลอุปกรณ์ 3D (รองรับไฟล์ .glb จริง + โมเดลสำรองอัตโนมัติ)
+window.loadGlbIntoGroup = function (group, modelPath, targetSpan, fallbackMesh) {
+  if (fallbackMesh) group.add(fallbackMesh);
+
+  if (typeof THREE.GLTFLoader === 'undefined') return;
+
+  if (!window._sharedGltfLoader) {
+    window._sharedGltfLoader = new THREE.GLTFLoader();
+    if (typeof THREE.DRACOLoader !== 'undefined') {
+      const draco = new THREE.DRACOLoader();
+      draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/gltf/');
+      window._sharedGltfLoader.setDRACOLoader(draco);
+    }
+  }
+
+  window._sharedGltfLoader.load(
+    modelPath,
+    function (gltf) {
+      const model = gltf.scene;
+      // คำนวณขนาดและจัดกึ่งกลางให้วางราบพอดีกับโต๊ะ
+      const box = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const maxHoriz = Math.max(size.x, size.z) || 1;
+      const scale = targetSpan / maxHoriz;
+      model.scale.setScalar(scale);
+
+      // คำนวณกล่องขอบเขตใหม่หลังปรับสเกล
+      const scaledBox = new THREE.Box3().setFromObject(model);
+      const center = new THREE.Vector3();
+      scaledBox.getCenter(center);
+
+      model.position.x -= center.x;
+      model.position.z -= center.z;
+      model.position.y -= scaledBox.min.y - 0.04;
+
+      model.traverse(function (child) {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
+
+      if (fallbackMesh) group.remove(fallbackMesh);
+      group.add(model);
+    },
+    undefined,
+    function (err) {
+      console.warn('โหลดโมเดล ' + modelPath + ' ไม่สำเร็จ (ใช้โมเดลสำรองแทน):', err);
+    }
+  );
+};
+
 window.LAB_COMPONENTS = {
   esp32: {
     id: 'esp32',
@@ -6,65 +58,31 @@ window.LAB_COMPONENTS = {
     category: 'บอร์ดไมโครคอนโทรลเลอร์',
     desc: 'บอร์ด Wi-Fi + Bluetooth 30 ขา ระดับลอจิก 3.3V',
     pins: [
-      { id: '3V3', label: '3V3 (3.3V)', x: -1.15, y: 0.28, z: 1.55, voltage: 3.3 },
-      { id: 'GND1', label: 'GND', x: -1.15, y: 0.28, z: 1.15, voltage: 0 },
-      { id: 'D15', label: 'D15', x: -1.15, y: 0.28, z: 0.75 },
-      { id: 'D2', label: 'D2 (LED)', x: -1.15, y: 0.28, z: 0.35 },
-      { id: 'D4', label: 'D4', x: -1.15, y: 0.28, z: -0.05 },
-      { id: 'D5', label: 'D5', x: -1.15, y: 0.28, z: -0.45 },
-      { id: 'D18', label: 'D18', x: -1.15, y: 0.28, z: -0.85 },
-      { id: 'D19', label: 'D19', x: -1.15, y: 0.28, z: -1.25 },
-      { id: 'VIN', label: 'VIN (5V)', x: 1.15, y: 0.28, z: 1.55, voltage: 5.0 },
-      { id: 'GND2', label: 'GND', x: 1.15, y: 0.28, z: 1.15, voltage: 0 },
-      { id: 'D13', label: 'D13', x: 1.15, y: 0.28, z: 0.75 },
-      { id: 'D12', label: 'D12', x: 1.15, y: 0.28, z: 0.35 },
-      { id: 'D14', label: 'D14', x: 1.15, y: 0.28, z: -0.05 },
-      { id: 'D27', label: 'D27', x: 1.15, y: 0.28, z: -0.45 },
-      { id: 'D34', label: 'D34 (ADC)', x: 1.15, y: 0.28, z: -0.85 },
-      { id: 'D35', label: 'D35 (ADC)', x: 1.15, y: 0.28, z: -1.25 }
+      { id: '3V3', label: '3V3 (3.3V)', x: -1.15, y: 0.35, z: 1.55, voltage: 3.3 },
+      { id: 'GND1', label: 'GND', x: -1.15, y: 0.35, z: 1.15, voltage: 0 },
+      { id: 'D15', label: 'D15', x: -1.15, y: 0.35, z: 0.75 },
+      { id: 'D2', label: 'D2 (LED)', x: -1.15, y: 0.35, z: 0.35 },
+      { id: 'D4', label: 'D4', x: -1.15, y: 0.35, z: -0.05 },
+      { id: 'D5', label: 'D5', x: -1.15, y: 0.35, z: -0.45 },
+      { id: 'D18', label: 'D18', x: -1.15, y: 0.35, z: -0.85 },
+      { id: 'D19', label: 'D19', x: -1.15, y: 0.35, z: -1.25 },
+      { id: 'VIN', label: 'VIN (5V)', x: 1.15, y: 0.35, z: 1.55, voltage: 5.0 },
+      { id: 'GND2', label: 'GND', x: 1.15, y: 0.35, z: 1.15, voltage: 0 },
+      { id: 'D13', label: 'D13', x: 1.15, y: 0.35, z: 0.75 },
+      { id: 'D12', label: 'D12', x: 1.15, y: 0.35, z: 0.35 },
+      { id: 'D14', label: 'D14', x: 1.15, y: 0.35, z: -0.05 },
+      { id: 'D27', label: 'D27', x: 1.15, y: 0.35, z: -0.45 },
+      { id: 'D34', label: 'D34 (ADC)', x: 1.15, y: 0.35, z: -0.85 },
+      { id: 'D35', label: 'D35 (ADC)', x: 1.15, y: 0.35, z: -1.25 }
     ],
     buildMesh: function () {
       const group = new THREE.Group();
-      // แผ่น PCB สีดำด้าน
-      const pcb = new THREE.Mesh(
+      const fallback = new THREE.Mesh(
         new THREE.BoxGeometry(2.6, 0.16, 4.2),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })
+        new THREE.MeshStandardMaterial({ color: 0x1e293b })
       );
-      pcb.position.y = 0.15;
-      pcb.castShadow = true;
-      group.add(pcb);
-
-      // ชิปโมดูล ESP-WROOM-32 สีเงิน
-      const shield = new THREE.Mesh(
-        new THREE.BoxGeometry(1.6, 0.22, 1.8),
-        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.7, roughness: 0.3 })
-      );
-      shield.position.set(0, 0.32, -0.75);
-      group.add(shield);
-
-      // สายอากาศ PCB ด้านบน
-      const ant = new THREE.Mesh(
-        new THREE.BoxGeometry(1.6, 0.05, 0.5),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a })
-      );
-      ant.position.set(0, 0.24, -1.85);
-      group.add(ant);
-
-      // พอร์ต Micro USB
-      const usb = new THREE.Mesh(
-        new THREE.BoxGeometry(0.75, 0.26, 0.55),
-        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.2 })
-      );
-      usb.position.set(0, 0.3, 1.95);
-      group.add(usb);
-
-      // หลอด LED On-board (D2)
-      const ledMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, emissive: 0x000000 });
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.22), ledMat);
-      led.position.set(0.45, 0.28, 1.15);
-      group.add(led);
-      group.userData.onboardLed = ledMat;
-
+      fallback.position.y = 0.15;
+      window.loadGlbIntoGroup(group, 'models/esp32.glb', 4.3, fallback);
       return group;
     }
   },
@@ -75,56 +93,100 @@ window.LAB_COMPONENTS = {
     category: 'บอร์ดไมโครคอนโทรลเลอร์',
     desc: 'บอร์ดมาตรฐาน ATmega328P ระดับลอจิก 5V',
     pins: [
-      { id: '5V', label: '5V', x: -1.65, y: 0.38, z: 0.3, voltage: 5.0 },
-      { id: '3V3', label: '3.3V', x: -1.65, y: 0.38, z: -0.1, voltage: 3.3 },
-      { id: 'GND', label: 'GND', x: -1.65, y: 0.38, z: 0.7, voltage: 0 },
-      { id: 'A0', label: 'A0', x: -1.65, y: 0.38, z: 1.3 },
-      { id: 'D2', label: 'D2', x: 1.65, y: 0.38, z: 1.3 },
-      { id: 'D3', label: 'D3 (PWM)', x: 1.65, y: 0.38, z: 0.9 },
-      { id: 'D9', label: 'D9 (PWM)', x: 1.65, y: 0.38, z: -0.3 },
-      { id: 'D13', label: 'D13 (LED)', x: 1.65, y: 0.38, z: -1.3 }
+      { id: '5V', label: '5V', x: -1.65, y: 0.42, z: 0.3, voltage: 5.0 },
+      { id: '3V3', label: '3.3V', x: -1.65, y: 0.42, z: -0.1, voltage: 3.3 },
+      { id: 'GND', label: 'GND', x: -1.65, y: 0.42, z: 0.7, voltage: 0 },
+      { id: 'A0', label: 'A0', x: -1.65, y: 0.42, z: 1.3 },
+      { id: 'D2', label: 'D2', x: 1.65, y: 0.42, z: 1.3 },
+      { id: 'D3', label: 'D3 (PWM)', x: 1.65, y: 0.42, z: 0.9 },
+      { id: 'D9', label: 'D9 (PWM)', x: 1.65, y: 0.42, z: -0.3 },
+      { id: 'D13', label: 'D13 (LED)', x: 1.65, y: 0.42, z: -1.3 }
     ],
     buildMesh: function () {
       const group = new THREE.Group();
-      const pcb = new THREE.Mesh(
+      const fallback = new THREE.Mesh(
         new THREE.BoxGeometry(3.8, 0.16, 4.8),
-        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.45 })
+        new THREE.MeshStandardMaterial({ color: 0x0284c7 })
       );
-      pcb.position.y = 0.15;
-      pcb.castShadow = true;
-      group.add(pcb);
+      fallback.position.y = 0.15;
+      window.loadGlbIntoGroup(group, 'models/uno.glb', 4.9, fallback);
+      return group;
+    }
+  },
 
-      // USB Type-B
-      const usb = new THREE.Mesh(
-        new THREE.BoxGeometry(1.0, 0.75, 1.1),
-        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.25 })
+  nano: {
+    id: 'nano',
+    name: 'Arduino Nano',
+    category: 'บอร์ดไมโครคอนโทรลเลอร์',
+    desc: 'บอร์ดขนาดกะทัดรัด ATmega328P เสียบลง Breadboard ได้',
+    pins: [
+      { id: '5V', label: '5V', x: -0.75, y: 0.35, z: 0.9, voltage: 5.0 },
+      { id: '3V3', label: '3V3', x: -0.75, y: 0.35, z: -0.5, voltage: 3.3 },
+      { id: 'GND', label: 'GND', x: -0.75, y: 0.35, z: 1.2, voltage: 0 },
+      { id: 'A0', label: 'A0', x: -0.75, y: 0.35, z: -0.1 },
+      { id: 'D2', label: 'D2', x: 0.75, y: 0.35, z: 0.6 },
+      { id: 'D3', label: 'D3', x: 0.75, y: 0.35, z: 0.2 },
+      { id: 'D13', label: 'D13', x: 0.75, y: 0.35, z: -0.9 }
+    ],
+    buildMesh: function () {
+      const group = new THREE.Group();
+      const fallback = new THREE.Mesh(
+        new THREE.BoxGeometry(1.7, 0.16, 3.6),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7 })
       );
-      usb.position.set(-0.85, 0.55, -2.0);
-      group.add(usb);
+      fallback.position.y = 0.15;
+      window.loadGlbIntoGroup(group, 'models/nano.glb', 3.6, fallback);
+      return group;
+    }
+  },
 
-      // DC Jack
-      const dc = new THREE.Mesh(
-        new THREE.BoxGeometry(0.8, 0.7, 1.0),
+  mega: {
+    id: 'mega',
+    name: 'Arduino Mega 2560 R3',
+    category: 'บอร์ดไมโครคอนโทรลเลอร์',
+    desc: 'บอร์ดรุ่นใหญ่ 54 ขา I/O สำหรับโปรเจกต์ขนาดใหญ่',
+    pins: [
+      { id: '5V', label: '5V', x: -1.8, y: 0.42, z: -0.3, voltage: 5.0 },
+      { id: '3V3', label: '3.3V', x: -1.8, y: 0.42, z: -0.7, voltage: 3.3 },
+      { id: 'GND', label: 'GND', x: -1.8, y: 0.42, z: 0.1, voltage: 0 },
+      { id: 'A0', label: 'A0', x: -1.8, y: 0.42, z: 0.8 },
+      { id: 'D2', label: 'D2', x: 1.8, y: 0.42, z: -0.5 },
+      { id: 'D13', label: 'D13', x: 1.8, y: 0.42, z: -1.8 }
+    ],
+    buildMesh: function () {
+      const group = new THREE.Group();
+      const fallback = new THREE.Mesh(
+        new THREE.BoxGeometry(3.8, 0.16, 6.5),
+        new THREE.MeshStandardMaterial({ color: 0x0369a1 })
+      );
+      fallback.position.y = 0.15;
+      window.loadGlbIntoGroup(group, 'models/mega.glb', 6.5, fallback);
+      return group;
+    }
+  },
+
+  nodemcu: {
+    id: 'nodemcu',
+    name: 'NodeMCU (ESP8266)',
+    category: 'บอร์ดไมโครคอนโทรลเลอร์',
+    desc: 'บอร์ด Wi-Fi ยอดนิยม ระดับลอจิก 3.3V',
+    pins: [
+      { id: '3V3', label: '3V3', x: -1.15, y: 0.35, z: 1.2, voltage: 3.3 },
+      { id: 'GND1', label: 'GND', x: -1.15, y: 0.35, z: 0.8, voltage: 0 },
+      { id: 'A0', label: 'A0', x: -1.15, y: 0.35, z: -1.2 },
+      { id: 'D1', label: 'D1 (GPIO5)', x: 1.15, y: 0.35, z: -0.8 },
+      { id: 'D2', label: 'D2 (GPIO4)', x: 1.15, y: 0.35, z: -0.4 },
+      { id: 'D4', label: 'D4 (LED)', x: 1.15, y: 0.35, z: 0.4 },
+      { id: 'VIN', label: 'VIN (5V)', x: -1.15, y: 0.35, z: 1.6, voltage: 5.0 }
+    ],
+    buildMesh: function () {
+      const group = new THREE.Group();
+      const fallback = new THREE.Mesh(
+        new THREE.BoxGeometry(2.5, 0.16, 4.2),
         new THREE.MeshStandardMaterial({ color: 0x0f172a })
       );
-      dc.position.set(1.05, 0.52, -2.0);
-      group.add(dc);
-
-      // ชิป DIP ATmega328P
-      const ic = new THREE.Mesh(
-        new THREE.BoxGeometry(0.65, 0.22, 2.2),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b })
-      );
-      ic.position.set(0.45, 0.3, 0.55);
-      group.add(ic);
-
-      // แถบ Header ดำ
-      const hLeft = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.35, 3.2), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-      hLeft.position.set(-1.65, 0.35, 0.3);
-      const hRight = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.35, 3.6), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-      hRight.position.set(1.65, 0.35, 0.1);
-      group.add(hLeft, hRight);
-
+      fallback.position.y = 0.15;
+      window.loadGlbIntoGroup(group, 'models/nodemcu.glb', 4.3, fallback);
       return group;
     }
   },
@@ -338,7 +400,6 @@ window.LAB_COMPONENTS = {
     ],
     buildMesh: function () {
       const group = new THREE.Group();
-      // ตัวเครื่องสีส้ม-เหลืองกันกระแทก
       const body = new THREE.Mesh(
         new THREE.BoxGeometry(2.3, 0.45, 3.8),
         new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 })
@@ -354,7 +415,6 @@ window.LAB_COMPONENTS = {
       inner.position.y = 0.25;
       group.add(inner);
 
-      // หน้าจอ LCD (วาดตัวเลขด้วย CanvasTexture)
       const canvas = document.createElement('canvas');
       canvas.width = 256;
       canvas.height = 128;
@@ -383,7 +443,6 @@ window.LAB_COMPONENTS = {
       lcd.position.set(0, 0.51, -1.0);
       group.add(lcd);
 
-      // ลูกบิดเลือกย่านวัด
       const dial = new THREE.Mesh(
         new THREE.CylinderGeometry(0.55, 0.55, 0.16, 24),
         new THREE.MeshStandardMaterial({ color: 0x334155 })
