@@ -1,5 +1,5 @@
 // คลังโมเดลอุปกรณ์ 3D (รองรับไฟล์ .glb จริง + โมเดลสำรองอัตโนมัติ)
-window.loadGlbIntoGroup = function (group, modelPath, targetSpan, fallbackMesh) {
+window.loadGlbIntoGroup = function (group, modelPath, targetSpan, fallbackMesh, rotY) {
   if (fallbackMesh) group.add(fallbackMesh);
 
   if (typeof THREE.GLTFLoader === 'undefined') return;
@@ -17,6 +17,8 @@ window.loadGlbIntoGroup = function (group, modelPath, targetSpan, fallbackMesh) 
     modelPath,
     function (gltf) {
       const model = gltf.scene;
+      if (rotY) model.rotation.y = rotY;
+
       // คำนวณขนาดและจัดกึ่งกลางให้วางราบพอดีกับโต๊ะ
       const box = new THREE.Box3().setFromObject(model);
       const size = new THREE.Vector3();
@@ -32,7 +34,7 @@ window.loadGlbIntoGroup = function (group, modelPath, targetSpan, fallbackMesh) 
 
       model.position.x -= center.x;
       model.position.z -= center.z;
-      model.position.y -= scaledBox.min.y - 0.04;
+      model.position.y -= scaledBox.min.y - 0.02;
 
       model.traverse(function (child) {
         if (child.isMesh) {
@@ -52,141 +54,239 @@ window.loadGlbIntoGroup = function (group, modelPath, targetSpan, fallbackMesh) 
 };
 
 window.LAB_COMPONENTS = {
+  // 1. ESP32 DevKit V1 (30 ขา ครบทั้ง 2 แถว ตรงปลายเข็มพิน)
   esp32: {
     id: 'esp32',
     name: 'ESP32 DevKit V1',
     category: 'บอร์ดไมโครคอนโทรลเลอร์',
     desc: 'บอร์ด Wi-Fi + Bluetooth 30 ขา ระดับลอจิก 3.3V',
     pins: [
-      { id: '3V3', label: '3V3 (3.3V)', x: -1.15, y: 0.35, z: 1.55, voltage: 3.3 },
-      { id: 'GND1', label: 'GND', x: -1.15, y: 0.35, z: 1.15, voltage: 0 },
-      { id: 'D15', label: 'D15', x: -1.15, y: 0.35, z: 0.75 },
-      { id: 'D2', label: 'D2 (LED)', x: -1.15, y: 0.35, z: 0.35 },
-      { id: 'D4', label: 'D4', x: -1.15, y: 0.35, z: -0.05 },
-      { id: 'D5', label: 'D5', x: -1.15, y: 0.35, z: -0.45 },
-      { id: 'D18', label: 'D18', x: -1.15, y: 0.35, z: -0.85 },
-      { id: 'D19', label: 'D19', x: -1.15, y: 0.35, z: -1.25 },
-      { id: 'VIN', label: 'VIN (5V)', x: 1.15, y: 0.35, z: 1.55, voltage: 5.0 },
-      { id: 'GND2', label: 'GND', x: 1.15, y: 0.35, z: 1.15, voltage: 0 },
-      { id: 'D13', label: 'D13', x: 1.15, y: 0.35, z: 0.75 },
-      { id: 'D12', label: 'D12', x: 1.15, y: 0.35, z: 0.35 },
-      { id: 'D14', label: 'D14', x: 1.15, y: 0.35, z: -0.05 },
-      { id: 'D27', label: 'D27', x: 1.15, y: 0.35, z: -0.45 },
-      { id: 'D34', label: 'D34 (ADC)', x: 1.15, y: 0.35, z: -0.85 },
-      { id: 'D35', label: 'D35 (ADC)', x: 1.15, y: 0.35, z: -1.25 }
+      { id: '3V3', label: '3V3 (3.3V)', x: -1.16, y: 0.28, z: 1.54, voltage: 3.3 },
+      { id: 'GND1', label: 'GND', x: -1.16, y: 0.28, z: 1.32, voltage: 0 },
+      { id: 'D15', label: 'D15', x: -1.16, y: 0.28, z: 1.10 },
+      { id: 'D2', label: 'D2 (LED)', x: -1.16, y: 0.28, z: 0.88 },
+      { id: 'D4', label: 'D4', x: -1.16, y: 0.28, z: 0.66 },
+      { id: 'RX2', label: 'RX2 (GPIO16)', x: -1.16, y: 0.28, z: 0.44 },
+      { id: 'TX2', label: 'TX2 (GPIO17)', x: -1.16, y: 0.28, z: 0.22 },
+      { id: 'D5', label: 'D5', x: -1.16, y: 0.28, z: 0.00 },
+      { id: 'D18', label: 'D18', x: -1.16, y: 0.28, z: -0.22 },
+      { id: 'D19', label: 'D19', x: -1.16, y: 0.28, z: -0.44 },
+      { id: 'D21', label: 'D21 (SDA)', x: -1.16, y: 0.28, z: -0.66 },
+      { id: 'RX0', label: 'RX0', x: -1.16, y: 0.28, z: -0.88 },
+      { id: 'TX0', label: 'TX0', x: -1.16, y: 0.28, z: -1.10 },
+      { id: 'D22', label: 'D22 (SCL)', x: -1.16, y: 0.28, z: -1.32 },
+      { id: 'D23', label: 'D23', x: -1.16, y: 0.28, z: -1.54 },
+
+      { id: 'VIN', label: 'VIN (5V)', x: 1.16, y: 0.28, z: 1.54, voltage: 5.0 },
+      { id: 'GND2', label: 'GND', x: 1.16, y: 0.28, z: 1.32, voltage: 0 },
+      { id: 'D13', label: 'D13', x: 1.16, y: 0.28, z: 1.10 },
+      { id: 'D12', label: 'D12', x: 1.16, y: 0.28, z: 0.88 },
+      { id: 'D14', label: 'D14', x: 1.16, y: 0.28, z: 0.66 },
+      { id: 'D27', label: 'D27', x: 1.16, y: 0.28, z: 0.44 },
+      { id: 'D26', label: 'D26', x: 1.16, y: 0.28, z: 0.22 },
+      { id: 'D25', label: 'D25', x: 1.16, y: 0.28, z: 0.00 },
+      { id: 'D33', label: 'D33', x: 1.16, y: 0.28, z: -0.22 },
+      { id: 'D32', label: 'D32', x: 1.16, y: 0.28, z: -0.44 },
+      { id: 'D35', label: 'D35 (ADC)', x: 1.16, y: 0.28, z: -0.66 },
+      { id: 'D34', label: 'D34 (ADC)', x: 1.16, y: 0.28, z: -0.88 },
+      { id: 'VN', label: 'VN (GPIO39)', x: 1.16, y: 0.28, z: -1.10 },
+      { id: 'VP', label: 'VP (GPIO36)', x: 1.16, y: 0.28, z: -1.32 },
+      { id: 'EN', label: 'EN (Reset)', x: 1.16, y: 0.28, z: -1.54 }
     ],
     buildMesh: function () {
       const group = new THREE.Group();
       const fallback = new THREE.Mesh(
-        new THREE.BoxGeometry(2.6, 0.16, 4.2),
+        new THREE.BoxGeometry(2.4, 0.16, 4.2),
         new THREE.MeshStandardMaterial({ color: 0x1e293b })
       );
       fallback.position.y = 0.15;
-      window.loadGlbIntoGroup(group, 'models/esp32.glb', 4.3, fallback);
+      window.loadGlbIntoGroup(group, 'models/esp32.glb', 4.35, fallback, 0);
       return group;
     }
   },
 
+  // 2. Arduino Uno R3 (ตรงกับซ็อกเก็ต Pin Header ดำบนบอร์ด)
   uno: {
     id: 'uno',
     name: 'Arduino Uno R3',
     category: 'บอร์ดไมโครคอนโทรลเลอร์',
     desc: 'บอร์ดมาตรฐาน ATmega328P ระดับลอจิก 5V',
     pins: [
-      { id: '5V', label: '5V', x: -1.65, y: 0.42, z: 0.3, voltage: 5.0 },
-      { id: '3V3', label: '3.3V', x: -1.65, y: 0.42, z: -0.1, voltage: 3.3 },
-      { id: 'GND', label: 'GND', x: -1.65, y: 0.42, z: 0.7, voltage: 0 },
-      { id: 'A0', label: 'A0', x: -1.65, y: 0.42, z: 1.3 },
-      { id: 'D2', label: 'D2', x: 1.65, y: 0.42, z: 1.3 },
-      { id: 'D3', label: 'D3 (PWM)', x: 1.65, y: 0.42, z: 0.9 },
-      { id: 'D9', label: 'D9 (PWM)', x: 1.65, y: 0.42, z: -0.3 },
-      { id: 'D13', label: 'D13 (LED)', x: 1.65, y: 0.42, z: -1.3 }
+      // แถว Power & Analog (ซ้าย)
+      { id: '3V3', label: '3.3V', x: -1.42, y: 0.56, z: -0.35, voltage: 3.3 },
+      { id: '5V', label: '5V', x: -1.42, y: 0.56, z: -0.15, voltage: 5.0 },
+      { id: 'GND1', label: 'GND', x: -1.42, y: 0.56, z: 0.05, voltage: 0 },
+      { id: 'GND2', label: 'GND', x: -1.42, y: 0.56, z: 0.25, voltage: 0 },
+      { id: 'VIN', label: 'VIN', x: -1.42, y: 0.56, z: 0.45 },
+      { id: 'A0', label: 'A0', x: -1.42, y: 0.56, z: 0.85 },
+      { id: 'A1', label: 'A1', x: -1.42, y: 0.56, z: 1.05 },
+      { id: 'A2', label: 'A2', x: -1.42, y: 0.56, z: 1.25 },
+      { id: 'A3', label: 'A3', x: -1.42, y: 0.56, z: 1.45 },
+      { id: 'A4', label: 'A4 (SDA)', x: -1.42, y: 0.56, z: 1.65 },
+      { id: 'A5', label: 'A5 (SCL)', x: -1.42, y: 0.56, z: 1.85 },
+
+      // แถว Digital D0 - D13 & GND (ขวา)
+      { id: 'D0', label: 'D0 (RX)', x: 1.42, y: 0.56, z: 1.85 },
+      { id: 'D1', label: 'D1 (TX)', x: 1.42, y: 0.56, z: 1.65 },
+      { id: 'D2', label: 'D2', x: 1.42, y: 0.56, z: 1.45 },
+      { id: 'D3', label: 'D3 (PWM)', x: 1.42, y: 0.56, z: 1.25 },
+      { id: 'D4', label: 'D4', x: 1.42, y: 0.56, z: 1.05 },
+      { id: 'D5', label: 'D5 (PWM)', x: 1.42, y: 0.56, z: 0.85 },
+      { id: 'D6', label: 'D6 (PWM)', x: 1.42, y: 0.56, z: 0.65 },
+      { id: 'D7', label: 'D7', x: 1.42, y: 0.56, z: 0.45 },
+      { id: 'D8', label: 'D8', x: 1.42, y: 0.56, z: 0.15 },
+      { id: 'D9', label: 'D9 (PWM)', x: 1.42, y: 0.56, z: -0.05 },
+      { id: 'D10', label: 'D10 (PWM)', x: 1.42, y: 0.56, z: -0.25 },
+      { id: 'D11', label: 'D11 (PWM)', x: 1.42, y: 0.56, z: -0.45 },
+      { id: 'D12', label: 'D12', x: 1.42, y: 0.56, z: -0.65 },
+      { id: 'D13', label: 'D13 (LED)', x: 1.42, y: 0.56, z: -0.85 },
+      { id: 'GND3', label: 'GND', x: 1.42, y: 0.56, z: -1.05, voltage: 0 }
     ],
     buildMesh: function () {
       const group = new THREE.Group();
       const fallback = new THREE.Mesh(
-        new THREE.BoxGeometry(3.8, 0.16, 4.8),
+        new THREE.BoxGeometry(3.5, 0.16, 4.8),
         new THREE.MeshStandardMaterial({ color: 0x0284c7 })
       );
       fallback.position.y = 0.15;
-      window.loadGlbIntoGroup(group, 'models/uno.glb', 4.9, fallback);
+      window.loadGlbIntoGroup(group, 'models/uno.glb', 4.9, fallback, 0);
       return group;
     }
   },
 
+  // 3. Arduino Nano (ตรงกับขาพิน 2 แถวซ้าย-ขวา)
   nano: {
     id: 'nano',
     name: 'Arduino Nano',
     category: 'บอร์ดไมโครคอนโทรลเลอร์',
     desc: 'บอร์ดขนาดกะทัดรัด ATmega328P เสียบลง Breadboard ได้',
     pins: [
-      { id: '5V', label: '5V', x: -0.75, y: 0.35, z: 0.9, voltage: 5.0 },
-      { id: '3V3', label: '3.3V', x: -0.75, y: 0.35, z: -0.5, voltage: 3.3 },
-      { id: 'GND', label: 'GND', x: -0.75, y: 0.35, z: 1.2, voltage: 0 },
-      { id: 'A0', label: 'A0', x: -0.75, y: 0.35, z: -0.1 },
-      { id: 'D2', label: 'D2', x: 0.75, y: 0.35, z: 0.6 },
-      { id: 'D3', label: 'D3', x: 0.75, y: 0.35, z: 0.2 },
-      { id: 'D13', label: 'D13', x: 0.75, y: 0.35, z: -0.9 }
+      // แถวซ้าย (Power & Analog)
+      { id: 'VIN', label: 'VIN', x: -0.68, y: 0.36, z: 1.40, voltage: 5.0 },
+      { id: 'GND1', label: 'GND', x: -0.68, y: 0.36, z: 1.18, voltage: 0 },
+      { id: '5V', label: '5V', x: -0.68, y: 0.36, z: 0.74, voltage: 5.0 },
+      { id: 'A7', label: 'A7', x: -0.68, y: 0.36, z: 0.52 },
+      { id: 'A6', label: 'A6', x: -0.68, y: 0.36, z: 0.30 },
+      { id: 'A5', label: 'A5 (SCL)', x: -0.68, y: 0.36, z: 0.08 },
+      { id: 'A4', label: 'A4 (SDA)', x: -0.68, y: 0.36, z: -0.14 },
+      { id: 'A3', label: 'A3', x: -0.68, y: 0.36, z: -0.36 },
+      { id: 'A2', label: 'A2', x: -0.68, y: 0.36, z: -0.58 },
+      { id: 'A1', label: 'A1', x: -0.68, y: 0.36, z: -0.80 },
+      { id: 'A0', label: 'A0', x: -0.68, y: 0.36, z: -1.02 },
+      { id: '3V3', label: '3V3', x: -0.68, y: 0.36, z: -1.46, voltage: 3.3 },
+      { id: 'D13', label: 'D13 (LED)', x: -0.68, y: 0.36, z: -1.68 },
+
+      // แถวขวา (Digital D2 - D12 & GND)
+      { id: 'GND2', label: 'GND', x: 0.68, y: 0.36, z: 0.96, voltage: 0 },
+      { id: 'D2', label: 'D2', x: 0.68, y: 0.36, z: 0.74 },
+      { id: 'D3', label: 'D3 (PWM)', x: 0.68, y: 0.36, z: 0.52 },
+      { id: 'D4', label: 'D4', x: 0.68, y: 0.36, z: 0.30 },
+      { id: 'D5', label: 'D5 (PWM)', x: 0.68, y: 0.36, z: 0.08 },
+      { id: 'D6', label: 'D6 (PWM)', x: 0.68, y: 0.36, z: -0.14 },
+      { id: 'D7', label: 'D7', x: 0.68, y: 0.36, z: -0.36 },
+      { id: 'D8', label: 'D8', x: 0.68, y: 0.36, z: -0.58 },
+      { id: 'D9', label: 'D9 (PWM)', x: 0.68, y: 0.36, z: -0.80 },
+      { id: 'D10', label: 'D10 (PWM)', x: 0.68, y: 0.36, z: -1.02 },
+      { id: 'D11', label: 'D11 (PWM)', x: 0.68, y: 0.36, z: -1.24 },
+      { id: 'D12', label: 'D12', x: 0.68, y: 0.36, z: -1.46 }
     ],
     buildMesh: function () {
       const group = new THREE.Group();
       const fallback = new THREE.Mesh(
-        new THREE.BoxGeometry(1.7, 0.16, 3.6),
+        new THREE.BoxGeometry(1.5, 0.16, 3.6),
         new THREE.MeshStandardMaterial({ color: 0x0284c7 })
       );
       fallback.position.y = 0.15;
-      window.loadGlbIntoGroup(group, 'models/nano.glb', 3.6, fallback);
+      window.loadGlbIntoGroup(group, 'models/nano.glb', 3.65, fallback, 0);
       return group;
     }
   },
 
+  // 4. Arduino Mega 2560 R3 (ตรงกับซ็อกเก็ต Pin Header ดำบนบอร์ด)
   mega: {
     id: 'mega',
     name: 'Arduino Mega 2560 R3',
     category: 'บอร์ดไมโครคอนโทรลเลอร์',
     desc: 'บอร์ดรุ่นใหญ่ 54 ขา I/O สำหรับโปรเจกต์ขนาดใหญ่',
     pins: [
-      { id: '5V', label: '5V', x: -1.8, y: 0.42, z: -0.3, voltage: 5.0 },
-      { id: '3V3', label: '3.3V', x: -1.8, y: 0.42, z: -0.7, voltage: 3.3 },
-      { id: 'GND', label: 'GND', x: -1.8, y: 0.42, z: 0.1, voltage: 0 },
-      { id: 'A0', label: 'A0', x: -1.8, y: 0.42, z: 0.8 },
-      { id: 'D2', label: 'D2', x: 1.8, y: 0.42, z: -0.5 },
-      { id: 'D13', label: 'D13', x: 1.8, y: 0.42, z: -1.8 }
+      // แถวซ้าย (Power & Analog)
+      { id: '3V3', label: '3.3V', x: -1.45, y: 0.56, z: -1.10, voltage: 3.3 },
+      { id: '5V', label: '5V', x: -1.45, y: 0.56, z: -0.90, voltage: 5.0 },
+      { id: 'GND1', label: 'GND', x: -1.45, y: 0.56, z: -0.70, voltage: 0 },
+      { id: 'GND2', label: 'GND', x: -1.45, y: 0.56, z: -0.50, voltage: 0 },
+      { id: 'VIN', label: 'VIN', x: -1.45, y: 0.56, z: -0.30 },
+      { id: 'A0', label: 'A0', x: -1.45, y: 0.56, z: 0.10 },
+      { id: 'A1', label: 'A1', x: -1.45, y: 0.56, z: 0.30 },
+      { id: 'A2', label: 'A2', x: -1.45, y: 0.56, z: 0.50 },
+      { id: 'A3', label: 'A3', x: -1.45, y: 0.56, z: 0.70 },
+      { id: 'A4', label: 'A4', x: -1.45, y: 0.56, z: 0.90 },
+      { id: 'A5', label: 'A5', x: -1.45, y: 0.56, z: 1.10 },
+
+      // แถวขวา (Digital PWM & Comm)
+      { id: 'D2', label: 'D2 (PWM)', x: 1.45, y: 0.56, z: 0.50 },
+      { id: 'D3', label: 'D3 (PWM)', x: 1.45, y: 0.56, z: 0.30 },
+      { id: 'D4', label: 'D4 (PWM)', x: 1.45, y: 0.56, z: 0.10 },
+      { id: 'D5', label: 'D5 (PWM)', x: 1.45, y: 0.56, z: -0.10 },
+      { id: 'D8', label: 'D8 (PWM)', x: 1.45, y: 0.56, z: -0.80 },
+      { id: 'D9', label: 'D9 (PWM)', x: 1.45, y: 0.56, z: -1.00 },
+      { id: 'D13', label: 'D13 (LED)', x: 1.45, y: 0.56, z: -1.80 },
+      { id: 'GND3', label: 'GND', x: 1.45, y: 0.56, z: -2.00, voltage: 0 },
+      { id: 'D20', label: 'D20 (SDA)', x: 1.45, y: 0.56, z: 2.30 },
+      { id: 'D21', label: 'D21 (SCL)', x: 1.45, y: 0.56, z: 2.50 }
     ],
     buildMesh: function () {
       const group = new THREE.Group();
       const fallback = new THREE.Mesh(
-        new THREE.BoxGeometry(3.8, 0.16, 6.5),
+        new THREE.BoxGeometry(3.5, 0.16, 6.5),
         new THREE.MeshStandardMaterial({ color: 0x0369a1 })
       );
       fallback.position.y = 0.15;
-      window.loadGlbIntoGroup(group, 'models/mega.glb', 6.5, fallback);
+      window.loadGlbIntoGroup(group, 'models/mega.glb', 6.5, fallback, 0);
       return group;
     }
   },
 
+  // 5. NodeMCU ESP8266 (30 ขา ตรงปลายเข็มพิน 2 แถวซ้าย-ขวา)
   nodemcu: {
     id: 'nodemcu',
     name: 'NodeMCU (ESP8266)',
     category: 'บอร์ดไมโครคอนโทรลเลอร์',
     desc: 'บอร์ด Wi-Fi ยอดนิยม ระดับลอจิก 3.3V',
     pins: [
-      { id: '3V3', label: '3V3', x: -1.15, y: 0.35, z: 1.2, voltage: 3.3 },
-      { id: 'GND1', label: 'GND', x: -1.15, y: 0.35, z: 0.8, voltage: 0 },
-      { id: 'A0', label: 'A0', x: -1.15, y: 0.35, z: -1.2 },
-      { id: 'D1', label: 'D1 (GPIO5)', x: 1.15, y: 0.35, z: -0.8 },
-      { id: 'D2', label: 'D2 (GPIO4)', x: 1.15, y: 0.35, z: -0.4 },
-      { id: 'D4', label: 'D4 (LED)', x: 1.15, y: 0.35, z: 0.4 },
-      { id: 'VIN', label: 'VIN (5V)', x: -1.15, y: 0.35, z: 1.6, voltage: 5.0 }
+      // แถวซ้าย (A0, GND, VU, 3V3...)
+      { id: 'A0', label: 'A0 (ADC)', x: -1.12, y: 0.28, z: -1.54 },
+      { id: 'GND1', label: 'GND', x: -1.12, y: 0.28, z: -1.10, voltage: 0 },
+      { id: 'VU', label: 'VU (5V)', x: -1.12, y: 0.28, z: -0.88, voltage: 5.0 },
+      { id: '3V3_1', label: '3V3 (3.3V)', x: -1.12, y: 0.28, z: 0.66, voltage: 3.3 },
+      { id: 'GND2', label: 'GND', x: -1.12, y: 0.28, z: 0.88, voltage: 0 },
+      { id: '3V3_2', label: '3V3 (3.3V)', x: -1.12, y: 0.28, z: 1.32, voltage: 3.3 },
+      { id: 'VIN', label: 'VIN (5V)', x: -1.12, y: 0.28, z: 1.54, voltage: 5.0 },
+
+      // แถวขวา (D0 - D8, 3V3, GND)
+      { id: 'D0', label: 'D0 (GPIO16)', x: 1.12, y: 0.28, z: -1.54 },
+      { id: 'D1', label: 'D1 (GPIO5 / SCL)', x: 1.12, y: 0.28, z: -1.32 },
+      { id: 'D2', label: 'D2 (GPIO4 / SDA)', x: 1.12, y: 0.28, z: -1.10 },
+      { id: 'D3', label: 'D3 (GPIO0)', x: 1.12, y: 0.28, z: -0.88 },
+      { id: 'D4', label: 'D4 (GPIO2 / LED)', x: 1.12, y: 0.28, z: -0.66 },
+      { id: '3V3_3', label: '3V3 (3.3V)', x: 1.12, y: 0.28, z: -0.44, voltage: 3.3 },
+      { id: 'GND3', label: 'GND', x: 1.12, y: 0.28, z: -0.22, voltage: 0 },
+      { id: 'D5', label: 'D5 (GPIO14)', x: 1.12, y: 0.28, z: 0.00 },
+      { id: 'D6', label: 'D6 (GPIO12)', x: 1.12, y: 0.28, z: 0.22 },
+      { id: 'D7', label: 'D7 (GPIO13)', x: 1.12, y: 0.28, z: 0.44 },
+      { id: 'D8', label: 'D8 (GPIO15)', x: 1.12, y: 0.28, z: 0.66 },
+      { id: 'RX', label: 'RX (GPIO3)', x: 1.12, y: 0.28, z: 0.88 },
+      { id: 'TX', label: 'TX (GPIO1)', x: 1.12, y: 0.28, z: 1.10 },
+      { id: 'GND4', label: 'GND', x: 1.12, y: 0.28, z: 1.32, voltage: 0 },
+      { id: '3V3_4', label: '3V3 (3.3V)', x: 1.12, y: 0.28, z: 1.54, voltage: 3.3 }
     ],
     buildMesh: function () {
       const group = new THREE.Group();
       const fallback = new THREE.Mesh(
-        new THREE.BoxGeometry(2.5, 0.16, 4.2),
+        new THREE.BoxGeometry(2.3, 0.16, 4.2),
         new THREE.MeshStandardMaterial({ color: 0x0f172a })
       );
       fallback.position.y = 0.15;
-      window.loadGlbIntoGroup(group, 'models/nodemcu.glb', 4.3, fallback);
+      window.loadGlbIntoGroup(group, 'models/nodemcu.glb', 4.35, fallback, 0);
       return group;
     }
   },
