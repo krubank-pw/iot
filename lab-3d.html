@@ -114,7 +114,7 @@
 
   <!-- กลาง: โต๊ะทดลอง 3D -->
   <div class="viewport-wrap" id="viewportWrap">
-    <div class="hud-hint" id="hudHint">คลิกจุดสีทองบนอุปกรณ์เพื่อลากสายไฟ • ลากตัวอุปกรณ์เพื่อย้ายตำแหน่ง</div>
+    <div class="hud-hint" id="hudHint">คลิกจุดสีทองบนขาอุปกรณ์เพื่อลากสายไฟ • ลากตัวอุปกรณ์เพื่อย้ายตำแหน่ง</div>
     <div id="pinTooltip"></div>
     <canvas id="canvas3d"></canvas>
 
@@ -220,39 +220,51 @@ const MISSIONS = [
   }
 ];
 
-// ── 2. THREE.JS SCENE SETUP ──────────────────────────────────
+// ── 2. THREE.JS SCENE SETUP (สว่างคมชัดแบบสตูดิโอ) ──────────
 const canvas = document.getElementById('canvas3d');
 const wrap = document.getElementById('viewportWrap');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xe2e8f0);
+scene.background = new THREE.Color(0xf1f5f9);
 
 const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
 camera.position.set(0, 11, 11);
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.28;
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI / 2.15;
 
-// แสงสว่างและพื้นโต๊ะทดลอง
-scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
-dirLight.position.set(8, 16, 10);
+// ระบบแสงสว่างรอบทิศทาง ลดเงามืด
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 1.35);
+hemiLight.position.set(0, 20, 0);
+scene.add(hemiLight);
+
+const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+dirLight.position.set(6, 18, 8);
 dirLight.castShadow = true;
 scene.add(dirLight);
 
+const fillLight = new THREE.DirectionalLight(0xffffff, 0.45);
+fillLight.position.set(-8, 12, -8);
+scene.add(fillLight);
+
 const tableMesh = new THREE.Mesh(
   new THREE.PlaneGeometry(36, 36),
-  new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 })
+  new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0 })
 );
 tableMesh.rotation.x = -Math.PI / 2;
 tableMesh.receiveShadow = true;
 scene.add(tableMesh);
 
-const gridHelper = new THREE.GridHelper(32, 32, 0x94a3b8, 0xcbd5e1);
+const gridHelper = new THREE.GridHelper(32, 32, 0x94a3b8, 0xe2e8f0);
 gridHelper.position.y = 0.01;
 scene.add(gridHelper);
 
@@ -343,11 +355,17 @@ function spawnComponent(typeId, customPos) {
     group.position.set((idx % 3 - 1) * 4.2, 0, Math.floor(idx / 3) * 4.2 - 1.5);
   }
 
-  // สร้างจุดพินสีทองสำหรับคลิกต่อสาย
+  // สร้างจุดพินขนาดกะทัดรัดพอดีรูพินสำหรับคลิกต่อสาย
   const pinMeshes = [];
   spec.pins.forEach(p => {
-    const pinGeo = new THREE.SphereGeometry(0.14, 16, 16);
-    const pinMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.6, roughness: 0.2 });
+    const pinGeo = new THREE.SphereGeometry(0.075, 16, 16);
+    const pinMat = new THREE.MeshStandardMaterial({
+      color: 0xf59e0b,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.35,
+      metalness: 0.4,
+      roughness: 0.25
+    });
     const pinMesh = new THREE.Mesh(pinGeo, pinMat);
     pinMesh.position.set(p.x, p.y, p.z);
     pinMesh.userData.isPin = true;
@@ -401,10 +419,10 @@ function createWireMesh(pinA, pinB, hexColor) {
   pinB.getWorldPosition(p2);
 
   const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
-  mid.y += Math.max(0.9, p1.distanceTo(p2) * 0.28);
+  mid.y += Math.max(0.85, p1.distanceTo(p2) * 0.26);
 
   const curve = new THREE.CatmullRomCurve3([p1, mid, p2]);
-  const geo = new THREE.TubeGeometry(curve, 24, 0.055, 8, false);
+  const geo = new THREE.TubeGeometry(curve, 24, 0.05, 8, false);
   const mat = new THREE.MeshStandardMaterial({ color: hexColor, roughness: 0.35 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
@@ -423,7 +441,7 @@ function clearAllWires() {
   wires.forEach(w => scene.remove(w.mesh));
   wires = [];
   pendingPin = null;
-  document.getElementById('hudHint').textContent = 'ล้างสายไฟทั้งหมดแล้ว • คลิกจุดสีทองเพื่อเริ่มต่อสายใหม่';
+  document.getElementById('hudHint').textContent = 'ล้างสายไฟทั้งหมดแล้ว • คลิกจุดสีทองบนขาอุปกรณ์เพื่อเริ่มต่อสายใหม่';
 }
 
 // ── 4. RAYCASTING (CLICK PINS & DRAG PARTS) ───────────────────
@@ -431,6 +449,7 @@ const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 let draggingPart = null;
+let hoveredPin = null;
 const tooltip = document.getElementById('pinTooltip');
 
 function updateMouse(e) {
@@ -454,11 +473,18 @@ renderer.domElement.addEventListener('pointermove', e => {
     return;
   }
 
-  // แสดง Tooltip ชื่อพินเมื่อเอาเมาส์ชี้
+  // แสดง Tooltip ชื่อพินและขยายจุดเมื่อเอาเมาส์ชี้
   const allPins = placedParts.flatMap(p => p.pinMeshes);
   const hits = raycaster.intersectObjects(allPins);
+  if (hoveredPin && (!hits.length || hits[0].object !== hoveredPin)) {
+    hoveredPin.scale.setScalar(1);
+    hoveredPin = null;
+  }
+
   if (hits.length > 0) {
     const pin = hits[0].object;
+    hoveredPin = pin;
+    pin.scale.setScalar(1.45);
     tooltip.style.display = 'block';
     tooltip.style.left = (e.offsetX + 14) + 'px';
     tooltip.style.top = (e.offsetY - 12) + 'px';
@@ -490,7 +516,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
         wires.push({ fromPin: pendingPin, toPin: clickedPin, color: currentWireColor, mesh });
         updateMultimeterReading();
       }
-      pendingPin.material.color.setHex(0xfbbf24);
+      pendingPin.material.color.setHex(0xf59e0b);
       pendingPin = null;
       document.getElementById('hudHint').textContent = 'ต่อสายไฟสำเร็จ! • คลิกจุดสีทองเพื่อต่อสายเส้นถัดไป';
     }
@@ -524,7 +550,6 @@ window.addEventListener('pointerup', () => {
 
 // ── 5. CIRCUIT CHECKER & MULTIMETER LOGIC ────────────────────
 function arePinsConnected(typeA, pinA, typeB, pinB) {
-  // เชื่อมโยงขา GND เข้าด้วยกันเสมือนกราวด์ร่วมบนบอร์ด
   const norm = (t, p) => (p === 'GND1' || p === 'GND2') ? (t + ':GND') : (t + ':' + p);
   const targetA = norm(typeA, pinA);
   const targetB = norm(typeB, pinB);
@@ -643,7 +668,6 @@ function runSimulationStep() {
   const usOk = arePinsConnected('esp32', 'VIN', 'ultrasonic', 'VCC') && arePinsConnected('esp32', 'D5', 'ultrasonic', 'TRIG') && arePinsConnected('esp32', 'D18', 'ultrasonic', 'ECHO');
   const dhtOk = arePinsConnected('esp32', '3V3', 'dht11', 'VCC') && arePinsConnected('esp32', 'D4', 'dht11', 'DATA');
 
-  // ควบคุมหลอด LED 3D
   placedParts.forEach(p => {
     if (p.typeId === 'led') {
       const turnOn = ledOk && (!btnOk || simState.buttonPressed);
@@ -686,7 +710,7 @@ function animate() {
 }
 
 initUI();
-autoPlaceMissionParts(); // วางอุปกรณ์ภารกิจแรกให้พร้อมทดลองทันทีเมื่อเปิดหน้า
+autoPlaceMissionParts();
 animate();
 </script>
 </body>
