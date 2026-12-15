@@ -1,4 +1,4 @@
-// คลังโมเดลอุปกรณ์ 3D ครบทุกหมวดหมู่ (รองรับ .glb จริง 70+ รายการ + ปรับค่าได้ + Thumbnail + Multimeter 3D)
+// คลังโมเดลอุปกรณ์ 3D ครบทุกหมวดหมู่ (รองรับ .glb จริง 72 รายการ + ปรับค่าได้ + Thumbnail + Multimeter 3D)
 window.loadGlbIntoGroup = function (group, modelPath, targetSpan, fallbackMesh, rotY, onLoaded) {
   if (fallbackMesh) group.add(fallbackMesh);
   if (typeof THREE.GLTFLoader === 'undefined') return;
@@ -279,25 +279,49 @@ window.LAB_COMPONENTS = {
 
   nano: makeGlbSpec({
     id: 'nano', file: 'nano', name: 'Arduino Nano',
-    category: 'บอร์ดไมโครคอนโทรลเลอร์', desc: 'บอร์ดขนาดกะทัดรัด ATmega328P เสียบลง Breadboard ได้',
+    category: 'บอร์ดไมโครคอนโทรลเลอร์', desc: 'บอร์ดขนาดกะทัดรัด 30 ขา ATmega328P',
     span: 3.65, boxW: 1.5, boxD: 3.6, color: 0x0284c7,
     defaultProps: { powerOn: true },
     propSchema: [{ key: 'powerOn', label: 'เปิดจ่ายไฟบอร์ด (5V)', type: 'checkbox' }],
+    decorate: function (group) {
+      const ledMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x000000 });
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.06, 0.08), ledMat);
+      led.position.set(0, 0.36, 0.2);
+      group.add(led);
+      group.userData.onboardLedMat = ledMat;
+    },
     pins: [
-      { id: 'VIN', label: 'VIN', x: -0.62, y: 0.34, z: 1.40, voltage: 5.0 },
-      { id: 'GND1', label: 'GND', x: -0.62, y: 0.34, z: 1.18, voltage: 0 },
-      { id: '5V', label: '5V', x: -0.62, y: 0.34, z: 0.74, voltage: 5.0 },
-      { id: 'A5', label: 'A5 (SCL)', x: -0.62, y: 0.34, z: 0.08 },
-      { id: 'A4', label: 'A4 (SDA)', x: -0.62, y: 0.34, z: -0.14 },
-      { id: 'A0', label: 'A0', x: -0.62, y: 0.34, z: -1.02 },
-      { id: '3V3', label: '3V3', x: -0.62, y: 0.34, z: -1.46, voltage: 3.3 },
-      { id: 'D13', label: 'D13 (LED)', x: -0.62, y: 0.34, z: -1.68 },
-      { id: 'GND2', label: 'GND', x: 0.62, y: 0.34, z: 0.96, voltage: 0 },
-      { id: 'D2', label: 'D2', x: 0.62, y: 0.34, z: 0.74 },
-      { id: 'D3', label: 'D3 (PWM)', x: 0.62, y: 0.34, z: 0.52 },
-      { id: 'D4', label: 'D4', x: 0.62, y: 0.34, z: 0.30 },
-      { id: 'D5', label: 'D5 (PWM)', x: 0.62, y: 0.34, z: 0.08 },
-      { id: 'D9', label: 'D9 (PWM)', x: 0.62, y: 0.34, z: -0.80 }
+      { id: 'TX1', label: 'TX1 (D1)', x: -0.62, y: 0.34, z: -1.54 },
+      { id: 'RX0', label: 'RX0 (D0)', x: -0.62, y: 0.34, z: -1.32 },
+      { id: 'RST1', label: 'RST', x: -0.62, y: 0.34, z: -1.10 },
+      { id: 'GND1', label: 'GND', x: -0.62, y: 0.34, z: -0.88, voltage: 0 },
+      { id: 'D2', label: 'D2', x: -0.62, y: 0.34, z: -0.66 },
+      { id: 'D3', label: 'D3 (PWM)', x: -0.62, y: 0.34, z: -0.44 },
+      { id: 'D4', label: 'D4', x: -0.62, y: 0.34, z: -0.22 },
+      { id: 'D5', label: 'D5 (PWM)', x: -0.62, y: 0.34, z: 0.00 },
+      { id: 'D6', label: 'D6 (PWM)', x: -0.62, y: 0.34, z: 0.22 },
+      { id: 'D7', label: 'D7', x: -0.62, y: 0.34, z: 0.44 },
+      { id: 'D8', label: 'D8', x: -0.62, y: 0.34, z: 0.66 },
+      { id: 'D9', label: 'D9 (PWM)', x: -0.62, y: 0.34, z: 0.88 },
+      { id: 'D10', label: 'D10 (PWM)', x: -0.62, y: 0.34, z: 1.10 },
+      { id: 'D11', label: 'D11 (MOSI)', x: -0.62, y: 0.34, z: 1.32 },
+      { id: 'D12', label: 'D12 (MISO)', x: -0.62, y: 0.34, z: 1.54 },
+
+      { id: 'VIN', label: 'VIN', x: 0.62, y: 0.34, z: -1.54, voltage: 5.0 },
+      { id: 'GND2', label: 'GND', x: 0.62, y: 0.34, z: -1.32, voltage: 0 },
+      { id: 'RST2', label: 'RST', x: 0.62, y: 0.34, z: -1.10 },
+      { id: '5V', label: '5V', x: 0.62, y: 0.34, z: -0.88, voltage: 5.0 },
+      { id: 'A7', label: 'A7 (ADC)', x: 0.62, y: 0.34, z: -0.66 },
+      { id: 'A6', label: 'A6 (ADC)', x: 0.62, y: 0.34, z: -0.44 },
+      { id: 'A5', label: 'A5 (SCL)', x: 0.62, y: 0.34, z: -0.22 },
+      { id: 'A4', label: 'A4 (SDA)', x: 0.62, y: 0.34, z: 0.00 },
+      { id: 'A3', label: 'A3', x: 0.62, y: 0.34, z: 0.22 },
+      { id: 'A2', label: 'A2', x: 0.62, y: 0.34, z: 0.44 },
+      { id: 'A1', label: 'A1', x: 0.62, y: 0.34, z: 0.66 },
+      { id: 'A0', label: 'A0', x: 0.62, y: 0.34, z: 0.88 },
+      { id: 'REF', label: 'AREF', x: 0.62, y: 0.34, z: 1.10 },
+      { id: '3V3', label: '3V3', x: 0.62, y: 0.34, z: 1.32, voltage: 3.3 },
+      { id: 'D13', label: 'D13 (LED)', x: 0.62, y: 0.34, z: 1.54 }
     ]
   }),
 
@@ -307,14 +331,42 @@ window.LAB_COMPONENTS = {
     span: 6.5, boxW: 3.5, boxD: 6.5, color: 0x0369a1,
     defaultProps: { powerOn: true },
     propSchema: [{ key: 'powerOn', label: 'เปิดจ่ายไฟบอร์ด (5V)', type: 'checkbox' }],
+    decorate: function (group) {
+      const ledMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x000000 });
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.10), ledMat);
+      led.position.set(0.45, 0.42, -1.80);
+      group.add(led);
+      group.userData.onboardLedMat = ledMat;
+    },
     pins: [
       { id: '3V3', label: '3.3V', x: -1.38, y: 0.52, z: -1.10, voltage: 3.3 },
       { id: '5V', label: '5V', x: -1.38, y: 0.52, z: -0.90, voltage: 5.0 },
       { id: 'GND1', label: 'GND', x: -1.38, y: 0.52, z: -0.70, voltage: 0 },
-      { id: 'A0', label: 'A0', x: -1.38, y: 0.52, z: 0.10 },
+      { id: 'VIN', label: 'VIN', x: -1.38, y: 0.52, z: -0.50, voltage: 5.0 },
+      { id: 'A0', label: 'A0', x: -1.38, y: 0.52, z: -0.10 },
+      { id: 'A1', label: 'A1', x: -1.38, y: 0.52, z: 0.10 },
+      { id: 'A2', label: 'A2', x: -1.38, y: 0.52, z: 0.30 },
+      { id: 'A3', label: 'A3', x: -1.38, y: 0.52, z: 0.50 },
+      { id: 'A4', label: 'A4', x: -1.38, y: 0.52, z: 0.70 },
+      { id: 'A5', label: 'A5', x: -1.38, y: 0.52, z: 0.90 },
+      { id: 'A6', label: 'A6', x: -1.38, y: 0.52, z: 1.10 },
+      { id: 'A7', label: 'A7', x: -1.38, y: 0.52, z: 1.30 },
+
+      { id: 'D21', label: 'D21 (SCL)', x: 1.38, y: 0.52, z: 2.30 },
+      { id: 'D20', label: 'D20 (SDA)', x: 1.38, y: 0.52, z: 2.10 },
+      { id: 'D19', label: 'D19 (RX1)', x: 1.38, y: 0.52, z: 1.90 },
+      { id: 'D18', label: 'D18 (TX1)', x: 1.38, y: 0.52, z: 1.70 },
       { id: 'D2', label: 'D2 (PWM)', x: 1.38, y: 0.52, z: 0.50 },
       { id: 'D3', label: 'D3 (PWM)', x: 1.38, y: 0.52, z: 0.30 },
       { id: 'D4', label: 'D4 (PWM)', x: 1.38, y: 0.52, z: 0.10 },
+      { id: 'D5', label: 'D5 (PWM)', x: 1.38, y: 0.52, z: -0.10 },
+      { id: 'D6', label: 'D6 (PWM)', x: 1.38, y: 0.52, z: -0.30 },
+      { id: 'D7', label: 'D7 (PWM)', x: 1.38, y: 0.52, z: -0.50 },
+      { id: 'D8', label: 'D8 (PWM)', x: 1.38, y: 0.52, z: -0.80 },
+      { id: 'D9', label: 'D9 (PWM)', x: 1.38, y: 0.52, z: -1.00 },
+      { id: 'D10', label: 'D10 (PWM)', x: 1.38, y: 0.52, z: -1.20 },
+      { id: 'D11', label: 'D11 (PWM)', x: 1.38, y: 0.52, z: -1.40 },
+      { id: 'D12', label: 'D12', x: 1.38, y: 0.52, z: -1.60 },
       { id: 'D13', label: 'D13 (LED)', x: 1.38, y: 0.52, z: -1.80 },
       { id: 'GND2', label: 'GND', x: 1.38, y: 0.52, z: -2.00, voltage: 0 }
     ]
@@ -322,23 +374,49 @@ window.LAB_COMPONENTS = {
 
   nodemcu: makeGlbSpec({
     id: 'nodemcu', file: 'nodemcu', name: 'NodeMCU (ESP8266)',
-    category: 'บอร์ดไมโครคอนโทรลเลอร์', desc: 'บอร์ด Wi-Fi ยอดนิยม ระดับลอจิก 3.3V',
+    category: 'บอร์ดไมโครคอนโทรลเลอร์', desc: 'บอร์ด Wi-Fi 30 ขา ระดับลอจิก 3.3V',
     span: 4.35, boxW: 2.3, boxD: 4.2, color: 0x0f172a,
     defaultProps: { powerOn: true },
     propSchema: [{ key: 'powerOn', label: 'เปิดจ่ายไฟบอร์ด (3.3V)', type: 'checkbox' }],
+    decorate: function (group) {
+      const ledMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x000000 });
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.09), ledMat);
+      led.position.set(0.35, 0.34, -0.64);
+      group.add(led);
+      group.userData.onboardLedMat = ledMat;
+    },
     pins: [
-      { id: 'A0', label: 'A0 (ADC)', x: -1.04, y: 0.25, z: -1.50 },
-      { id: 'GND1', label: 'GND', x: -1.04, y: 0.25, z: -1.08, voltage: 0 },
-      { id: 'VU', label: 'VU (5V)', x: -1.04, y: 0.25, z: -0.86, voltage: 5.0 },
-      { id: '3V3_1', label: '3V3 (3.3V)', x: -1.04, y: 0.25, z: 1.28, voltage: 3.3 },
-      { id: 'VIN', label: 'VIN (5V)', x: -1.04, y: 0.25, z: 1.50, voltage: 5.0 },
-      { id: 'D1', label: 'D1 (SCL)', x: 1.04, y: 0.25, z: -1.28 },
-      { id: 'D2', label: 'D2 (SDA)', x: 1.04, y: 0.25, z: -1.08 },
-      { id: 'D4', label: 'D4 (LED)', x: 1.04, y: 0.25, z: -0.64 },
-      { id: 'GND2', label: 'GND', x: 1.04, y: 0.25, z: -0.22, voltage: 0 },
-      { id: 'D5', label: 'D5', x: 1.04, y: 0.25, z: 0.00 },
-      { id: 'D6', label: 'D6', x: 1.04, y: 0.25, z: 0.22 },
-      { id: 'D7', label: 'D7', x: 1.04, y: 0.25, z: 0.44 }
+      { id: 'A0', label: 'A0 (ADC)', x: -1.04, y: 0.25, z: -1.47 },
+      { id: 'RSV1', label: 'RSV', x: -1.04, y: 0.25, z: -1.26 },
+      { id: 'RSV2', label: 'RSV', x: -1.04, y: 0.25, z: -1.05 },
+      { id: 'SD3', label: 'SD3 (GPIO10)', x: -1.04, y: 0.25, z: -0.84 },
+      { id: 'SD2', label: 'SD2 (GPIO9)', x: -1.04, y: 0.25, z: -0.63 },
+      { id: 'SD1', label: 'SD1 (MOSI)', x: -1.04, y: 0.25, z: -0.42 },
+      { id: 'CMD', label: 'CMD (CS)', x: -1.04, y: 0.25, z: -0.21 },
+      { id: 'SD0', label: 'SD0 (MISO)', x: -1.04, y: 0.25, z: 0.00 },
+      { id: 'CLK', label: 'CLK (SCLK)', x: -1.04, y: 0.25, z: 0.21 },
+      { id: 'GND1', label: 'GND', x: -1.04, y: 0.25, z: 0.42, voltage: 0 },
+      { id: '3V3_1', label: '3V3 (3.3V)', x: -1.04, y: 0.25, z: 0.63, voltage: 3.3 },
+      { id: 'EN', label: 'EN', x: -1.04, y: 0.25, z: 0.84 },
+      { id: 'RST', label: 'RST', x: -1.04, y: 0.25, z: 1.05 },
+      { id: 'GND2', label: 'GND', x: -1.04, y: 0.25, z: 1.26, voltage: 0 },
+      { id: 'VIN', label: 'VIN (5V)', x: -1.04, y: 0.25, z: 1.47, voltage: 5.0 },
+
+      { id: 'D0', label: 'D0 (GPIO16)', x: 1.04, y: 0.25, z: -1.47 },
+      { id: 'D1', label: 'D1 (SCL)', x: 1.04, y: 0.25, z: -1.26 },
+      { id: 'D2', label: 'D2 (SDA)', x: 1.04, y: 0.25, z: -1.05 },
+      { id: 'D3', label: 'D3 (GPIO0)', x: 1.04, y: 0.25, z: -0.84 },
+      { id: 'D4', label: 'D4 (LED)', x: 1.04, y: 0.25, z: -0.63 },
+      { id: '3V3_2', label: '3V3 (3.3V)', x: 1.04, y: 0.25, z: -0.42, voltage: 3.3 },
+      { id: 'GND3', label: 'GND', x: 1.04, y: 0.25, z: -0.21, voltage: 0 },
+      { id: 'D5', label: 'D5 (SCK)', x: 1.04, y: 0.25, z: 0.00 },
+      { id: 'D6', label: 'D6 (MISO)', x: 1.04, y: 0.25, z: 0.21 },
+      { id: 'D7', label: 'D7 (MOSI)', x: 1.04, y: 0.25, z: 0.42 },
+      { id: 'D8', label: 'D8 (CS)', x: 1.04, y: 0.25, z: 0.63 },
+      { id: 'RX', label: 'RX (GPIO3)', x: 1.04, y: 0.25, z: 0.84 },
+      { id: 'TX', label: 'TX (GPIO1)', x: 1.04, y: 0.25, z: 1.05 },
+      { id: 'GND4', label: 'GND', x: 1.04, y: 0.25, z: 1.26, voltage: 0 },
+      { id: '3V3_3', label: '3V3 (3.3V)', x: 1.04, y: 0.25, z: 1.47, voltage: 3.3 }
     ]
   }),
 
@@ -489,7 +567,13 @@ window.LAB_COMPONENTS = {
     category: 'เซนเซอร์', desc: 'เซนเซอร์วัดความชื้นในดิน (AO / DO)',
     span: 3.2,
     defaultProps: { moisture: 45 },
-    propSchema: [{ key: 'moisture', label: 'ความชื้นในดิน (%)', type: 'range', min: 0, max: 100, step: 1, unit: ' %' }]
+    propSchema: [{ key: 'moisture', label: 'ความชื้นในดิน (%)', type: 'range', min: 0, max: 100, step: 1, unit: ' %' }],
+    pins: [
+      { id: 'VCC', label: 'VCC', x: -0.36, y: 0.22, z: 1.45 },
+      { id: 'GND', label: 'GND', x: -0.12, y: 0.22, z: 1.45 },
+      { id: 'DO', label: 'DO', x: 0.12, y: 0.22, z: 1.45 },
+      { id: 'AO', label: 'AO', x: 0.36, y: 0.22, z: 1.45 }
+    ]
   }),
 
   ds1307: makeGlbSpec({
@@ -509,7 +593,12 @@ window.LAB_COMPONENTS = {
     category: 'เซนเซอร์', desc: 'เซนเซอร์ตรวจจับความเคลื่อนไหวอินฟราเรด',
     span: 2.0,
     defaultProps: { motion: false },
-    propSchema: [{ key: 'motion', label: 'ตรวจพบการเคลื่อนไหว (OUT=HIGH)', type: 'checkbox' }]
+    propSchema: [{ key: 'motion', label: 'ตรวจพบการเคลื่อนไหว (OUT=HIGH)', type: 'checkbox' }],
+    pins: [
+      { id: 'VCC', label: 'VCC (5V)', x: -0.25, y: 0.22, z: 0.88 },
+      { id: 'OUT', label: 'OUT (Signal)', x: 0, y: 0.22, z: 0.88 },
+      { id: 'GND', label: 'GND', x: 0.25, y: 0.22, z: 0.88 }
+    ]
   }),
 
   gas: makeGlbSpec({
@@ -517,7 +606,13 @@ window.LAB_COMPONENTS = {
     category: 'เซนเซอร์', desc: 'ตรวจจับแก๊สไวไฟและควันไฟ',
     span: 2.1,
     defaultProps: { ppm: 120 },
-    propSchema: [{ key: 'ppm', label: 'ความเข้มข้นแก๊ส (PPM)', type: 'range', min: 0, max: 1000, step: 10, unit: ' ppm' }]
+    propSchema: [{ key: 'ppm', label: 'ความเข้มข้นแก๊ส (PPM)', type: 'range', min: 0, max: 1000, step: 10, unit: ' ppm' }],
+    pins: [
+      { id: 'VCC', label: 'VCC (5V)', x: -0.36, y: 0.22, z: 0.92 },
+      { id: 'GND', label: 'GND', x: -0.12, y: 0.22, z: 0.92 },
+      { id: 'DO', label: 'DO', x: 0.12, y: 0.22, z: 0.92 },
+      { id: 'AO', label: 'AO', x: 0.36, y: 0.22, z: 0.92 }
+    ]
   }),
 
   loadcell: makeGlbSpec({
@@ -525,7 +620,13 @@ window.LAB_COMPONENTS = {
     category: 'เซนเซอร์', desc: 'เซนเซอร์ชั่งน้ำหนัก 5kg พร้อมโมดูลขยายสัญญาณ',
     span: 3.4,
     defaultProps: { weight: 250 },
-    propSchema: [{ key: 'weight', label: 'น้ำหนักที่ชั่ง (กรัม)', type: 'range', min: 0, max: 5000, step: 10, unit: ' g' }]
+    propSchema: [{ key: 'weight', label: 'น้ำหนักที่ชั่ง (กรัม)', type: 'range', min: 0, max: 5000, step: 10, unit: ' g' }],
+    pins: [
+      { id: 'GND', label: 'GND', x: -0.36, y: 0.22, z: 1.45 },
+      { id: 'DT', label: 'DT (DOUT)', x: -0.12, y: 0.22, z: 1.45 },
+      { id: 'SCK', label: 'SCK (PD_SCK)', x: 0.12, y: 0.22, z: 1.45 },
+      { id: 'VCC', label: 'VCC', x: 0.36, y: 0.22, z: 1.45 }
+    ]
   }),
 
   ir: makeGlbSpec({
@@ -533,7 +634,12 @@ window.LAB_COMPONENTS = {
     category: 'เซนเซอร์', desc: 'เซนเซอร์ตรวจจับสิ่งกีดขวางด้วยแสงอินฟราเรด',
     span: 2.0,
     defaultProps: { detected: false },
-    propSchema: [{ key: 'detected', label: 'ตรวจพบสิ่งกีดขวาง (OUT=LOW)', type: 'checkbox' }]
+    propSchema: [{ key: 'detected', label: 'ตรวจพบสิ่งกีดขวาง (OUT=LOW)', type: 'checkbox' }],
+    pins: [
+      { id: 'VCC', label: 'VCC', x: -0.25, y: 0.22, z: 0.88 },
+      { id: 'GND', label: 'GND', x: 0, y: 0.22, z: 0.88 },
+      { id: 'OUT', label: 'OUT', x: 0.25, y: 0.22, z: 0.88 }
+    ]
   }),
 
   linetrack: makeGlbSpec({
@@ -541,13 +647,27 @@ window.LAB_COMPONENTS = {
     category: 'เซนเซอร์', desc: 'เซนเซอร์ตรวจจับเส้นขาว-ดำสำหรับหุ่นยนต์เดินตามเส้น',
     span: 2.0,
     defaultProps: { onBlackLine: true },
-    propSchema: [{ key: 'onBlackLine', label: 'อยู่บนเส้นสีดำ', type: 'checkbox' }]
+    propSchema: [{ key: 'onBlackLine', label: 'อยู่บนเส้นสีดำ', type: 'checkbox' }],
+    pins: [
+      { id: 'VCC', label: 'VCC', x: -0.36, y: 0.22, z: 0.88 },
+      { id: 'GND', label: 'GND', x: -0.12, y: 0.22, z: 0.88 },
+      { id: 'DO', label: 'DO', x: 0.12, y: 0.22, z: 0.88 },
+      { id: 'AO', label: 'AO', x: 0.36, y: 0.22, z: 0.88 }
+    ]
   }),
 
   'mic-i2s': makeGlbSpec({
     id: 'mic-i2s', file: 'mic-i2s', name: 'INMP441 MEMS I2S Mic',
     category: 'เซนเซอร์', desc: 'ไมโครโฟนดิจิทัล I2S ความละเอียดสูง 3.3V',
-    span: 1.5
+    span: 1.5,
+    pins: [
+      { id: 'GND', label: 'GND', x: -0.5, y: 0.22, z: 0.62 },
+      { id: 'VDD', label: 'VDD (3.3V)', x: -0.3, y: 0.22, z: 0.62 },
+      { id: 'SD', label: 'SD (DOUT)', x: -0.1, y: 0.22, z: 0.62 },
+      { id: 'WS', label: 'WS (LRCK)', x: 0.1, y: 0.22, z: 0.62 },
+      { id: 'SCK', label: 'SCK (BCLK)', x: 0.3, y: 0.22, z: 0.62 },
+      { id: 'LR', label: 'L/R', x: 0.5, y: 0.22, z: 0.62 }
+    ]
   }),
 
   gps: makeGlbSpec({
@@ -558,13 +678,29 @@ window.LAB_COMPONENTS = {
     propSchema: [
       { key: 'lat', label: 'ละติจูด (Latitude)', type: 'text' },
       { key: 'lng', label: 'ลองจิจูด (Longitude)', type: 'text' }
+    ],
+    pins: [
+      { id: 'VCC', label: 'VCC', x: -0.36, y: 0.22, z: 1.05 },
+      { id: 'RX', label: 'RX', x: -0.12, y: 0.22, z: 1.05 },
+      { id: 'TX', label: 'TX', x: 0.12, y: 0.22, z: 1.05 },
+      { id: 'GND', label: 'GND', x: 0.36, y: 0.22, z: 1.05 }
     ]
   }),
 
   camera: makeGlbSpec({
     id: 'camera', file: 'camera', name: 'กล้อง OV7670 VGA',
     category: 'เซนเซอร์', desc: 'โมดูลกล้องถ่ายภาพ VGA 640×480',
-    span: 2.2
+    span: 2.2,
+    pins: [
+      { id: '3V3', label: '3.3V', x: -0.7, y: 0.22, z: 0.95 },
+      { id: 'GND', label: 'GND', x: -0.5, y: 0.22, z: 0.95 },
+      { id: 'SIOC', label: 'SIOC (SCL)', x: -0.3, y: 0.22, z: 0.95 },
+      { id: 'SIOD', label: 'SIOD (SDA)', x: -0.1, y: 0.22, z: 0.95 },
+      { id: 'VSYNC', label: 'VSYNC', x: 0.1, y: 0.22, z: 0.95 },
+      { id: 'HREF', label: 'HREF', x: 0.3, y: 0.22, z: 0.95 },
+      { id: 'PCLK', label: 'PCLK', x: 0.5, y: 0.22, z: 0.95 },
+      { id: 'XCLK', label: 'XCLK', x: 0.7, y: 0.22, z: 0.95 }
+    ]
   }),
 
   zmpt101b: makeGlbSpec({
@@ -572,7 +708,15 @@ window.LAB_COMPONENTS = {
     category: 'เซนเซอร์', desc: 'เซนเซอร์วัดแรงดันไฟกระแสสลับ AC 250V',
     span: 2.3,
     defaultProps: { acVolt: 220 },
-    propSchema: [{ key: 'acVolt', label: 'แรงดันไฟบ้าน (VAC)', type: 'range', min: 0, max: 250, step: 1, unit: ' V' }]
+    propSchema: [{ key: 'acVolt', label: 'แรงดันไฟบ้าน (VAC)', type: 'range', min: 0, max: 250, step: 1, unit: ' V' }],
+    pins: [
+      { id: 'VCC', label: 'VCC', x: -0.36, y: 0.22, z: 1.0 },
+      { id: 'OUT', label: 'OUT', x: -0.12, y: 0.22, z: 1.0 },
+      { id: 'GND1', label: 'GND', x: 0.12, y: 0.22, z: 1.0 },
+      { id: 'GND2', label: 'GND', x: 0.36, y: 0.22, z: 1.0 },
+      { id: 'AC_L', label: 'AC L (เข้า)', x: -0.25, y: 0.25, z: -1.0 },
+      { id: 'AC_N', label: 'AC N (เข้า)', x: 0.25, y: 0.25, z: -1.0 }
+    ]
   }),
 
   sound: makeGlbSpec({
@@ -580,7 +724,13 @@ window.LAB_COMPONENTS = {
     category: 'เซนเซอร์', desc: 'โมดูลไมโครโฟนตรวจจับเสียง',
     span: 2.0,
     defaultProps: { db: 55 },
-    propSchema: [{ key: 'db', label: 'ระดับความดังเสียง (dB)', type: 'range', min: 30, max: 110, step: 1, unit: ' dB' }]
+    propSchema: [{ key: 'db', label: 'ระดับความดังเสียง (dB)', type: 'range', min: 30, max: 110, step: 1, unit: ' dB' }],
+    pins: [
+      { id: 'AO', label: 'AO', x: -0.36, y: 0.22, z: 0.88 },
+      { id: 'GND', label: 'GND', x: -0.12, y: 0.22, z: 0.88 },
+      { id: 'VCC', label: 'VCC (+)', x: 0.12, y: 0.22, z: 0.88 },
+      { id: 'DO', label: 'DO', x: 0.36, y: 0.22, z: 0.88 }
+    ]
   }),
 
   acs712: makeGlbSpec({
@@ -588,7 +738,14 @@ window.LAB_COMPONENTS = {
     category: 'เซนเซอร์', desc: 'เซนเซอร์วัดกระแสไฟฟ้า ±30A',
     span: 2.0,
     defaultProps: { amp: 1.5 },
-    propSchema: [{ key: 'amp', label: 'กระแสไฟฟ้า (A)', type: 'range', min: 0, max: 30, step: 0.1, unit: ' A' }]
+    propSchema: [{ key: 'amp', label: 'กระแสไฟฟ้า (A)', type: 'range', min: 0, max: 30, step: 0.1, unit: ' A' }],
+    pins: [
+      { id: 'VCC', label: 'VCC (5V)', x: -0.25, y: 0.22, z: 0.88 },
+      { id: 'OUT', label: 'OUT (Analog)', x: 0, y: 0.22, z: 0.88 },
+      { id: 'GND', label: 'GND', x: 0.25, y: 0.22, z: 0.88 },
+      { id: 'IP_PLUS', label: 'IP+ (กระแสเข้า)', x: -0.25, y: 0.25, z: -0.88 },
+      { id: 'IP_MINUS', label: 'IP- (กระแสออก)', x: 0.25, y: 0.25, z: -0.88 }
+    ]
   }),
 
   water: makeGlbSpec({
@@ -596,7 +753,12 @@ window.LAB_COMPONENTS = {
     category: 'เซนเซอร์', desc: 'เซนเซอร์วัดระดับน้ำแบบ Analog',
     span: 2.4,
     defaultProps: { level: 30 },
-    propSchema: [{ key: 'level', label: 'ระดับน้ำ (%)', type: 'range', min: 0, max: 100, step: 1, unit: ' %' }]
+    propSchema: [{ key: 'level', label: 'ระดับน้ำ (%)', type: 'range', min: 0, max: 100, step: 1, unit: ' %' }],
+    pins: [
+      { id: 'SIG', label: 'S (Signal)', x: -0.25, y: 0.22, z: 1.08 },
+      { id: 'VCC', label: '+ (VCC)', x: 0, y: 0.22, z: 1.08 },
+      { id: 'GND', label: '- (GND)', x: 0.25, y: 0.22, z: 1.08 }
+    ]
   }),
 
   rain: makeGlbSpec({
@@ -604,7 +766,13 @@ window.LAB_COMPONENTS = {
     category: 'เซนเซอร์', desc: 'เซนเซอร์ตรวจจับน้ำฝน (AO / DO)',
     span: 2.5,
     defaultProps: { raining: false },
-    propSchema: [{ key: 'raining', label: 'มีหยดน้ำฝน (DO=LOW)', type: 'checkbox' }]
+    propSchema: [{ key: 'raining', label: 'มีหยดน้ำฝน (DO=LOW)', type: 'checkbox' }],
+    pins: [
+      { id: 'VCC', label: 'VCC', x: -0.36, y: 0.22, z: 1.1 },
+      { id: 'GND', label: 'GND', x: -0.12, y: 0.22, z: 1.1 },
+      { id: 'DO', label: 'DO', x: 0.12, y: 0.22, z: 1.1 },
+      { id: 'AO', label: 'AO', x: 0.36, y: 0.22, z: 1.1 }
+    ]
   }),
 
   // ══════════════════════════════════════════════════════════
@@ -644,7 +812,12 @@ window.LAB_COMPONENTS = {
   buzzer: makeGlbSpec({
     id: 'buzzer', file: 'buzzer', name: 'โมดูลบัซเซอร์ (Active Buzzer)',
     category: 'เอาต์พุต / แสดงผล', desc: 'ลำโพงส่งเสียงแจ้งเตือนเมื่อป้อนสัญญาณ HIGH',
-    span: 1.7
+    span: 1.7,
+    pins: [
+      { id: 'VCC', label: 'VCC (+)', x: -0.25, y: 0.22, z: 0.72 },
+      { id: 'SIG', label: 'I/O (Signal)', x: 0, y: 0.22, z: 0.72 },
+      { id: 'GND', label: 'GND (-)', x: 0.25, y: 0.22, z: 0.72 }
+    ]
   }),
 
   oled: makeGlbSpec({
@@ -708,25 +881,58 @@ window.LAB_COMPONENTS = {
   '7segment': makeGlbSpec({
     id: '7segment', file: '7segment', name: '7-Segment 1 หลัก',
     category: 'เอาต์พุต / แสดงผล', desc: 'จอแสดงตัวเลข LED 7 ส่วน (Common Cathode)',
-    span: 1.5
+    span: 1.5,
+    pins: [
+      { id: 'G', label: 'G', x: -0.4, y: 0.2, z: -0.62 },
+      { id: 'F', label: 'F', x: -0.2, y: 0.2, z: -0.62 },
+      { id: 'COM1', label: 'COM (GND)', x: 0, y: 0.2, z: -0.62 },
+      { id: 'A', label: 'A', x: 0.2, y: 0.2, z: -0.62 },
+      { id: 'B', label: 'B', x: 0.4, y: 0.2, z: -0.62 },
+      { id: 'E', label: 'E', x: -0.4, y: 0.2, z: 0.62 },
+      { id: 'D', label: 'D', x: -0.2, y: 0.2, z: 0.62 },
+      { id: 'COM2', label: 'COM (GND)', x: 0, y: 0.2, z: 0.62 },
+      { id: 'C', label: 'C', x: 0.2, y: 0.2, z: 0.62 },
+      { id: 'DP', label: 'DP (จุด)', x: 0.4, y: 0.2, z: 0.62 }
+    ]
   }),
 
   '7segment-8': makeGlbSpec({
     id: '7segment-8', file: '7segment-8', name: '8-Digit 7 Segment (MAX7219)',
     category: 'เอาต์พุต / แสดงผล', desc: 'จอตัวเลข 8 หลัก ควบคุมผ่าน SPI (DIN, CS, CLK)',
-    span: 3.8
+    span: 3.8,
+    pins: [
+      { id: 'VCC', label: 'VCC (5V)', x: -1.75, y: 0.25, z: -0.4 },
+      { id: 'GND', label: 'GND', x: -1.75, y: 0.25, z: -0.2 },
+      { id: 'DIN', label: 'DIN', x: -1.75, y: 0.25, z: 0.0 },
+      { id: 'CS', label: 'CS (LOAD)', x: -1.75, y: 0.25, z: 0.2 },
+      { id: 'CLK', label: 'CLK', x: -1.75, y: 0.25, z: 0.4 }
+    ]
   }),
 
   'matrix-1': makeGlbSpec({
     id: 'matrix-1', file: 'matrix-1', name: 'MAX7219 1×1 Dot Matrix',
     category: 'เอาต์พุต / แสดงผล', desc: 'แผงไฟ LED 8×8 จุด (64 ดวง)',
-    span: 2.0
+    span: 2.0,
+    pins: [
+      { id: 'VCC', label: 'VCC (5V)', x: -0.44, y: 0.22, z: 0.9 },
+      { id: 'GND', label: 'GND', x: -0.22, y: 0.22, z: 0.9 },
+      { id: 'DIN', label: 'DIN', x: 0, y: 0.22, z: 0.9 },
+      { id: 'CS', label: 'CS', x: 0.22, y: 0.22, z: 0.9 },
+      { id: 'CLK', label: 'CLK', x: 0.44, y: 0.22, z: 0.9 }
+    ]
   }),
 
   'matrix-4': makeGlbSpec({
     id: 'matrix-4', file: 'matrix-4', name: 'MAX7219 4×1 Dot Matrix',
     category: 'เอาต์พุต / แสดงผล', desc: 'แผงไฟ LED วิ่ง 32×8 จุด (4 ชุดต่อกัน)',
-    span: 5.2
+    span: 5.2,
+    pins: [
+      { id: 'VCC', label: 'VCC (5V)', x: -2.45, y: 0.25, z: -0.4 },
+      { id: 'GND', label: 'GND', x: -2.45, y: 0.25, z: -0.2 },
+      { id: 'DIN', label: 'DIN', x: -2.45, y: 0.25, z: 0.0 },
+      { id: 'CS', label: 'CS', x: -2.45, y: 0.25, z: 0.2 },
+      { id: 'CLK', label: 'CLK', x: -2.45, y: 0.25, z: 0.4 }
+    ]
   }),
 
   'traffic-light': makeGlbSpec({
@@ -744,25 +950,52 @@ window.LAB_COMPONENTS = {
   'tft-lcd': makeGlbSpec({
     id: 'tft-lcd', file: 'tft-lcd', name: 'TFT LCD 1.3 นิ้ว (ST7789)',
     category: 'เอาต์พุต / แสดงผล', desc: 'จอสี IPS 240×240 พิกเซล เชื่อมต่อ SPI',
-    span: 2.1
+    span: 2.1,
+    pins: [
+      { id: 'GND', label: 'GND', x: -0.6, y: 0.22, z: 0.92 },
+      { id: 'VCC', label: 'VCC (3.3V)', x: -0.4, y: 0.22, z: 0.92 },
+      { id: 'SCL', label: 'SCL (SCK)', x: -0.2, y: 0.22, z: 0.92 },
+      { id: 'SDA', label: 'SDA (MOSI)', x: 0, y: 0.22, z: 0.92 },
+      { id: 'RES', label: 'RES (RST)', x: 0.2, y: 0.22, z: 0.92 },
+      { id: 'DC', label: 'DC', x: 0.4, y: 0.22, z: 0.92 },
+      { id: 'BLK', label: 'BLK', x: 0.6, y: 0.22, z: 0.92 }
+    ]
   }),
 
   ws2812b: makeGlbSpec({
     id: 'ws2812b', file: 'ws2812b', name: 'แถบไฟ WS2812B (10 LED)',
     category: 'เอาต์พุต / แสดงผล', desc: 'แถบไฟ NeoPixel RGB ปรับสีอิสระทีละดวง',
-    span: 4.8
+    span: 4.8,
+    pins: [
+      { id: 'GND', label: 'GND', x: -2.25, y: 0.22, z: -0.25 },
+      { id: 'DIN', label: 'DIN (Data)', x: -2.25, y: 0.22, z: 0.0 },
+      { id: 'VCC', label: '5V', x: -2.25, y: 0.22, z: 0.25 }
+    ]
   }),
 
   max98357: makeGlbSpec({
     id: 'max98357', file: 'max98357', name: 'MAX98357 I2S Amplifier',
     category: 'เอาต์พุต / แสดงผล', desc: 'โมดูลขยายเสียงดิจิทัล I2S Class D',
-    span: 1.6
+    span: 1.6,
+    pins: [
+      { id: 'VIN', label: 'VIN (5V)', x: -0.6, y: 0.22, z: 0.68 },
+      { id: 'GND', label: 'GND', x: -0.4, y: 0.22, z: 0.68 },
+      { id: 'SD', label: 'SD', x: -0.2, y: 0.22, z: 0.68 },
+      { id: 'GAIN', label: 'GAIN', x: 0, y: 0.22, z: 0.68 },
+      { id: 'DIN', label: 'DIN', x: 0.2, y: 0.22, z: 0.68 },
+      { id: 'BCLK', label: 'BCLK', x: 0.4, y: 0.22, z: 0.68 },
+      { id: 'LRC', label: 'LRC', x: 0.6, y: 0.22, z: 0.68 }
+    ]
   }),
 
   speaker: makeGlbSpec({
     id: 'speaker', file: 'speaker', name: 'ลำโพง Passive Speaker',
     category: 'เอาต์พุต / แสดงผล', desc: 'ลำโพง 3W 4Ω สำหรับต่อกับแอมป์หรือบอร์ด',
-    span: 2.5
+    span: 2.5,
+    pins: [
+      { id: 'PLUS', label: 'ขั้ว +', x: -0.25, y: 0.22, z: 1.08 },
+      { id: 'MINUS', label: 'ขั้ว -', x: 0.25, y: 0.22, z: 1.08 }
+    ]
   }),
 
   // ══════════════════════════════════════════════════════════
@@ -784,43 +1017,90 @@ window.LAB_COMPONENTS = {
   'motor-r': makeGlbSpec({
     id: 'motor-r', file: 'motor-r', name: 'มอเตอร์เกียร์ TT ล้อขวา (R)',
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'มอเตอร์เกียร์ DC 3–6V พร้อมล้อยางด้านขวา',
-    span: 3.4
+    span: 3.4,
+    pins: [
+      { id: 'M_PLUS', label: 'M+ (ขั้วบวก)', x: -1.25, y: 0.35, z: -0.2 },
+      { id: 'M_MINUS', label: 'M- (ขั้วลบ)', x: -1.25, y: 0.35, z: 0.2 }
+    ]
   }),
 
   'motor-l': makeGlbSpec({
     id: 'motor-l', file: 'motor-l', name: 'มอเตอร์เกียร์ TT ล้อซ้าย (L)',
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'มอเตอร์เกียร์ DC 3–6V พร้อมล้อยางด้านซ้าย',
-    span: 3.4
+    span: 3.4,
+    pins: [
+      { id: 'M_PLUS', label: 'M+ (ขั้วบวก)', x: 1.25, y: 0.35, z: -0.2 },
+      { id: 'M_MINUS', label: 'M- (ขั้วลบ)', x: 1.25, y: 0.35, z: 0.2 }
+    ]
   }),
 
   l298n: makeGlbSpec({
     id: 'l298n', file: 'l298n', name: 'โมดูลขับมอเตอร์ L298N',
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'Dual H-Bridge ขับมอเตอร์ DC 2 ตัวหรือ Stepper',
-    span: 3.0
+    span: 3.0,
+    pins: [
+      { id: 'ENA', label: 'ENA', x: -0.62, y: 0.25, z: 1.25 },
+      { id: 'IN1', label: 'IN1', x: -0.37, y: 0.25, z: 1.25 },
+      { id: 'IN2', label: 'IN2', x: -0.12, y: 0.25, z: 1.25 },
+      { id: 'IN3', label: 'IN3', x: 0.12, y: 0.25, z: 1.25 },
+      { id: 'IN4', label: 'IN4', x: 0.37, y: 0.25, z: 1.25 },
+      { id: 'ENB', label: 'ENB', x: 0.62, y: 0.25, z: 1.25 },
+
+      { id: '12V', label: '+12V (VMS)', x: -0.35, y: 0.32, z: -1.25 },
+      { id: 'GND', label: 'GND', x: 0, y: 0.32, z: -1.25 },
+      { id: '5V', label: '+5V', x: 0.35, y: 0.32, z: -1.25 },
+
+      { id: 'OUT1', label: 'OUT1 (Motor A+)', x: -1.25, y: 0.32, z: -0.25 },
+      { id: 'OUT2', label: 'OUT2 (Motor A-)', x: -1.25, y: 0.32, z: 0.25 },
+      { id: 'OUT3', label: 'OUT3 (Motor B+)', x: 1.25, y: 0.32, z: -0.25 },
+      { id: 'OUT4', label: 'OUT4 (Motor B-)', x: 1.25, y: 0.32, z: 0.25 }
+    ]
   }),
 
   solenoid: makeGlbSpec({
     id: 'solenoid', file: 'solenoid', name: 'Solenoid Valve 12VDC',
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'วาล์วเปิด-ปิดน้ำไฟฟ้า 12V',
-    span: 2.5
+    span: 2.5,
+    pins: [
+      { id: 'VCC', label: '+12V (บวก)', x: -0.22, y: 0.22, z: 1.1 },
+      { id: 'GND', label: 'GND (ลบ)', x: 0.22, y: 0.22, z: 1.1 }
+    ]
   }),
 
   ssr: makeGlbSpec({
     id: 'ssr', file: 'ssr', name: 'Solid State Relay (SSR-10DA)',
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'รีเลย์โซลิดสเตต ควบคุมไฟ AC 24–380V',
-    span: 2.6
+    span: 2.6,
+    pins: [
+      { id: 'DC_PLUS', label: '3+ (DC Input +)', x: -0.45, y: 0.28, z: 1.05 },
+      { id: 'DC_MINUS', label: '4- (DC Input -)', x: 0.45, y: 0.28, z: 1.05 },
+      { id: 'AC1', label: '1 (AC Load)', x: -0.45, y: 0.28, z: -1.05 },
+      { id: 'AC2', label: '2 (AC Load)', x: 0.45, y: 0.28, z: -1.05 }
+    ]
   }),
 
   stepper: makeGlbSpec({
     id: 'stepper', file: 'stepper', name: 'Stepper Motor 28BYJ-48 + ULN2003',
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'สเต็ปเปอร์มอเตอร์ 5V พร้อมบอร์ดขับ ULN2003',
-    span: 2.8
+    span: 2.8,
+    pins: [
+      { id: 'IN1', label: 'IN1', x: -0.6, y: 0.22, z: 1.15 },
+      { id: 'IN2', label: 'IN2', x: -0.36, y: 0.22, z: 1.15 },
+      { id: 'IN3', label: 'IN3', x: -0.12, y: 0.22, z: 1.15 },
+      { id: 'IN4', label: 'IN4', x: 0.12, y: 0.22, z: 1.15 },
+      { id: 'VCC', label: '+ (5V)', x: 0.36, y: 0.22, z: 1.15 },
+      { id: 'GND', label: '- (GND)', x: 0.6, y: 0.22, z: 1.15 }
+    ]
   }),
 
   fan: makeGlbSpec({
     id: 'fan', file: 'fan', name: 'พัดลม DC 12V',
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'พัดลมระบายความร้อน 12V DC',
-    span: 2.5
+    span: 2.5,
+    pins: [
+      { id: 'VCC', label: '+12V (แดง)', x: -0.22, y: 0.22, z: 1.1 },
+      { id: 'GND', label: 'GND (ดำ)', x: 0.22, y: 0.22, z: 1.1 }
+    ]
   }),
 
   relay: makeGlbSpec({
@@ -830,26 +1110,47 @@ window.LAB_COMPONENTS = {
     pins: [
       { id: 'VCC', label: 'DC+', x: -0.42, y: 0.22, z: 1.05 },
       { id: 'GND', label: 'DC-', x: 0, y: 0.22, z: 1.05 },
-      { id: 'IN', label: 'IN', x: 0.42, y: 0.22, z: 1.05 }
+      { id: 'IN', label: 'IN', x: 0.42, y: 0.22, z: 1.05 },
+      { id: 'NO', label: 'NO (ปกติเปิด)', x: -0.42, y: 0.32, z: -1.05 },
+      { id: 'COM', label: 'COM (ร่วม)', x: 0, y: 0.32, z: -1.05 },
+      { id: 'NC', label: 'NC (ปกติปิด)', x: 0.42, y: 0.32, z: -1.05 }
     ]
   }),
 
   'relay-2ch': makeGlbSpec({
     id: 'relay-2ch', file: 'relay-2ch', name: 'โมดูลรีเลย์ 2 ช่อง (5V)',
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'โมดูลรีเลย์ควบคุมโหลด 2 ช่องอิสระ',
-    span: 2.7
+    span: 2.7,
+    pins: [
+      { id: 'GND', label: 'GND', x: -0.42, y: 0.22, z: 1.15 },
+      { id: 'IN1', label: 'IN1', x: -0.14, y: 0.22, z: 1.15 },
+      { id: 'IN2', label: 'IN2', x: 0.14, y: 0.22, z: 1.15 },
+      { id: 'VCC', label: 'VCC', x: 0.42, y: 0.22, z: 1.15 }
+    ]
   }),
 
   'relay-4ch': makeGlbSpec({
     id: 'relay-4ch', file: 'relay-4ch', name: 'โมดูลรีเลย์ 4 ช่อง (5V)',
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'โมดูลรีเลย์ควบคุมโหลด 4 ช่องอิสระ',
-    span: 3.4
+    span: 3.4,
+    pins: [
+      { id: 'GND', label: 'GND', x: -0.6, y: 0.22, z: 1.25 },
+      { id: 'IN1', label: 'IN1', x: -0.36, y: 0.22, z: 1.25 },
+      { id: 'IN2', label: 'IN2', x: -0.12, y: 0.22, z: 1.25 },
+      { id: 'IN3', label: 'IN3', x: 0.12, y: 0.22, z: 1.25 },
+      { id: 'IN4', label: 'IN4', x: 0.36, y: 0.22, z: 1.25 },
+      { id: 'VCC', label: 'VCC', x: 0.6, y: 0.22, z: 1.25 }
+    ]
   }),
 
   pump: makeGlbSpec({
     id: 'pump', file: 'pump', name: 'ปั๊มน้ำ DC 6–12V',
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'ปั๊มน้ำขนาดเล็กสำหรับระบบรดน้ำอัตโนมัติ',
-    span: 2.6
+    span: 2.6,
+    pins: [
+      { id: 'VCC', label: '+ (บวก)', x: -0.22, y: 0.22, z: 1.15 },
+      { id: 'GND', label: '- (ลบ)', x: 0.22, y: 0.22, z: 1.15 }
+    ]
   }),
 
   // ══════════════════════════════════════════════════════════
@@ -860,21 +1161,29 @@ window.LAB_COMPONENTS = {
     category: 'แหล่งจ่ายไฟ', desc: 'แหล่งจ่ายไฟ DC 6V สำหรับบอร์ดและมอเตอร์',
     span: 2.8,
     pins: [
-      { id: 'VPLUS', label: 'ขั้ว + (6V)', x: 1.1, y: 0.25, z: -0.2 },
-      { id: 'GND', label: 'ขั้ว - (GND)', x: 1.1, y: 0.25, z: 0.2 }
+      { id: 'VPLUS', label: 'ขั้ว + (6V)', x: 1.1, y: 0.25, z: -0.2, voltage: 6.0 },
+      { id: 'GND', label: 'ขั้ว - (GND)', x: 1.1, y: 0.25, z: 0.2, voltage: 0 }
     ]
   }),
 
   'battery-9v': makeGlbSpec({
     id: 'battery-9v', file: 'battery-9v', name: 'ถ่าน 9 โวลต์ (PP3 9V)',
     category: 'แหล่งจ่ายไฟ', desc: 'แบตเตอรี่ 9V DC พร้อมขั้วต่อ',
-    span: 2.2
+    span: 2.2,
+    pins: [
+      { id: 'VCC', label: 'ขั้ว + (9V)', x: -0.22, y: 0.25, z: -0.95, voltage: 9.0 },
+      { id: 'GND', label: 'ขั้ว - (GND)', x: 0.22, y: 0.25, z: -0.95, voltage: 0 }
+    ]
   }),
 
   'battery-aa1': makeGlbSpec({
     id: 'battery-aa1', file: 'battery-aa1', name: 'ถ่าน AA 1.5 โวลต์',
     category: 'แหล่งจ่ายไฟ', desc: 'ถ่านขนาด AA 1.5V พร้อมรางถ่าน',
-    span: 2.1
+    span: 2.1,
+    pins: [
+      { id: 'VCC', label: 'ขั้ว + (1.5V)', x: -0.95, y: 0.25, z: 0, voltage: 1.5 },
+      { id: 'GND', label: 'ขั้ว - (GND)', x: 0.95, y: 0.25, z: 0, voltage: 0 }
+    ]
   }),
 
   solar: makeGlbSpec({
@@ -882,7 +1191,11 @@ window.LAB_COMPONENTS = {
     category: 'แหล่งจ่ายไฟ', desc: 'แผงโซลาร์เซลล์ 6V / 200mA',
     span: 3.2,
     defaultProps: { sunPercent: 80 },
-    propSchema: [{ key: 'sunPercent', label: 'ความเข้มแสงอาทิตย์ (%)', type: 'range', min: 0, max: 100, step: 5, unit: ' %' }]
+    propSchema: [{ key: 'sunPercent', label: 'ความเข้มแสงอาทิตย์ (%)', type: 'range', min: 0, max: 100, step: 5, unit: ' %' }],
+    pins: [
+      { id: 'VCC', label: 'ขั้ว + (Solar+)', x: -0.25, y: 0.22, z: 1.4, voltage: 6.0 },
+      { id: 'GND', label: 'ขั้ว - (Solar-)', x: 0.25, y: 0.22, z: 1.4, voltage: 0 }
+    ]
   }),
 
   'psu-dc': makeGlbSpec({
@@ -908,6 +1221,10 @@ window.LAB_COMPONENTS = {
     propSchema: [
       { key: 'powerOn', label: 'เปิดสวิตช์ไฟ AC', type: 'checkbox' },
       { key: 'voltage', label: 'แรงดันไฟสลับ (ACV)', type: 'range', min: 0, max: 250, step: 5, unit: ' V' }
+    ],
+    pins: [
+      { id: 'VCC', label: 'AC L (~)', x: 0.4, y: 0.35, z: -1.1 },
+      { id: 'GND', label: 'AC N (~)', x: 1.0, y: 0.35, z: -1.1 }
     ]
   }),
 
@@ -921,12 +1238,20 @@ window.LAB_COMPONENTS = {
     pins: [
       { id: 'VCC_TOP', label: 'รางไฟ + (บน)', x: -1.8, y: 0.25, z: -1.15 },
       { id: 'GND_TOP', label: 'รางไฟ - (บน)', x: -1.8, y: 0.25, z: -0.95 },
-      { id: 'A1', label: 'แถว A1', x: -1.5, y: 0.25, z: -0.5 },
-      { id: 'A10', label: 'แถว A10', x: 0, y: 0.25, z: -0.5 },
-      { id: 'A20', label: 'แถว A20', x: 1.5, y: 0.25, z: -0.5 },
-      { id: 'J1', label: 'แถว J1', x: -1.5, y: 0.25, z: 0.5 },
-      { id: 'J10', label: 'แถว J10', x: 0, y: 0.25, z: 0.5 },
-      { id: 'J20', label: 'แถว J20', x: 1.5, y: 0.25, z: 0.5 },
+      { id: 'A1', label: 'แถว A1', x: -1.8, y: 0.25, z: -0.55 },
+      { id: 'A5', label: 'แถว A5', x: -1.2, y: 0.25, z: -0.55 },
+      { id: 'A10', label: 'แถว A10', x: -0.6, y: 0.25, z: -0.55 },
+      { id: 'A15', label: 'แถว A15', x: 0.0, y: 0.25, z: -0.55 },
+      { id: 'A20', label: 'แถว A20', x: 0.6, y: 0.25, z: -0.55 },
+      { id: 'A25', label: 'แถว A25', x: 1.2, y: 0.25, z: -0.55 },
+      { id: 'A30', label: 'แถว A30', x: 1.8, y: 0.25, z: -0.55 },
+      { id: 'J1', label: 'แถว J1', x: -1.8, y: 0.25, z: 0.55 },
+      { id: 'J5', label: 'แถว J5', x: -1.2, y: 0.25, z: 0.55 },
+      { id: 'J10', label: 'แถว J10', x: -0.6, y: 0.25, z: 0.55 },
+      { id: 'J15', label: 'แถว J15', x: 0.0, y: 0.25, z: 0.55 },
+      { id: 'J20', label: 'แถว J20', x: 0.6, y: 0.25, z: 0.55 },
+      { id: 'J25', label: 'แถว J25', x: 1.2, y: 0.25, z: 0.55 },
+      { id: 'J30', label: 'แถว J30', x: 1.8, y: 0.25, z: 0.55 },
       { id: 'VCC_BOT', label: 'รางไฟ + (ล่าง)', x: -1.8, y: 0.25, z: 0.95 },
       { id: 'GND_BOT', label: 'รางไฟ - (ล่าง)', x: -1.8, y: 0.25, z: 1.15 }
     ]
@@ -935,43 +1260,95 @@ window.LAB_COMPONENTS = {
   sdcard: makeGlbSpec({
     id: 'sdcard', file: 'sdcard', name: 'SD Card Module (microSD SPI)',
     category: 'ส่วนเชื่อมต่อ / สื่อสาร', desc: 'โมดูลบันทึกข้อมูลลงการ์ด microSD (SPI)',
-    span: 2.0
+    span: 2.0,
+    pins: [
+      { id: 'CS', label: 'CS', x: -0.5, y: 0.22, z: 0.88 },
+      { id: 'SCK', label: 'SCK', x: -0.3, y: 0.22, z: 0.88 },
+      { id: 'MOSI', label: 'MOSI', x: -0.1, y: 0.22, z: 0.88 },
+      { id: 'MISO', label: 'MISO', x: 0.1, y: 0.22, z: 0.88 },
+      { id: 'VCC', label: 'VCC (5V)', x: 0.3, y: 0.22, z: 0.88 },
+      { id: 'GND', label: 'GND', x: 0.5, y: 0.22, z: 0.88 }
+    ]
   }),
 
   phone: makeGlbSpec({
     id: 'phone', file: 'phone', name: 'โทรศัพท์มือถือ (IoT App)',
     category: 'ส่วนเชื่อมต่อ / สื่อสาร', desc: 'จำลองการเชื่อมต่อ Wi-Fi / Bluetooth กับแอปมือถือ',
-    span: 2.8
+    span: 2.8,
+    pins: [
+      { id: 'TX', label: 'BT/Wi-Fi TX', x: -0.25, y: 0.22, z: 1.25 },
+      { id: 'RX', label: 'BT/Wi-Fi RX', x: 0, y: 0.22, z: 1.25 },
+      { id: 'GND', label: 'GND', x: 0.25, y: 0.22, z: 1.25 }
+    ]
   }),
 
   nrf24l01: makeGlbSpec({
     id: 'nrf24l01', file: 'nrf24l01', name: 'NRF24L01 Wireless 2.4GHz',
     category: 'ส่วนเชื่อมต่อ / สื่อสาร', desc: 'โมดูลรับ-ส่งสัญญาณไร้สาย 2.4GHz SPI (3.3V)',
-    span: 2.6
+    span: 2.6,
+    pins: [
+      { id: 'GND', label: 'GND', x: -0.36, y: 0.25, z: 1.05 },
+      { id: 'CE', label: 'CE', x: -0.12, y: 0.25, z: 1.05 },
+      { id: 'SCK', label: 'SCK', x: 0.12, y: 0.25, z: 1.05 },
+      { id: 'MISO', label: 'MISO', x: 0.36, y: 0.25, z: 1.05 },
+      { id: 'VCC', label: 'VCC (3.3V)', x: -0.36, y: 0.25, z: 1.25 },
+      { id: 'CSN', label: 'CSN', x: -0.12, y: 0.25, z: 1.25 },
+      { id: 'MOSI', label: 'MOSI', x: 0.12, y: 0.25, z: 1.25 },
+      { id: 'IRQ', label: 'IRQ', x: 0.36, y: 0.25, z: 1.25 }
+    ]
   }),
 
   'ir-remote': makeGlbSpec({
     id: 'ir-remote', file: 'ir-remote', name: 'IR Receiver + IR Remote',
     category: 'ส่วนเชื่อมต่อ / สื่อสาร', desc: 'ตัวรับสัญญาณอินฟราเรด 38kHz พร้อมรีโมทคอนโทรล',
-    span: 2.8
+    span: 2.8,
+    pins: [
+      { id: 'GND', label: 'GND', x: -0.25, y: 0.22, z: 1.15 },
+      { id: 'VCC', label: 'VCC', x: 0, y: 0.22, z: 1.15 },
+      { id: 'OUT', label: 'S (Signal)', x: 0.25, y: 0.22, z: 1.15 }
+    ]
   }),
 
   rfid: makeGlbSpec({
     id: 'rfid', file: 'rfid', name: 'RFID Reader (MFRC522)',
     category: 'ส่วนเชื่อมต่อ / สื่อสาร', desc: 'เครื่องอ่านบัตรคีย์การ์ด RFID 13.56MHz SPI',
-    span: 2.6
+    span: 2.6,
+    pins: [
+      { id: 'SDA', label: 'SDA (SS)', x: -0.7, y: 0.22, z: 1.12 },
+      { id: 'SCK', label: 'SCK', x: -0.5, y: 0.22, z: 1.12 },
+      { id: 'MOSI', label: 'MOSI', x: -0.3, y: 0.22, z: 1.12 },
+      { id: 'MISO', label: 'MISO', x: -0.1, y: 0.22, z: 1.12 },
+      { id: 'IRQ', label: 'IRQ', x: 0.1, y: 0.22, z: 1.12 },
+      { id: 'GND', label: 'GND', x: 0.3, y: 0.22, z: 1.12 },
+      { id: 'RST', label: 'RST', x: 0.5, y: 0.22, z: 1.12 },
+      { id: '3V3', label: '3.3V', x: 0.7, y: 0.22, z: 1.12 }
+    ]
   }),
 
   hc05: makeGlbSpec({
     id: 'hc05', file: 'hc05', name: 'HC-05 Bluetooth Module',
     category: 'ส่วนเชื่อมต่อ / สื่อสาร', desc: 'โมดูลบลูทูธ Master/Slave (UART 9600/38400)',
-    span: 2.1
+    span: 2.1,
+    pins: [
+      { id: 'STATE', label: 'STATE', x: -0.5, y: 0.22, z: 0.92 },
+      { id: 'RXD', label: 'RXD', x: -0.3, y: 0.22, z: 0.92 },
+      { id: 'TXD', label: 'TXD', x: -0.1, y: 0.22, z: 0.92 },
+      { id: 'GND', label: 'GND', x: 0.1, y: 0.22, z: 0.92 },
+      { id: 'VCC', label: 'VCC (5V)', x: 0.3, y: 0.22, z: 0.92 },
+      { id: 'EN', label: 'EN (KEY)', x: 0.5, y: 0.22, z: 0.92 }
+    ]
   }),
 
   hc06: makeGlbSpec({
     id: 'hc06', file: 'hc06', name: 'HC-06 Bluetooth Module',
     category: 'ส่วนเชื่อมต่อ / สื่อสาร', desc: 'โมดูลบลูทูธ Slave (UART 9600)',
-    span: 2.1
+    span: 2.1,
+    pins: [
+      { id: 'RXD', label: 'RXD', x: -0.36, y: 0.22, z: 0.92 },
+      { id: 'TXD', label: 'TXD', x: -0.12, y: 0.22, z: 0.92 },
+      { id: 'GND', label: 'GND', x: 0.12, y: 0.22, z: 0.92 },
+      { id: 'VCC', label: 'VCC (5V)', x: 0.36, y: 0.22, z: 0.92 }
+    ]
   }),
 
   // ══════════════════════════════════════════════════════════
