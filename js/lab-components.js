@@ -195,228 +195,265 @@ window.LAB_COMPONENTS = {
     decorate: function (group) {
       const ledMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x000000 });
       const led = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.10), ledMat);
-      led.position.set(0.32, 0.34, 1.48);
+      led.position.set(0.36, 0.38, -1.35);
       group.add(led);
       group.userData.onboardLedMat = ledMat;
     },
     pins: [
-      { id: '3V3', label: '3V3 (3.3V)', x: -1.06, y: 0.25, z: 1.47, voltage: 3.3 },
-      { id: 'GND1', label: 'GND', x: -1.06, y: 0.25, z: 1.26, voltage: 0 },
-      { id: 'D15', label: 'D15', x: -1.06, y: 0.25, z: 1.05 },
-      { id: 'D2', label: 'D2 (LED)', x: -1.06, y: 0.25, z: 0.84 },
-      { id: 'D4', label: 'D4', x: -1.06, y: 0.25, z: 0.63 },
-      { id: 'RX2', label: 'RX2 (GPIO16)', x: -1.06, y: 0.25, z: 0.42 },
-      { id: 'TX2', label: 'TX2 (GPIO17)', x: -1.06, y: 0.25, z: 0.21 },
-      { id: 'D5', label: 'D5', x: -1.06, y: 0.25, z: 0.00 },
-      { id: 'D18', label: 'D18', x: -1.06, y: 0.25, z: -0.21 },
-      { id: 'D19', label: 'D19', x: -1.06, y: 0.25, z: -0.42 },
-      { id: 'D21', label: 'D21 (SDA)', x: -1.06, y: 0.25, z: -0.63 },
-      { id: 'RX0', label: 'RX0', x: -1.06, y: 0.25, z: -0.84 },
-      { id: 'TX0', label: 'TX0', x: -1.06, y: 0.25, z: -1.05 },
-      { id: 'D22', label: 'D22 (SCL)', x: -1.06, y: 0.25, z: -1.26 },
-      { id: 'D23', label: 'D23', x: -1.06, y: 0.25, z: -1.47 },
+      // แถวซ้าย (-X : บนลงล่าง จากพอร์ต USB ไปหาเสาอากาศ)
+      { id: '3V3', label: '3V3 (3.3V)', x: -0.98, y: 0.56, z: -1.47, voltage: 3.3 },
+      { id: 'GND1', label: 'GND', x: -0.98, y: 0.56, z: -1.26, voltage: 0 },
+      { id: 'D15', label: 'D15', x: -0.98, y: 0.56, z: -1.05 },
+      { id: 'D2', label: 'D2 (LED)', x: -0.98, y: 0.56, z: -0.84 },
+      { id: 'D4', label: 'D4', x: -0.98, y: 0.56, z: -0.63 },
+      { id: 'RX2', label: 'RX2 (GPIO16)', x: -0.98, y: 0.56, z: -0.42 },
+      { id: 'TX2', label: 'TX2 (GPIO17)', x: -0.98, y: 0.56, z: -0.21 },
+      { id: 'D5', label: 'D5', x: -0.98, y: 0.56, z: 0.00 },
+      { id: 'D18', label: 'D18', x: -0.98, y: 0.56, z: 0.21 },
+      { id: 'D19', label: 'D19', x: -0.98, y: 0.56, z: 0.42 },
+      { id: 'D21', label: 'D21 (SDA)', x: -0.98, y: 0.56, z: 0.63 },
+      { id: 'RX0', label: 'RX0', x: -0.98, y: 0.56, z: 0.84 },
+      { id: 'TX0', label: 'TX0', x: -0.98, y: 0.56, z: 1.05 },
+      { id: 'D22', label: 'D22 (SCL)', x: -0.98, y: 0.56, z: 1.26 },
+      { id: 'D23', label: 'D23', x: -0.98, y: 0.56, z: 1.47 },
 
-      { id: 'VIN', label: 'VIN (5V)', x: 1.06, y: 0.25, z: 1.47, voltage: 5.0 },
-      { id: 'GND2', label: 'GND', x: 1.06, y: 0.25, z: 1.26, voltage: 0 },
-      { id: 'D13', label: 'D13', x: 1.06, y: 0.25, z: 1.05 },
-      { id: 'D12', label: 'D12', x: 1.06, y: 0.25, z: 0.84 },
-      { id: 'D14', label: 'D14', x: 1.06, y: 0.25, z: 0.63 },
-      { id: 'D27', label: 'D27', x: 1.06, y: 0.25, z: 0.42 },
-      { id: 'D26', label: 'D26', x: 1.06, y: 0.25, z: 0.21 },
-      { id: 'D25', label: 'D25', x: 1.06, y: 0.25, z: 0.00 },
-      { id: 'D33', label: 'D33', x: 1.06, y: 0.25, z: -0.21 },
-      { id: 'D32', label: 'D32', x: 1.06, y: 0.25, z: -0.42 },
-      { id: 'D35', label: 'D35 (ADC)', x: 1.06, y: 0.25, z: -0.63 },
-      { id: 'D34', label: 'D34 (ADC)', x: 1.06, y: 0.25, z: -0.84 },
-      { id: 'VN', label: 'VN (GPIO39)', x: 1.06, y: 0.25, z: -1.05 },
-      { id: 'VP', label: 'VP (GPIO36)', x: 1.06, y: 0.25, z: -1.26 },
-      { id: 'EN', label: 'EN (Reset)', x: 1.06, y: 0.25, z: -1.47 }
+      // แถวขวา (+X : บนลงล่าง จากพอร์ต USB ไปหาเสาอากาศ)
+      { id: 'VIN', label: 'VIN (5V)', x: 0.98, y: 0.56, z: -1.47, voltage: 5.0 },
+      { id: 'GND2', label: 'GND', x: 0.98, y: 0.56, z: -1.26, voltage: 0 },
+      { id: 'D13', label: 'D13', x: 0.98, y: 0.56, z: -1.05 },
+      { id: 'D12', label: 'D12', x: 0.98, y: 0.56, z: -0.84 },
+      { id: 'D14', label: 'D14', x: 0.98, y: 0.56, z: -0.63 },
+      { id: 'D27', label: 'D27', x: 0.98, y: 0.56, z: -0.42 },
+      { id: 'D26', label: 'D26', x: 0.98, y: 0.56, z: -0.21 },
+      { id: 'D25', label: 'D25', x: 0.98, y: 0.56, z: 0.00 },
+      { id: 'D33', label: 'D33', x: 0.98, y: 0.56, z: 0.21 },
+      { id: 'D32', label: 'D32', x: 0.98, y: 0.56, z: 0.42 },
+      { id: 'D35', label: 'D35 (ADC)', x: 0.98, y: 0.56, z: 0.63 },
+      { id: 'D34', label: 'D34 (ADC)', x: 0.98, y: 0.56, z: 0.84 },
+      { id: 'VN', label: 'VN (GPIO39)', x: 0.98, y: 0.56, z: 1.05 },
+      { id: 'VP', label: 'VP (GPIO36)', x: 0.98, y: 0.56, z: 1.26 },
+      { id: 'EN', label: 'EN (Reset)', x: 0.98, y: 0.56, z: 1.47 }
     ]
   }),
 
   uno: makeGlbSpec({
     id: 'uno', file: 'uno', name: 'Arduino Uno R3',
     category: 'บอร์ดไมโครคอนโทรลเลอร์', desc: 'บอร์ดมาตรฐาน ATmega328P ระดับลอจิก 5V',
-    span: 4.9, boxW: 3.5, boxD: 4.8, color: 0x0284c7,
+    span: 4.9, boxW: 4.8, boxD: 3.5, color: 0x0284c7,
     defaultProps: { powerOn: true },
     propSchema: [{ key: 'powerOn', label: 'เปิดจ่ายไฟบอร์ด (5V)', type: 'checkbox' }],
     decorate: function (group) {
       const ledMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x000000 });
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.10), ledMat);
-      led.position.set(0.45, 0.42, -0.85);
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.08, 0.14), ledMat);
+      led.position.set(-0.46, 0.42, -0.45);
       group.add(led);
       group.userData.onboardLedMat = ledMat;
     },
     pins: [
-      { id: '3V3', label: '3.3V', x: -1.36, y: 0.52, z: -0.35, voltage: 3.3 },
-      { id: '5V', label: '5V', x: -1.36, y: 0.52, z: -0.15, voltage: 5.0 },
-      { id: 'GND1', label: 'GND', x: -1.36, y: 0.52, z: 0.05, voltage: 0 },
-      { id: 'GND2', label: 'GND', x: -1.36, y: 0.52, z: 0.25, voltage: 0 },
-      { id: 'VIN', label: 'VIN', x: -1.36, y: 0.52, z: 0.45 },
-      { id: 'A0', label: 'A0', x: -1.36, y: 0.52, z: 0.85 },
-      { id: 'A1', label: 'A1', x: -1.36, y: 0.52, z: 1.05 },
-      { id: 'A2', label: 'A2', x: -1.36, y: 0.52, z: 1.25 },
-      { id: 'A3', label: 'A3', x: -1.36, y: 0.52, z: 1.45 },
-      { id: 'A4', label: 'A4 (SDA)', x: -1.36, y: 0.52, z: 1.65 },
-      { id: 'A5', label: 'A5 (SCL)', x: -1.36, y: 0.52, z: 1.85 },
-      { id: 'D0', label: 'D0 (RX)', x: 1.36, y: 0.52, z: 1.85 },
-      { id: 'D1', label: 'D1 (TX)', x: 1.36, y: 0.52, z: 1.65 },
-      { id: 'D2', label: 'D2', x: 1.36, y: 0.52, z: 1.45 },
-      { id: 'D3', label: 'D3 (PWM)', x: 1.36, y: 0.52, z: 1.25 },
-      { id: 'D4', label: 'D4', x: 1.36, y: 0.52, z: 1.05 },
-      { id: 'D5', label: 'D5 (PWM)', x: 1.36, y: 0.52, z: 0.85 },
-      { id: 'D6', label: 'D6 (PWM)', x: 1.36, y: 0.52, z: 0.65 },
-      { id: 'D7', label: 'D7', x: 1.36, y: 0.52, z: 0.45 },
-      { id: 'D8', label: 'D8', x: 1.36, y: 0.52, z: 0.15 },
-      { id: 'D9', label: 'D9 (PWM)', x: 1.36, y: 0.52, z: -0.05 },
-      { id: 'D10', label: 'D10 (PWM)', x: 1.36, y: 0.52, z: -0.25 },
-      { id: 'D11', label: 'D11 (PWM)', x: 1.36, y: 0.52, z: -0.45 },
-      { id: 'D12', label: 'D12', x: 1.36, y: 0.52, z: -0.65 },
-      { id: 'D13', label: 'D13 (LED)', x: 1.36, y: 0.52, z: -0.85 },
-      { id: 'GND3', label: 'GND', x: 1.36, y: 0.52, z: -1.05, voltage: 0 }
+      // แถวบน (-Z : Digital & I2C ซ้ายไปขวา)
+      { id: 'SCL', label: 'SCL', x: -1.18, y: 0.62, z: -1.42 },
+      { id: 'SDA', label: 'SDA', x: -1.00, y: 0.62, z: -1.42 },
+      { id: 'AREF', label: 'AREF', x: -0.82, y: 0.62, z: -1.42 },
+      { id: 'GND3', label: 'GND', x: -0.64, y: 0.62, z: -1.42, voltage: 0 },
+      { id: 'D13', label: 'D13 (LED)', x: -0.46, y: 0.62, z: -1.42 },
+      { id: 'D12', label: 'D12', x: -0.28, y: 0.62, z: -1.42 },
+      { id: 'D11', label: 'D11 (PWM)', x: -0.10, y: 0.62, z: -1.42 },
+      { id: 'D10', label: 'D10 (PWM)', x: 0.08, y: 0.62, z: -1.42 },
+      { id: 'D9', label: 'D9 (PWM)', x: 0.26, y: 0.62, z: -1.42 },
+      { id: 'D8', label: 'D8', x: 0.44, y: 0.62, z: -1.42 },
+
+      { id: 'D7', label: 'D7', x: 0.72, y: 0.62, z: -1.42 },
+      { id: 'D6', label: 'D6 (PWM)', x: 0.90, y: 0.62, z: -1.42 },
+      { id: 'D5', label: 'D5 (PWM)', x: 1.08, y: 0.62, z: -1.42 },
+      { id: 'D4', label: 'D4', x: 1.26, y: 0.62, z: -1.42 },
+      { id: 'D3', label: 'D3 (PWM)', x: 1.44, y: 0.62, z: -1.42 },
+      { id: 'D2', label: 'D2', x: 1.62, y: 0.62, z: -1.42 },
+      { id: 'D1', label: 'D1 (TX)', x: 1.80, y: 0.62, z: -1.42 },
+      { id: 'D0', label: 'D0 (RX)', x: 1.98, y: 0.62, z: -1.42 },
+
+      // แถวล่าง (+Z : Power & Analog ซ้ายไปขวา)
+      { id: 'RESET', label: 'RESET', x: -0.64, y: 0.62, z: 1.42 },
+      { id: '3V3', label: '3.3V', x: -0.46, y: 0.62, z: 1.42, voltage: 3.3 },
+      { id: '5V', label: '5V', x: -0.28, y: 0.62, z: 1.42, voltage: 5.0 },
+      { id: 'GND1', label: 'GND', x: -0.10, y: 0.62, z: 1.42, voltage: 0 },
+      { id: 'GND2', label: 'GND', x: 0.08, y: 0.62, z: 1.42, voltage: 0 },
+      { id: 'VIN', label: 'VIN', x: 0.26, y: 0.62, z: 1.42 },
+
+      { id: 'A0', label: 'A0', x: 0.72, y: 0.62, z: 1.42 },
+      { id: 'A1', label: 'A1', x: 0.90, y: 0.62, z: 1.42 },
+      { id: 'A2', label: 'A2', x: 1.08, y: 0.62, z: 1.42 },
+      { id: 'A3', label: 'A3', x: 1.26, y: 0.62, z: 1.42 },
+      { id: 'A4', label: 'A4 (SDA)', x: 1.44, y: 0.62, z: 1.42 },
+      { id: 'A5', label: 'A5 (SCL)', x: 1.62, y: 0.62, z: 1.42 }
     ]
   }),
 
   nano: makeGlbSpec({
     id: 'nano', file: 'nano', name: 'Arduino Nano',
     category: 'บอร์ดไมโครคอนโทรลเลอร์', desc: 'บอร์ดขนาดกะทัดรัด 30 ขา ATmega328P',
-    span: 3.65, boxW: 1.5, boxD: 3.6, color: 0x0284c7,
+    span: 3.65, boxW: 3.6, boxD: 1.5, color: 0x0284c7,
     defaultProps: { powerOn: true },
     propSchema: [{ key: 'powerOn', label: 'เปิดจ่ายไฟบอร์ด (5V)', type: 'checkbox' }],
     decorate: function (group) {
       const ledMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x000000 });
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.06, 0.08), ledMat);
-      led.position.set(0, 0.36, 0.2);
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.10), ledMat);
+      led.position.set(0.2, 0.36, 0);
       group.add(led);
       group.userData.onboardLedMat = ledMat;
     },
     pins: [
-      { id: 'TX1', label: 'TX1 (D1)', x: -0.62, y: 0.34, z: -1.54 },
-      { id: 'RX0', label: 'RX0 (D0)', x: -0.62, y: 0.34, z: -1.32 },
-      { id: 'RST1', label: 'RST', x: -0.62, y: 0.34, z: -1.10 },
-      { id: 'GND1', label: 'GND', x: -0.62, y: 0.34, z: -0.88, voltage: 0 },
-      { id: 'D2', label: 'D2', x: -0.62, y: 0.34, z: -0.66 },
-      { id: 'D3', label: 'D3 (PWM)', x: -0.62, y: 0.34, z: -0.44 },
-      { id: 'D4', label: 'D4', x: -0.62, y: 0.34, z: -0.22 },
-      { id: 'D5', label: 'D5 (PWM)', x: -0.62, y: 0.34, z: 0.00 },
-      { id: 'D6', label: 'D6 (PWM)', x: -0.62, y: 0.34, z: 0.22 },
-      { id: 'D7', label: 'D7', x: -0.62, y: 0.34, z: 0.44 },
-      { id: 'D8', label: 'D8', x: -0.62, y: 0.34, z: 0.66 },
-      { id: 'D9', label: 'D9 (PWM)', x: -0.62, y: 0.34, z: 0.88 },
-      { id: 'D10', label: 'D10 (PWM)', x: -0.62, y: 0.34, z: 1.10 },
-      { id: 'D11', label: 'D11 (MOSI)', x: -0.62, y: 0.34, z: 1.32 },
-      { id: 'D12', label: 'D12 (MISO)', x: -0.62, y: 0.34, z: 1.54 },
+      // แถวบน (-Z : ซ้ายไปขวา จาก Mini-USB ไป ICSP)
+      { id: 'TX1', label: 'TX1 (D1)', x: -1.40, y: 0.56, z: -0.60 },
+      { id: 'RX0', label: 'RX0 (D0)', x: -1.20, y: 0.56, z: -0.60 },
+      { id: 'RST1', label: 'RST', x: -1.00, y: 0.56, z: -0.60 },
+      { id: 'GND1', label: 'GND', x: -0.80, y: 0.56, z: -0.60, voltage: 0 },
+      { id: 'D2', label: 'D2', x: -0.60, y: 0.56, z: -0.60 },
+      { id: 'D3', label: 'D3 (PWM)', x: -0.40, y: 0.56, z: -0.60 },
+      { id: 'D4', label: 'D4', x: -0.20, y: 0.56, z: -0.60 },
+      { id: 'D5', label: 'D5 (PWM)', x: 0.00, y: 0.56, z: -0.60 },
+      { id: 'D6', label: 'D6 (PWM)', x: 0.20, y: 0.56, z: -0.60 },
+      { id: 'D7', label: 'D7', x: 0.40, y: 0.56, z: -0.60 },
+      { id: 'D8', label: 'D8', x: 0.60, y: 0.56, z: -0.60 },
+      { id: 'D9', label: 'D9 (PWM)', x: 0.80, y: 0.56, z: -0.60 },
+      { id: 'D10', label: 'D10 (PWM)', x: 1.00, y: 0.56, z: -0.60 },
+      { id: 'D11', label: 'D11 (MOSI)', x: 1.20, y: 0.56, z: -0.60 },
+      { id: 'D12', label: 'D12 (MISO)', x: 1.40, y: 0.56, z: -0.60 },
 
-      { id: 'VIN', label: 'VIN', x: 0.62, y: 0.34, z: -1.54, voltage: 5.0 },
-      { id: 'GND2', label: 'GND', x: 0.62, y: 0.34, z: -1.32, voltage: 0 },
-      { id: 'RST2', label: 'RST', x: 0.62, y: 0.34, z: -1.10 },
-      { id: '5V', label: '5V', x: 0.62, y: 0.34, z: -0.88, voltage: 5.0 },
-      { id: 'A7', label: 'A7 (ADC)', x: 0.62, y: 0.34, z: -0.66 },
-      { id: 'A6', label: 'A6 (ADC)', x: 0.62, y: 0.34, z: -0.44 },
-      { id: 'A5', label: 'A5 (SCL)', x: 0.62, y: 0.34, z: -0.22 },
-      { id: 'A4', label: 'A4 (SDA)', x: 0.62, y: 0.34, z: 0.00 },
-      { id: 'A3', label: 'A3', x: 0.62, y: 0.34, z: 0.22 },
-      { id: 'A2', label: 'A2', x: 0.62, y: 0.34, z: 0.44 },
-      { id: 'A1', label: 'A1', x: 0.62, y: 0.34, z: 0.66 },
-      { id: 'A0', label: 'A0', x: 0.62, y: 0.34, z: 0.88 },
-      { id: 'REF', label: 'AREF', x: 0.62, y: 0.34, z: 1.10 },
-      { id: '3V3', label: '3V3', x: 0.62, y: 0.34, z: 1.32, voltage: 3.3 },
-      { id: 'D13', label: 'D13 (LED)', x: 0.62, y: 0.34, z: 1.54 }
+      // แถวล่าง (+Z : ซ้ายไปขวา จาก Mini-USB ไป ICSP)
+      { id: 'VIN', label: 'VIN', x: -1.40, y: 0.56, z: 0.60, voltage: 5.0 },
+      { id: 'GND2', label: 'GND', x: -1.20, y: 0.56, z: 0.60, voltage: 0 },
+      { id: 'RST2', label: 'RST', x: -1.00, y: 0.56, z: 0.60 },
+      { id: '5V', label: '5V', x: -0.80, y: 0.56, z: 0.60, voltage: 5.0 },
+      { id: 'A7', label: 'A7 (ADC)', x: -0.60, y: 0.56, z: 0.60 },
+      { id: 'A6', label: 'A6 (ADC)', x: -0.40, y: 0.56, z: 0.60 },
+      { id: 'A5', label: 'A5 (SCL)', x: -0.20, y: 0.56, z: 0.60 },
+      { id: 'A4', label: 'A4 (SDA)', x: 0.00, y: 0.56, z: 0.60 },
+      { id: 'A3', label: 'A3', x: 0.20, y: 0.56, z: 0.60 },
+      { id: 'A2', label: 'A2', x: 0.40, y: 0.56, z: 0.60 },
+      { id: 'A1', label: 'A1', x: 0.60, y: 0.56, z: 0.60 },
+      { id: 'A0', label: 'A0', x: 0.80, y: 0.56, z: 0.60 },
+      { id: 'REF', label: 'AREF', x: 1.00, y: 0.56, z: 0.60 },
+      { id: '3V3', label: '3V3', x: 1.20, y: 0.56, z: 0.60, voltage: 3.3 },
+      { id: 'D13', label: 'D13 (LED)', x: 1.40, y: 0.56, z: 0.60 }
     ]
   }),
 
   mega: makeGlbSpec({
     id: 'mega', file: 'mega', name: 'Arduino Mega 2560 R3',
     category: 'บอร์ดไมโครคอนโทรลเลอร์', desc: 'บอร์ดรุ่นใหญ่ 54 ขา I/O สำหรับโปรเจกต์ขนาดใหญ่',
-    span: 6.5, boxW: 3.5, boxD: 6.5, color: 0x0369a1,
+    span: 6.5, boxW: 6.5, boxD: 3.5, color: 0x0369a1,
     defaultProps: { powerOn: true },
     propSchema: [{ key: 'powerOn', label: 'เปิดจ่ายไฟบอร์ด (5V)', type: 'checkbox' }],
     decorate: function (group) {
       const ledMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x000000 });
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.10), ledMat);
-      led.position.set(0.45, 0.42, -1.80);
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.08, 0.14), ledMat);
+      led.position.set(-0.92, 0.42, -0.45);
       group.add(led);
       group.userData.onboardLedMat = ledMat;
     },
     pins: [
-      { id: '3V3', label: '3.3V', x: -1.38, y: 0.52, z: -1.10, voltage: 3.3 },
-      { id: '5V', label: '5V', x: -1.38, y: 0.52, z: -0.90, voltage: 5.0 },
-      { id: 'GND1', label: 'GND', x: -1.38, y: 0.52, z: -0.70, voltage: 0 },
-      { id: 'VIN', label: 'VIN', x: -1.38, y: 0.52, z: -0.50, voltage: 5.0 },
-      { id: 'A0', label: 'A0', x: -1.38, y: 0.52, z: -0.10 },
-      { id: 'A1', label: 'A1', x: -1.38, y: 0.52, z: 0.10 },
-      { id: 'A2', label: 'A2', x: -1.38, y: 0.52, z: 0.30 },
-      { id: 'A3', label: 'A3', x: -1.38, y: 0.52, z: 0.50 },
-      { id: 'A4', label: 'A4', x: -1.38, y: 0.52, z: 0.70 },
-      { id: 'A5', label: 'A5', x: -1.38, y: 0.52, z: 0.90 },
-      { id: 'A6', label: 'A6', x: -1.38, y: 0.52, z: 1.10 },
-      { id: 'A7', label: 'A7', x: -1.38, y: 0.52, z: 1.30 },
+      // แถวบน (-Z : PWM & Communication ซ้ายไปขวา)
+      { id: 'GND2', label: 'GND', x: -1.10, y: 0.62, z: -1.42, voltage: 0 },
+      { id: 'D13', label: 'D13 (LED)', x: -0.92, y: 0.62, z: -1.42 },
+      { id: 'D12', label: 'D12 (PWM)', x: -0.74, y: 0.62, z: -1.42 },
+      { id: 'D11', label: 'D11 (PWM)', x: -0.56, y: 0.62, z: -1.42 },
+      { id: 'D10', label: 'D10 (PWM)', x: -0.38, y: 0.62, z: -1.42 },
+      { id: 'D9', label: 'D9 (PWM)', x: -0.20, y: 0.62, z: -1.42 },
+      { id: 'D8', label: 'D8 (PWM)', x: -0.02, y: 0.62, z: -1.42 },
 
-      { id: 'D21', label: 'D21 (SCL)', x: 1.38, y: 0.52, z: 2.30 },
-      { id: 'D20', label: 'D20 (SDA)', x: 1.38, y: 0.52, z: 2.10 },
-      { id: 'D19', label: 'D19 (RX1)', x: 1.38, y: 0.52, z: 1.90 },
-      { id: 'D18', label: 'D18 (TX1)', x: 1.38, y: 0.52, z: 1.70 },
-      { id: 'D2', label: 'D2 (PWM)', x: 1.38, y: 0.52, z: 0.50 },
-      { id: 'D3', label: 'D3 (PWM)', x: 1.38, y: 0.52, z: 0.30 },
-      { id: 'D4', label: 'D4 (PWM)', x: 1.38, y: 0.52, z: 0.10 },
-      { id: 'D5', label: 'D5 (PWM)', x: 1.38, y: 0.52, z: -0.10 },
-      { id: 'D6', label: 'D6 (PWM)', x: 1.38, y: 0.52, z: -0.30 },
-      { id: 'D7', label: 'D7 (PWM)', x: 1.38, y: 0.52, z: -0.50 },
-      { id: 'D8', label: 'D8 (PWM)', x: 1.38, y: 0.52, z: -0.80 },
-      { id: 'D9', label: 'D9 (PWM)', x: 1.38, y: 0.52, z: -1.00 },
-      { id: 'D10', label: 'D10 (PWM)', x: 1.38, y: 0.52, z: -1.20 },
-      { id: 'D11', label: 'D11 (PWM)', x: 1.38, y: 0.52, z: -1.40 },
-      { id: 'D12', label: 'D12', x: 1.38, y: 0.52, z: -1.60 },
-      { id: 'D13', label: 'D13 (LED)', x: 1.38, y: 0.52, z: -1.80 },
-      { id: 'GND2', label: 'GND', x: 1.38, y: 0.52, z: -2.00, voltage: 0 }
+      { id: 'D7', label: 'D7 (PWM)', x: 0.26, y: 0.62, z: -1.42 },
+      { id: 'D6', label: 'D6 (PWM)', x: 0.44, y: 0.62, z: -1.42 },
+      { id: 'D5', label: 'D5 (PWM)', x: 0.62, y: 0.62, z: -1.42 },
+      { id: 'D4', label: 'D4 (PWM)', x: 0.80, y: 0.62, z: -1.42 },
+      { id: 'D3', label: 'D3 (PWM)', x: 0.98, y: 0.62, z: -1.42 },
+      { id: 'D2', label: 'D2 (PWM)', x: 1.16, y: 0.62, z: -1.42 },
+      { id: 'D1', label: 'D1 (TX0)', x: 1.34, y: 0.62, z: -1.42 },
+      { id: 'D0', label: 'D0 (RX0)', x: 1.52, y: 0.62, z: -1.42 },
+
+      { id: 'D14', label: 'D14 (TX3)', x: 1.80, y: 0.62, z: -1.42 },
+      { id: 'D15', label: 'D15 (RX3)', x: 1.98, y: 0.62, z: -1.42 },
+      { id: 'D16', label: 'D16 (TX2)', x: 2.16, y: 0.62, z: -1.42 },
+      { id: 'D17', label: 'D17 (RX2)', x: 2.34, y: 0.62, z: -1.42 },
+      { id: 'D18', label: 'D18 (TX1)', x: 2.52, y: 0.62, z: -1.42 },
+      { id: 'D19', label: 'D19 (RX1)', x: 2.70, y: 0.62, z: -1.42 },
+      { id: 'D20', label: 'D20 (SDA)', x: 2.88, y: 0.62, z: -1.42 },
+      { id: 'D21', label: 'D21 (SCL)', x: 3.06, y: 0.62, z: -1.42 },
+
+      // แถวล่าง (+Z : Power & Analog IN ซ้ายไปขวา)
+      { id: 'RESET', label: 'RESET', x: -1.10, y: 0.62, z: 1.42 },
+      { id: '3V3', label: '3.3V', x: -0.92, y: 0.62, z: 1.42, voltage: 3.3 },
+      { id: '5V', label: '5V', x: -0.74, y: 0.62, z: 1.42, voltage: 5.0 },
+      { id: 'GND1', label: 'GND', x: -0.56, y: 0.62, z: 1.42, voltage: 0 },
+      { id: 'GND3', label: 'GND', x: -0.38, y: 0.62, z: 1.42, voltage: 0 },
+      { id: 'VIN', label: 'VIN', x: -0.20, y: 0.62, z: 1.42 },
+
+      { id: 'A0', label: 'A0', x: 0.26, y: 0.62, z: 1.42 },
+      { id: 'A1', label: 'A1', x: 0.44, y: 0.62, z: 1.42 },
+      { id: 'A2', label: 'A2', x: 0.62, y: 0.62, z: 1.42 },
+      { id: 'A3', label: 'A3', x: 0.80, y: 0.62, z: 1.42 },
+      { id: 'A4', label: 'A4', x: 0.98, y: 0.62, z: 1.42 },
+      { id: 'A5', label: 'A5', x: 1.16, y: 0.62, z: 1.42 },
+      { id: 'A6', label: 'A6', x: 1.34, y: 0.62, z: 1.42 },
+      { id: 'A7', label: 'A7', x: 1.52, y: 0.62, z: 1.42 },
+
+      { id: 'A8', label: 'A8', x: 1.80, y: 0.62, z: 1.42 },
+      { id: 'A9', label: 'A9', x: 1.98, y: 0.62, z: 1.42 },
+      { id: 'A10', label: 'A10', x: 2.16, y: 0.62, z: 1.42 },
+      { id: 'A11', label: 'A11', x: 2.34, y: 0.62, z: 1.42 },
+      { id: 'A12', label: 'A12', x: 2.52, y: 0.62, z: 1.42 },
+      { id: 'A13', label: 'A13', x: 2.70, y: 0.62, z: 1.42 },
+      { id: 'A14', label: 'A14', x: 2.88, y: 0.62, z: 1.42 },
+      { id: 'A15', label: 'A15', x: 3.06, y: 0.62, z: 1.42 }
     ]
   }),
 
   nodemcu: makeGlbSpec({
     id: 'nodemcu', file: 'nodemcu', name: 'NodeMCU (ESP8266)',
     category: 'บอร์ดไมโครคอนโทรลเลอร์', desc: 'บอร์ด Wi-Fi 30 ขา ระดับลอจิก 3.3V',
-    span: 4.35, boxW: 2.3, boxD: 4.2, color: 0x0f172a,
+    span: 4.35, boxW: 4.2, boxD: 2.3, color: 0x0f172a,
     defaultProps: { powerOn: true },
     propSchema: [{ key: 'powerOn', label: 'เปิดจ่ายไฟบอร์ด (3.3V)', type: 'checkbox' }],
     decorate: function (group) {
       const ledMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x000000 });
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.09), ledMat);
-      led.position.set(0.35, 0.34, -0.64);
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.08, 0.12), ledMat);
+      led.position.set(-0.63, 0.38, -0.35);
       group.add(led);
       group.userData.onboardLedMat = ledMat;
     },
     pins: [
-      { id: 'A0', label: 'A0 (ADC)', x: -1.04, y: 0.25, z: -1.47 },
-      { id: 'RSV1', label: 'RSV', x: -1.04, y: 0.25, z: -1.26 },
-      { id: 'RSV2', label: 'RSV', x: -1.04, y: 0.25, z: -1.05 },
-      { id: 'SD3', label: 'SD3 (GPIO10)', x: -1.04, y: 0.25, z: -0.84 },
-      { id: 'SD2', label: 'SD2 (GPIO9)', x: -1.04, y: 0.25, z: -0.63 },
-      { id: 'SD1', label: 'SD1 (MOSI)', x: -1.04, y: 0.25, z: -0.42 },
-      { id: 'CMD', label: 'CMD (CS)', x: -1.04, y: 0.25, z: -0.21 },
-      { id: 'SD0', label: 'SD0 (MISO)', x: -1.04, y: 0.25, z: 0.00 },
-      { id: 'CLK', label: 'CLK (SCLK)', x: -1.04, y: 0.25, z: 0.21 },
-      { id: 'GND1', label: 'GND', x: -1.04, y: 0.25, z: 0.42, voltage: 0 },
-      { id: '3V3_1', label: '3V3 (3.3V)', x: -1.04, y: 0.25, z: 0.63, voltage: 3.3 },
-      { id: 'EN', label: 'EN', x: -1.04, y: 0.25, z: 0.84 },
-      { id: 'RST', label: 'RST', x: -1.04, y: 0.25, z: 1.05 },
-      { id: 'GND2', label: 'GND', x: -1.04, y: 0.25, z: 1.26, voltage: 0 },
-      { id: 'VIN', label: 'VIN (5V)', x: -1.04, y: 0.25, z: 1.47, voltage: 5.0 },
+      // แถวบน (-Z : ซ้ายไปขวา จากเสาอากาศ ESP-12E ไป USB)
+      { id: 'D0', label: 'D0 (GPIO16)', x: -1.47, y: 0.56, z: -1.00 },
+      { id: 'D1', label: 'D1 (SCL)', x: -1.26, y: 0.56, z: -1.00 },
+      { id: 'D2', label: 'D2 (SDA)', x: -1.05, y: 0.56, z: -1.00 },
+      { id: 'D3', label: 'D3 (GPIO0)', x: -0.84, y: 0.56, z: -1.00 },
+      { id: 'D4', label: 'D4 (LED)', x: -0.63, y: 0.56, z: -1.00 },
+      { id: '3V3_2', label: '3V3 (3.3V)', x: -0.42, y: 0.56, z: -1.00, voltage: 3.3 },
+      { id: 'GND3', label: 'GND', x: -0.21, y: 0.56, z: -1.00, voltage: 0 },
+      { id: 'D5', label: 'D5 (SCK)', x: 0.00, y: 0.56, z: -1.00 },
+      { id: 'D6', label: 'D6 (MISO)', x: 0.21, y: 0.56, z: -1.00 },
+      { id: 'D7', label: 'D7 (MOSI)', x: 0.42, y: 0.56, z: -1.00 },
+      { id: 'D8', label: 'D8 (CS)', x: 0.63, y: 0.56, z: -1.00 },
+      { id: 'RX', label: 'RX (GPIO3)', x: 0.84, y: 0.56, z: -1.00 },
+      { id: 'TX', label: 'TX (GPIO1)', x: 1.05, y: 0.56, z: -1.00 },
+      { id: 'GND4', label: 'GND', x: 1.26, y: 0.56, z: -1.00, voltage: 0 },
+      { id: '3V3_3', label: '3V3 (3.3V)', x: 1.47, y: 0.56, z: -1.00, voltage: 3.3 },
 
-      { id: 'D0', label: 'D0 (GPIO16)', x: 1.04, y: 0.25, z: -1.47 },
-      { id: 'D1', label: 'D1 (SCL)', x: 1.04, y: 0.25, z: -1.26 },
-      { id: 'D2', label: 'D2 (SDA)', x: 1.04, y: 0.25, z: -1.05 },
-      { id: 'D3', label: 'D3 (GPIO0)', x: 1.04, y: 0.25, z: -0.84 },
-      { id: 'D4', label: 'D4 (LED)', x: 1.04, y: 0.25, z: -0.63 },
-      { id: '3V3_2', label: '3V3 (3.3V)', x: 1.04, y: 0.25, z: -0.42, voltage: 3.3 },
-      { id: 'GND3', label: 'GND', x: 1.04, y: 0.25, z: -0.21, voltage: 0 },
-      { id: 'D5', label: 'D5 (SCK)', x: 1.04, y: 0.25, z: 0.00 },
-      { id: 'D6', label: 'D6 (MISO)', x: 1.04, y: 0.25, z: 0.21 },
-      { id: 'D7', label: 'D7 (MOSI)', x: 1.04, y: 0.25, z: 0.42 },
-      { id: 'D8', label: 'D8 (CS)', x: 1.04, y: 0.25, z: 0.63 },
-      { id: 'RX', label: 'RX (GPIO3)', x: 1.04, y: 0.25, z: 0.84 },
-      { id: 'TX', label: 'TX (GPIO1)', x: 1.04, y: 0.25, z: 1.05 },
-      { id: 'GND4', label: 'GND', x: 1.04, y: 0.25, z: 1.26, voltage: 0 },
-      { id: '3V3_3', label: '3V3 (3.3V)', x: 1.04, y: 0.25, z: 1.47, voltage: 3.3 }
+      // แถวล่าง (+Z : ซ้ายไปขวา จากเสาอากาศ ESP-12E ไป USB)
+      { id: 'A0', label: 'A0 (ADC)', x: -1.47, y: 0.56, z: 1.00 },
+      { id: 'RSV1', label: 'RSV', x: -1.26, y: 0.56, z: 1.00 },
+      { id: 'RSV2', label: 'RSV', x: -1.05, y: 0.56, z: 1.00 },
+      { id: 'SD3', label: 'SD3 (GPIO10)', x: -0.84, y: 0.56, z: 1.00 },
+      { id: 'SD2', label: 'SD2 (GPIO9)', x: -0.63, y: 0.56, z: 1.00 },
+      { id: 'SD1', label: 'SD1 (MOSI)', x: -0.42, y: 0.56, z: 1.00 },
+      { id: 'CMD', label: 'CMD (CS)', x: -0.21, y: 0.56, z: 1.00 },
+      { id: 'SD0', label: 'SD0 (MISO)', x: 0.00, y: 0.56, z: 1.00 },
+      { id: 'CLK', label: 'CLK (SCLK)', x: 0.21, y: 0.56, z: 1.00 },
+      { id: 'GND1', label: 'GND', x: 0.42, y: 0.56, z: 1.00, voltage: 0 },
+      { id: '3V3_1', label: '3V3 (3.3V)', x: 0.63, y: 0.56, z: 1.00, voltage: 3.3 },
+      { id: 'EN', label: 'EN', x: 0.84, y: 0.56, z: 1.00 },
+      { id: 'RST', label: 'RST', x: 1.05, y: 0.56, z: 1.00 },
+      { id: 'GND2', label: 'GND', x: 1.26, y: 0.56, z: 1.00, voltage: 0 },
+      { id: 'VIN', label: 'VIN (5V)', x: 1.47, y: 0.56, z: 1.00, voltage: 5.0 }
     ]
   }),
 
