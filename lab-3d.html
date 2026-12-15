@@ -215,7 +215,6 @@ controls.minDistance = 1.5;
 controls.maxDistance = 36;
 controls.maxPolarAngle = Math.PI / 2.12;
 
-// แสงสตูดิโอ 3 ทิศทาง สว่างเคลียร์ ไม่มืดทึบ + เงาละเอียด
 const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 1.32);
 hemiLight.position.set(0, 22, 0);
 scene.add(hemiLight);
@@ -250,137 +249,7 @@ const gridHelper = new THREE.GridHelper(40, 40, 0x94a3b8, 0xe2e8f0);
 gridHelper.position.y = 0.01;
 scene.add(gridHelper);
 
-// ── เติมสายโพรบแดง-ดำ 3D, แถบสีตัวต้านทาน, ไฟ LED และรูป Thumbnail ให้อุปกรณ์ทุกชิ้น ──
-const BAND_HEX = [0x111827, 0x78350f, 0xdc2626, 0xf97316, 0xeab308, 0x16a34a, 0x2563eb, 0x7c3aed, 0x6b7280, 0xf8fafc];
-function getResistorBands(ohms) {
-  let val = Math.max(10, Math.round(Number(ohms) || 220));
-  const str = String(val);
-  const d1 = parseInt(str[0], 10) || 2;
-  const d2 = parseInt(str[1] || '0', 10);
-  const mult = Math.min(7, Math.max(0, str.length - 2));
-  return [BAND_HEX[d1], BAND_HEX[d2], BAND_HEX[mult], 0xd97706];
-}
-
-function makeCanvasTex(w, h) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  return { ctx: c.getContext('2d'), tex: new THREE.CanvasTexture(c) };
-}
-
-function enhanceComponentVisuals(typeId, group) {
-  const spec = window.LAB_COMPONENTS[typeId];
-  if (!spec) return;
-
-  // เปิดเงาให้โมเดลทุกชิ้น
-  group.traverse(ch => { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
-
-  // 1. ไฟ LED เปล่งแสงสีจริงเมื่อโค้ดสั่ง HIGH
-  if (typeId === 'led' || typeId === 'led-5mm') {
-    const m = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x000000, transparent: true, opacity: 0.85 });
-    const d = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), m);
-    d.position.set(0, typeId === 'led-5mm' ? 0.38 : 0.36, typeId === 'led-5mm' ? 0 : -0.15);
-    group.add(d);
-    group.userData.glowMat = m;
-  }
-
-  // 2. แถบสีตัวต้านทานเปลี่ยนสีตามค่า Ω
-  if (typeId === 'resistor') {
-    const bands = [];
-    [-0.22, -0.08, 0.06, 0.22].forEach(ox => {
-      const m = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
-      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.045, 16), m);
-      r.rotation.z = Math.PI / 2; r.position.set(ox, 0.22, 0);
-      group.add(r); bands.push(m);
-    });
-    group.userData.updateResistorBands = function (ohms) {
-      const cols = getResistorBands(ohms);
-      bands.forEach((m, i) => m.color.setHex(cols[i]));
-    };
-    group.userData.updateResistorBands(220);
-  }
-
-  // 3. จอ LCD / OLED แสดงข้อความจากโค้ดได้จริง
-  if (typeId === 'lcd-i2c' || typeId === 'oled') {
-    const scr = makeCanvasTex(320, 120);
-    const isLcd = typeId === 'lcd-i2c';
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(isLcd ? 2.45 : 1.15, isLcd ? 0.82 : 0.65), new THREE.MeshBasicMaterial({ map: scr.tex }));
-    pl.rotation.x = -Math.PI / 2;
-    pl.position.set(isLcd ? 0.12 : 0, isLcd ? 0.46 : 0.30, isLcd ? 0 : -0.05);
-    group.add(pl);
-    group.userData.updateScreen = function (l1, l2) {
-      scr.ctx.fillStyle = isLcd ? '#1d4ed8' : '#020617';
-      scr.ctx.fillRect(0, 0, 320, 120);
-      scr.ctx.fillStyle = isLcd ? '#ffffff' : '#38bdf8';
-      scr.ctx.font = 'bold 26px monospace';
-      scr.ctx.fillText(l1 || (isLcd ? 'IoT Lab 3D' : 'OLED 128x64'), 16, 48);
-      scr.ctx.fillText(l2 || '', 16, 94);
-      scr.tex.needsUpdate = true;
-    };
-    group.userData.updateScreen(isLcd ? 'IoT Lab 3D' : 'OLED Ready', isLcd ? 'LCD 16x2 I2C' : 'I2C 0x3C');
-  }
-
-  // 4. มัลติมิเตอร์พร้อมสายโพรบสีแดง-ดำ 3D + จอ LCD อัปเดตค่าจริง + ครบ 8 โหมดวัด
-  if (typeId === 'multimeter') {
-    spec.defaultProps = { mode: 'DCV (แรงดันไฟตรง)', jack: 'VΩ (แรงดัน/โอห์ม)' };
-    spec.propSchema = [
-      { key: 'mode', label: 'โหมดวัด (Selector)', type: 'select', options: ['OFF', 'DCV (แรงดันไฟตรง)', 'ACV (แรงดันไฟสลับ)', 'DCA (กระแสตรง)', 'ACA (กระแสสลับ)', 'Ω (ความต้านทาน)', 'µF (ความจุ)', 'continuity (ความต่อเนื่อง)'] },
-      { key: 'jack', label: 'ช่องเสียบสายแดง', type: 'select', options: ['VΩ (แรงดัน/โอห์ม)', '10A (กระแสสูง)', 'mA (กระแสต่ำ)'] }
-    ];
-    spec.pins = [
-      { id: 'COM', label: 'COM (ปลายสายดำ -)', x: -0.75, y: 0.18, z: 2.72 },
-      { id: 'VPLUS', label: 'VΩmA (ปลายสายแดง +)', x: 0.75, y: 0.18, z: 2.72 }
-    ];
-
-    const scr = makeCanvasTex(256, 128);
-    const lcd = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 0.56), new THREE.MeshBasicMaterial({ map: scr.tex }));
-    lcd.rotation.x = -Math.PI / 2; lcd.position.set(0, 0.52, -1.02); group.add(lcd);
-    group.userData.updateLcd = function (valStr, modeStr) {
-      scr.ctx.fillStyle = '#cbd5c0'; scr.ctx.fillRect(0, 0, 256, 128);
-      scr.ctx.fillStyle = '#0f172a'; scr.ctx.font = 'bold 42px monospace'; scr.ctx.fillText(valStr || 'OL', 18, 72);
-      scr.ctx.font = 'bold 18px sans-serif'; scr.ctx.fillText(modeStr || 'DCV', 18, 108);
-      scr.tex.needsUpdate = true;
-    };
-    group.userData.updateLcd('0.00 V', 'DCV');
-
-    function addProbe(s, e, col) {
-      const m = new THREE.Vector3().addVectors(s, e).multiplyScalar(0.5); m.z += 0.45; m.y = 0.14;
-      const cord = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([s, m, e]), 20, 0.04, 8, false), new THREE.MeshStandardMaterial({ color: col, roughness: 0.4 }));
-      const h = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.55, 12), new THREE.MeshStandardMaterial({ color: col }));
-      h.rotation.x = Math.PI / 2; h.position.set(e.x, 0.14, e.z + 0.25);
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.025, 0.28, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 }));
-      t.rotation.x = Math.PI / 2; t.position.set(e.x, 0.14, e.z + 0.65);
-      group.add(cord, h, t);
-    }
-    addProbe(new THREE.Vector3(-0.18, 0.32, 1.32), new THREE.Vector3(-0.75, 0.14, 1.95), 0x1e293b);
-    addProbe(new THREE.Vector3(0.32, 0.32, 1.32), new THREE.Vector3(0.75, 0.14, 1.95), 0xdc2626);
-  }
-}
-
-// ตัวเรนเดอร์รูป Thumbnail อุปกรณ์จริงด้านซ้าย
-const thumbCache = {};
-const thumbRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-thumbRenderer.setSize(88, 88);
-thumbRenderer.outputEncoding = THREE.sRGBEncoding;
-const thumbScene = new THREE.Scene();
-thumbScene.add(new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 1.5));
-const tDir = new THREE.DirectionalLight(0xffffff, 0.9); tDir.position.set(3, 6, 4); thumbScene.add(tDir);
-const thumbCam = new THREE.PerspectiveCamera(40, 1, 0.1, 30);
-thumbCam.position.set(0, 3.3, 3.3); thumbCam.lookAt(0, 0, 0);
-
-function renderThumb(typeId, imgEl) {
-  if (thumbCache[typeId]) { imgEl.src = thumbCache[typeId]; return; }
-  const spec = window.LAB_COMPONENTS && window.LAB_COMPONENTS[typeId];
-  if (!spec) return;
-  const m = spec.buildMesh();
-  thumbScene.add(m);
-  setTimeout(() => {
-    thumbRenderer.render(thumbScene, thumbCam);
-    const url = thumbRenderer.domElement.toDataURL('image/png');
-    thumbCache[typeId] = url;
-    imgEl.src = url;
-    thumbScene.remove(m);
-  }, 300);
-}
-
+const DEFAULT_HINT_TEXT = 'คลิกอุปกรณ์เพื่อปรับค่า • ชี้ขาพินแล้วคลิกเพื่อต่อสายไฟ • คลิกเส้นสายไฟเพื่อลบ/เปลี่ยนสี';
 let placedParts = [], wires = [], selectedPart = null, selectedWire = null, pendingPin = null, previewWireMesh = null;
 let currentWireColor = '#ef4444', showLabels = true, undoStack = [], isSimulating = false, simTimeout = null;
 
@@ -417,7 +286,9 @@ function renderPalette(filterText) {
       item.className = 'comp-item';
       item.innerHTML = '<img class="comp-thumb" src="' + DEFAULT_SVG_ICON + '" alt=""><div class="comp-info"><h4>' + comp.name + '</h4><p>' + comp.desc + '</p></div><button class="add-btn" title="วางบนโต๊ะ">+</button>';
       const img = item.querySelector('img');
-      setTimeout(() => renderThumb(comp.id, img), 40);
+      if (typeof window.renderComponentThumbnail === 'function') {
+        setTimeout(() => window.renderComponentThumbnail(comp.id, img), 40);
+      }
       item.querySelector('button').onclick = () => { saveUndoSnapshot(); spawnComponent(comp.id); };
       paletteDiv.appendChild(item);
     });
@@ -448,8 +319,6 @@ function spawnComponent(typeId, customPos, customRotY, customScaleX, customProps
   if (!spec) return null;
 
   const group = spec.buildMesh();
-  enhanceComponentVisuals(typeId, group);
-
   const uid = typeId + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
   group.userData.uid = uid;
   group.userData.typeId = typeId;
@@ -464,7 +333,10 @@ function spawnComponent(typeId, customPos, customRotY, customScaleX, customProps
 
   const pinMeshes = [];
   spec.pins.forEach(p => {
-    const pinMesh = new THREE.Mesh(new THREE.SphereGeometry(0.10, 14, 14), new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.0 }));
+    const pinMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.10, 14, 14),
+      new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.0 })
+    );
     pinMesh.position.set(p.x, p.y, p.z);
     pinMesh.userData = { isPin: true, partUid: uid, typeId, pinId: p.id, pinLabel: spec.name + ' • ' + p.label };
     group.add(pinMesh);
@@ -479,7 +351,10 @@ function spawnComponent(typeId, customPos, customRotY, customScaleX, customProps
   scene.add(group);
   const props = Object.assign({}, spec.defaultProps || {}, customProps || {});
   const record = { uid, typeId, group, pinMeshes, props, labelEl };
-  if (typeId === 'resistor' && group.userData.updateResistorBands) group.userData.updateResistorBands(props.resistance);
+  if (typeId === 'resistor' && group.userData.updateResistorBands) {
+    group.userData.updateResistorBands(props.resistance);
+    labelEl.textContent = 'ตัวต้านทาน ' + props.resistance + 'Ω';
+  }
   placedParts.push(record);
   selectPart(record);
   return record;
@@ -515,6 +390,7 @@ function openInspector(record) {
           record.labelEl.textContent = 'ตัวต้านทาน ' + record.props.resistance + 'Ω';
         }
         updateInspectorReadout(record);
+        placedParts.filter(p => p.typeId === 'multimeter').forEach(updateInspectorReadout);
       };
     } else if (field.type === 'range') {
       row.innerHTML = '<label>' + field.label + ': <span id="val_' + field.key + '">' + record.props[field.key] + (field.unit || '') + '</span></label><input type="range" min="' + field.min + '" max="' + field.max + '" step="' + field.step + '" value="' + record.props[field.key] + '">';
@@ -522,13 +398,18 @@ function openInspector(record) {
         record.props[field.key] = parseFloat(e.target.value);
         document.getElementById('val_' + field.key).textContent = record.props[field.key] + (field.unit || '');
         updateInspectorReadout(record);
+        placedParts.filter(p => p.typeId === 'multimeter').forEach(updateInspectorReadout);
       };
     } else if (field.type === 'select') {
       row.innerHTML = '<label>' + field.label + '</label><select>' + field.options.map(o => '<option value="' + o + '"' + (record.props[field.key] === o ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>';
       row.querySelector('select').onchange = e => { record.props[field.key] = e.target.value; updateInspectorReadout(record); };
     } else if (field.type === 'checkbox') {
       row.innerHTML = '<label class="prop-check"><input type="checkbox"' + (record.props[field.key] ? ' checked' : '') + '> ' + field.label + '</label>';
-      row.querySelector('input').onchange = e => { record.props[field.key] = e.target.checked; updateInspectorReadout(record); };
+      row.querySelector('input').onchange = e => {
+        record.props[field.key] = e.target.checked;
+        updateInspectorReadout(record);
+        placedParts.filter(p => p.typeId === 'multimeter').forEach(updateInspectorReadout);
+      };
     }
     body.appendChild(row);
   });
@@ -548,16 +429,19 @@ function updateInspectorReadout(record) {
   if (record.typeId === 'multimeter') {
     const val = computeMultimeterValue(record);
     if (record.group.userData.updateLcd) record.group.userData.updateLcd(val, record.props.mode.split(' ')[0]);
-    if (el) { el.textContent = 'ค่าที่วัดได้: ' + val; el.style.display = 'block'; }
+    if (el && selectedPart === record) { el.textContent = 'ค่าที่วัดได้: ' + (val || 'ปิดเครื่อง (OFF)'); el.style.display = 'block'; }
     return;
   }
-  if (!el) return;
+  if (!el || selectedPart !== record) return;
   if (record.typeId === 'resistor') {
     const r = Math.max(1, record.props.resistance || 220);
     el.textContent = r + ' Ω • กระแสที่ 3.3V = ' + ((3.3 / r) * 1000).toFixed(2) + ' mA';
     el.style.display = 'block';
   } else if (record.typeId === 'psu-dc') {
     el.textContent = record.props.powerOn ? ('จ่ายไฟออก: ' + record.props.voltage.toFixed(1) + ' V DC') : 'ปิดเครื่อง (0.0 V)';
+    el.style.display = 'block';
+  } else if (record.typeId === 'psu-ac') {
+    el.textContent = record.props.powerOn ? ('จ่ายไฟออก: ' + record.props.voltage + ' V AC') : 'ปิดเครื่อง (0 V~)';
     el.style.display = 'block';
   } else el.style.display = 'none';
 }
@@ -601,11 +485,13 @@ function clearAllWires() {
   if (wires.length > 0) saveUndoSnapshot();
   wires.forEach(w => scene.remove(w.mesh));
   wires = []; selectedWire = null; cancelPendingPin();
+  placedParts.filter(p => p.typeId === 'multimeter').forEach(updateInspectorReadout);
 }
 
 function cancelPendingPin() {
   if (pendingPin) { pendingPin.material.color.setHex(0xf97316); pendingPin.material.opacity = 0.0; pendingPin = null; }
   if (previewWireMesh) { scene.remove(previewWireMesh); previewWireMesh = null; }
+  document.getElementById('hudHint').textContent = DEFAULT_HINT_TEXT;
 }
 
 function saveUndoSnapshot() {
@@ -641,13 +527,14 @@ function undoAction() {
 function rotateSelected() { if (selectedPart) { saveUndoSnapshot(); selectedPart.group.rotation.y += Math.PI / 2; rebuildAllWires(); } }
 function flipSelected() { if (selectedPart) { saveUndoSnapshot(); selectedPart.group.scale.x *= -1; rebuildAllWires(); } }
 function deleteSelected() {
-  if (selectedWire) { saveUndoSnapshot(); scene.remove(selectedWire.mesh); wires = wires.filter(w => w !== selectedWire); selectedWire = null; return; }
+  if (selectedWire) { saveUndoSnapshot(); scene.remove(selectedWire.mesh); wires = wires.filter(w => w !== selectedWire); selectedWire = null; rebuildAllWires(); return; }
   if (!selectedPart) return;
   saveUndoSnapshot();
   const uid = selectedPart.uid;
   wires = wires.filter(w => { if (w.fromPin.userData.partUid === uid || w.toPin.userData.partUid === uid) { scene.remove(w.mesh); return false; } return true; });
   scene.remove(selectedPart.group); if (selectedPart.labelEl) selectedPart.labelEl.remove();
   placedParts = placedParts.filter(p => p.uid !== uid); selectPart(null);
+  placedParts.filter(p => p.typeId === 'multimeter').forEach(updateInspectorReadout);
 }
 
 const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2(), dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -700,7 +587,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
     const clickedPin = pinHits[0].object;
     if (!pendingPin) {
       pendingPin = clickedPin; clickedPin.material.color.setHex(0xef4444); clickedPin.material.opacity = 1.0;
-      document.getElementById('hudHint').textContent = 'ต้นทาง: ' + clickedPin.userData.pinLabel + ' → คลิกขาปลายทาง';
+      document.getElementById('hudHint').textContent = 'ต้นทาง: ' + clickedPin.userData.pinLabel + ' → คลิกขาปลายทาง (กด Esc เพื่อยกเลิก)';
     } else {
       if (pendingPin !== clickedPin) {
         saveUndoSnapshot();
@@ -735,22 +622,26 @@ window.addEventListener('keydown', e => {
   else if (e.code === 'Space') { e.preventDefault(); toggleSimulation(); }
 });
 
-function normalizePinKey(typeId, pinId) {
-  if (/^GND\d*$/.test(pinId)) return typeId + ':GND';
-  if (/^3V3_\d+$/.test(pinId)) return typeId + ':3V3';
-  return typeId + ':' + pinId;
+function normalizePartPinKey(partUid, pinId) {
+  if (/^GND\d*$/.test(pinId)) return partUid + ':GND';
+  if (/^3V3_\d+$/.test(pinId)) return partUid + ':3V3';
+  return partUid + ':' + pinId;
 }
 
-function arePinsConnected(typeA, pinA, typeB, pinB) {
-  const targetA = normalizePinKey(typeA, pinA), targetB = normalizePinKey(typeB, pinB), adj = {};
+function arePartPinsConnected(uidA, pinA, uidB, pinB) {
+  const targetA = normalizePartPinKey(uidA, pinA);
+  const targetB = normalizePartPinKey(uidB, pinB);
+  const adj = {};
   wires.forEach(w => {
-    const k1 = normalizePinKey(w.fromPin.userData.typeId, w.fromPin.userData.pinId);
-    const k2 = normalizePinKey(w.toPin.userData.typeId, w.toPin.userData.pinId);
-    (adj[k1] = adj[k1] || []).push(k2); (adj[k2] = adj[k2] || []).push(k1);
+    const k1 = normalizePartPinKey(w.fromPin.userData.partUid, w.fromPin.userData.pinId);
+    const k2 = normalizePartPinKey(w.toPin.userData.partUid, w.toPin.userData.pinId);
+    (adj[k1] = adj[k1] || []).push(k2);
+    (adj[k2] = adj[k2] || []).push(k1);
   });
   const visited = new Set([targetA]), queue = [targetA];
   while (queue.length > 0) {
-    const curr = queue.shift(); if (curr === targetB) return true;
+    const curr = queue.shift();
+    if (curr === targetB) return true;
     (adj[curr] || []).forEach(nxt => { if (!visited.has(nxt)) { visited.add(nxt); queue.push(nxt); } });
   }
   return false;
@@ -759,24 +650,83 @@ function arePinsConnected(typeA, pinA, typeB, pinB) {
 function computeMultimeterValue(dmm) {
   const mode = (dmm && dmm.props && dmm.props.mode) || 'DCV';
   if (mode === 'OFF') return '';
+
+  // 1. ย่านวัดความต้านทาน (Ω) และความต่อเนื่อง (continuity)
   if (mode.startsWith('Ω') || mode.startsWith('continuity')) {
-    const res = placedParts.find(p => p.typeId === 'resistor');
-    if (res && ((arePinsConnected('multimeter', 'VPLUS', 'resistor', 'R1') && arePinsConnected('multimeter', 'COM', 'resistor', 'R2')) ||
-                (arePinsConnected('multimeter', 'VPLUS', 'resistor', 'R2') && arePinsConnected('multimeter', 'COM', 'resistor', 'R1')))) return res.props.resistance + ' Ω';
+    const resistors = placedParts.filter(p => p.typeId === 'resistor');
+    for (let i = 0; i < resistors.length; i++) {
+      const res = resistors[i];
+      if ((arePartPinsConnected(dmm.uid, 'VPLUS', res.uid, 'R1') && arePartPinsConnected(dmm.uid, 'COM', res.uid, 'R2')) ||
+          (arePartPinsConnected(dmm.uid, 'VPLUS', res.uid, 'R2') && arePartPinsConnected(dmm.uid, 'COM', res.uid, 'R1'))) {
+        return mode.startsWith('continuity') ? (res.props.resistance <= 50 ? '0.0 Ω 🔔' : 'OL') : (res.props.resistance + ' Ω');
+      }
+    }
+    if (arePartPinsConnected(dmm.uid, 'VPLUS', dmm.uid, 'COM')) return mode.startsWith('continuity') ? '0.0 Ω 🔔' : '0.0 Ω';
     return 'OL';
   }
-  const boards = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
+
+  // 2. ย่านวัดความจุไฟฟ้า (µF)
+  if (mode.startsWith('µF')) {
+    const caps = placedParts.filter(p => p.typeId === 'capacitor');
+    for (let i = 0; i < caps.length; i++) {
+      const cap = caps[i];
+      if ((arePartPinsConnected(dmm.uid, 'VPLUS', cap.uid, 'PLUS') && arePartPinsConnected(dmm.uid, 'COM', cap.uid, 'MINUS')) ||
+          (arePartPinsConnected(dmm.uid, 'VPLUS', cap.uid, 'MINUS') && arePartPinsConnected(dmm.uid, 'COM', cap.uid, 'PLUS'))) {
+        return cap.props.capacitance + ' µF';
+      }
+    }
+    return '0.00 µF';
+  }
+
+  // 3. ย่านวัดกระแสไฟฟ้า (DCA / ACA)
+  if (mode.startsWith('DCA') || mode.startsWith('ACA')) {
+    return '0.00 A';
+  }
+
+  // 4. ย่านวัดแรงดันไฟสลับ (ACV)
+  if (mode.startsWith('ACV')) {
+    const psuAcs = placedParts.filter(p => p.typeId === 'psu-ac');
+    for (let i = 0; i < psuAcs.length; i++) {
+      const ac = psuAcs[i];
+      if (ac.props.powerOn &&
+          ((arePartPinsConnected(dmm.uid, 'VPLUS', ac.uid, 'VCC') && arePartPinsConnected(dmm.uid, 'COM', ac.uid, 'GND')) ||
+           (arePartPinsConnected(dmm.uid, 'VPLUS', ac.uid, 'GND') && arePartPinsConnected(dmm.uid, 'COM', ac.uid, 'VCC')))) {
+        return ac.props.voltage + ' V~';
+      }
+    }
+    return '0.0 V~';
+  }
+
+  // 5. ย่านวัดแรงดันไฟตรง (DCV)
+  const boardTypes = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
+  const boards = placedParts.filter(p => boardTypes.includes(p.typeId) && p.props.powerOn);
   for (let i = 0; i < boards.length; i++) {
     const b = boards[i];
-    if (arePinsConnected('multimeter', 'COM', b, 'GND')) {
-      if (arePinsConnected('multimeter', 'VPLUS', b, '3V3')) return '3.30 V';
-      if (arePinsConnected('multimeter', 'VPLUS', b, '5V') || arePinsConnected('multimeter', 'VPLUS', b, 'VIN') || arePinsConnected('multimeter', 'VPLUS', b, 'VU')) return '5.00 V';
+    if (arePartPinsConnected(dmm.uid, 'COM', b.uid, 'GND')) {
+      if (arePartPinsConnected(dmm.uid, 'VPLUS', b.uid, '3V3')) return '3.30 V';
+      if (arePartPinsConnected(dmm.uid, 'VPLUS', b.uid, '5V') || arePartPinsConnected(dmm.uid, 'VPLUS', b.uid, 'VIN') || arePartPinsConnected(dmm.uid, 'VPLUS', b.uid, 'VU')) return '5.00 V';
     }
   }
-  const psuDc = placedParts.find(p => p.typeId === 'psu-dc');
-  if (psuDc && psuDc.props.powerOn && arePinsConnected('multimeter', 'COM', 'psu-dc', 'GND') && arePinsConnected('multimeter', 'VPLUS', 'psu-dc', 'VPLUS')) return psuDc.props.voltage.toFixed(2) + ' V';
-  const batAA = placedParts.find(p => p.typeId === 'battery-aa');
-  if (batAA && arePinsConnected('multimeter', 'COM', 'battery-aa', 'GND') && arePinsConnected('multimeter', 'VPLUS', 'battery-aa', 'VPLUS')) return '6.00 V';
+  const psuDcs = placedParts.filter(p => p.typeId === 'psu-dc' && p.props.powerOn);
+  for (let i = 0; i < psuDcs.length; i++) {
+    const p = psuDcs[i];
+    if (arePartPinsConnected(dmm.uid, 'COM', p.uid, 'GND') && arePartPinsConnected(dmm.uid, 'VPLUS', p.uid, 'VPLUS')) return p.props.voltage.toFixed(2) + ' V';
+  }
+  const batAAs = placedParts.filter(p => p.typeId === 'battery-aa');
+  for (let i = 0; i < batAAs.length; i++) {
+    const b = batAAs[i];
+    if (arePartPinsConnected(dmm.uid, 'COM', b.uid, 'GND') && arePartPinsConnected(dmm.uid, 'VPLUS', b.uid, 'VPLUS')) return '6.00 V';
+  }
+  const bat9Vs = placedParts.filter(p => p.typeId === 'battery-9v');
+  for (let i = 0; i < bat9Vs.length; i++) {
+    const b = bat9Vs[i];
+    if (arePartPinsConnected(dmm.uid, 'COM', b.uid, 'GND') && arePartPinsConnected(dmm.uid, 'VPLUS', b.uid, 'VCC')) return '9.00 V';
+  }
+  const bat15s = placedParts.filter(p => p.typeId === 'battery-aa1');
+  for (let i = 0; i < bat15s.length; i++) {
+    const b = bat15s[i];
+    if (arePartPinsConnected(dmm.uid, 'COM', b.uid, 'GND') && arePartPinsConnected(dmm.uid, 'VPLUS', b.uid, 'VCC')) return '1.50 V';
+  }
   return '0.00 V';
 }
 
@@ -807,15 +757,29 @@ function downloadInoFile() {
 }
 
 function setLedVisualState(pinNum, isHigh) {
-  const pinName = 'D' + pinNum, boards = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
+  const pinName = 'D' + pinNum;
+  const boardTypes = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
+  const boards = placedParts.filter(p => boardTypes.includes(p.typeId) && p.props.powerOn);
+
+  // ไฟ LED บนบอร์ด (ESP32 D2 / Uno D13)
+  boards.forEach(b => {
+    if (b.group.userData.onboardLedMat && (pinNum === 2 || pinNum === 13)) {
+      b.group.userData.onboardLedMat.emissive.setHex(isHigh ? 0x3b82f6 : 0x000000);
+      b.group.userData.onboardLedMat.emissiveIntensity = isHigh ? 2.2 : 0;
+    }
+  });
+
+  // หลอด LED ภายนอกที่ต่อสายถูกต้อง
   placedParts.filter(p => p.typeId === 'led' || p.typeId === 'led-5mm').forEach(led => {
     let connected = false;
     boards.forEach(b => {
-      if (arePinsConnected(b, pinName, led.typeId, 'ANODE') && arePinsConnected(b, 'GND', led.typeId, 'CATHODE')) connected = true;
-      if ((arePinsConnected(b, pinName, 'resistor', 'R1') && arePinsConnected('resistor', 'R2', led.typeId, 'ANODE')) ||
-          (arePinsConnected(b, pinName, 'resistor', 'R2') && arePinsConnected('resistor', 'R1', led.typeId, 'ANODE'))) {
-        if (arePinsConnected(b, 'GND', led.typeId, 'CATHODE')) connected = true;
-      }
+      if (arePartPinsConnected(b.uid, pinName, led.uid, 'ANODE') && arePartPinsConnected(b.uid, 'GND', led.uid, 'CATHODE')) connected = true;
+      placedParts.filter(r => r.typeId === 'resistor').forEach(res => {
+        if ((arePartPinsConnected(b.uid, pinName, res.uid, 'R1') && arePartPinsConnected(res.uid, 'R2', led.uid, 'ANODE')) ||
+            (arePartPinsConnected(b.uid, pinName, res.uid, 'R2') && arePartPinsConnected(res.uid, 'R1', led.uid, 'ANODE'))) {
+          if (arePartPinsConnected(b.uid, 'GND', led.uid, 'CATHODE')) connected = true;
+        }
+      });
     });
     if (led.group.userData.glowMat) {
       const colMap = { 'แดง (Red)': 0xef4444, 'เขียว (Green)': 0x22c55e, 'เหลือง (Yellow)': 0xeab308, 'น้ำเงิน (Blue)': 0x3b82f6, 'ขาว (White)': 0xffffff };
