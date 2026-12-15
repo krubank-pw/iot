@@ -343,10 +343,11 @@ function enhanceOnboardLed(group, typeId) {
   const isBlueBoard = (typeId === 'nodemcu');
   const offHex = isEsp32 ? 0x7f1d1d : (isBlueBoard ? 0x1e3a8a : 0x78350f);
   const onHex = isEsp32 ? 0xff1e1e : (isBlueBoard ? 0x38bdf8 : 0xfbbf24);
+  const baseColor = mat.color.clone();
 
-  mat.color.setHex(offHex);
-  mat.emissive.setHex(0x000000);
-  mat.roughness = 0.25;
+  if (!isEsp32) mat.color.setHex(offHex);
+  mat.emissive.setHex(isEsp32 ? onHex : 0x000000);
+  if (!isEsp32) mat.roughness = 0.25;
 
   let ledMesh = group.userData._ledMesh || group.children.find(c => c.isMesh && c.material === mat);
   if (!ledMesh) {
@@ -361,11 +362,14 @@ function enhanceOnboardLed(group, typeId) {
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
-  const halo = new THREE.Mesh(new THREE.SphereGeometry(isEsp32 ? 0.07 : 0.12, 16, 16), haloMat);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(isEsp32 ? 0.035 : 0.12, 16, 16), haloMat);
+  const bounds = new THREE.Box3().setFromObject(ledMesh);
+  const center = ledMesh.worldToLocal(bounds.getCenter(new THREE.Vector3()));
+  halo.position.copy(center);
   ledMesh.add(halo);
 
   const ptLight = new THREE.PointLight(onHex, 0, 2.5);
-  ptLight.position.set(0, 0.18, 0);
+  ptLight.position.copy(center);
   ledMesh.add(ptLight);
 
   group.userData.onboardLedSpec = {
@@ -375,9 +379,11 @@ function enhanceOnboardLed(group, typeId) {
     ptLight: ptLight,
     offHex: offHex,
     onHex: onHex,
+    baseColor: isEsp32 ? baseColor : null,
     lightIntensity: isEsp32 ? 1.0 : 1.8,
-    snapped: false
+    snapped: isEsp32
   };
+  applyOnboardLedState(group.userData.onboardLedSpec, Boolean(group.userData.onboardLedActive));
 }
 
 function snapOnboardLedToSurface(record) {
@@ -1203,10 +1209,18 @@ function downloadInoFile() {
 }
 
 function setBoardOnboardLed(boardRecord, isHigh) {
+  const active = Boolean(isHigh && boardRecord && boardRecord.props && boardRecord.props.powerOn);
+  if (!boardRecord || !boardRecord.group) return;
+  boardRecord.group.userData.onboardLedActive = active;
   const spec = boardRecord && boardRecord.group && boardRecord.group.userData && boardRecord.group.userData.onboardLedSpec;
   if (!spec) return;
-  const active = Boolean(isHigh && boardRecord.props && boardRecord.props.powerOn);
-  spec.mat.color.setHex(active ? 0xffffff : spec.offHex);
+
+  applyOnboardLedState(spec, active);
+}
+
+function applyOnboardLedState(spec, active) {
+  if (spec.baseColor) spec.mat.color.copy(spec.baseColor);
+  else spec.mat.color.setHex(active ? 0xffffff : spec.offHex);
   spec.mat.emissive.setHex(active ? spec.onHex : 0x000000);
   spec.mat.emissiveIntensity = active ? 3.2 : 0;
   spec.haloMat.opacity = active ? 0.65 : 0.0;
