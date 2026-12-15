@@ -65,7 +65,6 @@
   .pin-list-mini { margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px dashed #cbd5e1; font-size: 0.7rem; color: #475569; max-height: 85px; overflow-y: auto; }
   .pin-list-mini div { display: flex; justify-content: space-between; padding: 0.1rem 0; }
 
-  /* กล่องจัดตำแหน่งขาพิน (Pin Calibrator) */
   .cal-box { margin-top: 0.55rem; padding: 0.6rem; background: #fff7ed; border: 1.5px solid #fb923c; border-radius: 9px; }
   .cal-title { font-size: 0.76rem; font-weight: 700; color: #c2410c; margin-bottom: 0.35rem; display: flex; justify-content: space-between; align-items: center; }
   .cal-click-toggle { display: flex; align-items: center; gap: 0.4rem; background: #ffedd5; border: 1px solid #fdba74; border-radius: 6px; padding: 0.32rem 0.45rem; margin-bottom: 0.4rem; font-size: 0.72rem; font-weight: 700; color: #9a3412; cursor: pointer; }
@@ -270,7 +269,7 @@ gridHelper.position.y = 0.01;
 scene.add(gridHelper);
 
 const DEFAULT_HINT_TEXT = 'คลิกอุปกรณ์เพื่อปรับค่า • คลิกวงแหวนสีทองที่ขาพินเพื่อต่อสายไฟ • คลิกเส้นสายไฟเพื่อลบ/เปลี่ยนสี';
-const CAL_HINT_TEXT = '🎯 โหมดจิ้มวางขา: คลิกซ้ายตรงปลายเข็มของอุปกรณ์ที่เลือกเพื่อปักหมุดขาทีละจุด (แนะนำเปิด "มุม 2D")';
+const CAL_HINT_TEXT = '🎯 โหมดจิ้มวางขา: คลิกซ้ายตรงปลายเข็ม (หรือบนพื้นโต๊ะตรงปลายเข็ม) เพื่อปักหมุดขาทีละจุด';
 let placedParts = [], wires = [], selectedPart = null, selectedWire = null, pendingPin = null, previewWireMesh = null;
 let currentWireColor = '#ef4444', showLabels = true, calibratorMode = false, calClickPlace = true, calTargetIdx = 'all';
 let undoStack = [], isSimulating = false, simTimeout = null;
@@ -500,6 +499,7 @@ function selectPart(record) {
 function closeInspector() { document.getElementById('inspectorCard').style.display = 'none'; }
 
 function toggleCalibratorMode() {
+  cancelPendingPin();
   calibratorMode = !calibratorMode;
   if (calibratorMode) {
     calClickPlace = true;
@@ -669,7 +669,7 @@ function renderCalibratorUI(record) {
       <div class="cal-title"><span>🎯 จัดตำแหน่งขาพิน (Calibrator)</span><span>${spec.id}</span></div>
       <label class="cal-click-toggle">
         <input type="checkbox"${calClickPlace ? ' checked' : ''} onchange="calClickPlace=this.checked; if(calClickPlace && calTargetIdx==='all'){calTargetIdx='0'; refreshAllPinRingColors();} renderCalibratorUI(selectedPart);">
-        🖱️ คลิกซ้ายบนตัวโมเดลเพื่อวางขาอัตโนมัติ
+        🖱️ คลิกซ้ายตรงปลายเข็มเพื่อวางขาอัตโนมัติ
       </label>
       ${calClickPlace && activePin ? `<div class="cal-status">กำลังรอจิ้มขา #${activeIdx + 1}/${spec.pins.length}: <b>${activePin.label}</b></div>` : ''}
       <div class="prop-row" style="margin-bottom:0.35rem;">
@@ -950,36 +950,17 @@ renderer.domElement.addEventListener('pointerdown', e => {
   if (e.button !== 0) return;
   updateMouse(e); raycaster.setFromCamera(mouse, camera);
 
-  // 1. โหมดคลิกจิ้มวางขาพินลงบนตัวโมเดล 3D โดยตรง
-  if (calibratorMode && calClickPlace && selectedPart && !pendingPin) {
-    const modelRoot = selectedPart.group.userData.loadedModel || selectedPart.group;
-    const modelHits = raycaster.intersectObject(modelRoot, true).filter(h => {
-      return !h.object.userData.isPin && !(h.object.parent && h.object.parent.userData && h.object.parent.userData.isPin);
-    });
-    if (modelHits.length > 0) {
-      const idx = (calTargetIdx === 'all') ? 0 : Number(calTargetIdx);
-      const spec = window.LAB_COMPONENTS[selectedPart.typeId];
-      if (spec && spec.pins[idx]) {
-        const localPt = selectedPart.group.worldToLocal(modelHits[0].point.clone());
-        spec.pins[idx].x = Math.round(localPt.x * 1000) / 1000;
-        spec.pins[idx].y = Math.round((localPt.y + 0.015) * 1000) / 1000;
-        spec.pins[idx].z = Math.round(localPt.z * 1000) / 1000;
-        if (idx + 1 < spec.pins.length) calTargetIdx = String(idx + 1);
-        else calTargetIdx = String(idx);
-        syncPinMeshesFromSpec(selectedPart.typeId);
-        return;
-      }
-    }
-  }
-
-  // 2. คลิกที่วงแหวนขาพินเพื่อต่อสายไฟหรือเลือกขาใน Calibrator
+  // 1. คลิกที่วงแหวนขาพิน (ถ้าเปิดโหมดจัดขา จะเลือกขานั้นทันทีโดยไม่เริ่มลากสายไฟ)
   const pinHits = raycaster.intersectObjects(placedParts.flatMap(p => p.pinMeshes), false);
   if (pinHits.length > 0) {
     const clickedPin = pinHits[0].object;
-    if (calibratorMode && selectedPart && clickedPin.userData.partUid === selectedPart.uid && !pendingPin) {
+    if (calibratorMode) {
+      cancelPendingPin();
+      const ownerPart = placedParts.find(p => p.uid === clickedPin.userData.partUid);
+      if (ownerPart && selectedPart !== ownerPart) selectPart(ownerPart);
       calTargetIdx = String(clickedPin.userData.pinIdx);
       refreshAllPinRingColors();
-      renderCalibratorUI(selectedPart);
+      if (selectedPart) renderCalibratorUI(selectedPart);
       return;
     }
     if (!pendingPin) {
@@ -997,6 +978,46 @@ renderer.domElement.addEventListener('pointerdown', e => {
       cancelPendingPin();
     }
     return;
+  }
+
+  // 2. โหมดคลิกจิ้มวางขาพิน (รองรับทั้งคลิกบนตัวโมเดลและคลิกบนพื้นโต๊ะตรงปลายเข็ม)
+  if (calibratorMode && calClickPlace && selectedPart) {
+    const idx = (calTargetIdx === 'all') ? 0 : Number(calTargetIdx);
+    const spec = window.LAB_COMPONENTS[selectedPart.typeId];
+    if (spec && spec.pins[idx]) {
+      const modelRoot = selectedPart.group.userData.loadedModel || selectedPart.group;
+      const modelHits = raycaster.intersectObject(modelRoot, true).filter(h => {
+        return !h.object.userData.isPin && !(h.object.parent && h.object.parent.userData && h.object.parent.userData.isPin);
+      });
+
+      let targetLocal = null;
+      if (modelHits.length > 0) {
+        targetLocal = selectedPart.group.worldToLocal(modelHits[0].point.clone());
+        targetLocal.y += 0.015;
+      } else {
+        const currentPinMesh = selectedPart.pinMeshes[idx];
+        const worldPinPos = new THREE.Vector3();
+        if (currentPinMesh) currentPinMesh.getWorldPosition(worldPinPos);
+        else worldPinPos.y = spec.pins[idx].y || 0.08;
+
+        const pinPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -worldPinPos.y);
+        const planeHit = new THREE.Vector3();
+        if (raycaster.ray.intersectPlane(pinPlane, planeHit) && planeHit.distanceTo(selectedPart.group.position) <= 6.0) {
+          targetLocal = selectedPart.group.worldToLocal(planeHit);
+          targetLocal.y = spec.pins[idx].y;
+        }
+      }
+
+      if (targetLocal) {
+        spec.pins[idx].x = Math.round(targetLocal.x * 1000) / 1000;
+        spec.pins[idx].y = Math.round(targetLocal.y * 1000) / 1000;
+        spec.pins[idx].z = Math.round(targetLocal.z * 1000) / 1000;
+        if (idx + 1 < spec.pins.length) calTargetIdx = String(idx + 1);
+        else calTargetIdx = String(idx);
+        syncPinMeshesFromSpec(selectedPart.typeId);
+        return;
+      }
+    }
   }
 
   // 3. คลิกเลือกหรือลากเคลื่อนย้ายอุปกรณ์
