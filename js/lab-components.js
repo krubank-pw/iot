@@ -52,6 +52,62 @@ window.loadGlbIntoGroup = function (group, modelPath, targetSpan, fallbackMesh, 
   );
 };
 
+// วางเม็ดไฟ SMD LED บนบอร์ดให้แนบผิวบนสุดของโมเดล .glb จริง ไม่ลอยหรือจม
+function snapLedMeshToSurface(group, model, ledMesh, offsetY) {
+  if (!group || !model || !ledMesh) return;
+  group.updateMatrixWorld(true);
+  const worldPos = new THREE.Vector3();
+  ledMesh.getWorldPosition(worldPos);
+  const ray = new THREE.Raycaster(
+    new THREE.Vector3(worldPos.x, 5.0, worldPos.z),
+    new THREE.Vector3(0, -1, 0)
+  );
+  const hits = ray.intersectObject(model, true);
+  if (hits.length > 0) {
+    const localPt = group.worldToLocal(hits[0].point.clone());
+    ledMesh.position.y = localPt.y + (offsetY || 0.025);
+  }
+}
+
+// ดึง Material ของส่วนหัวหลอด LED จากโมเดล .glb จริงมาควบคุมการส่องสว่าง
+function bindRealLedDomeMaterial(model, group, defaultHex) {
+  let targetMat = null;
+  let bestScore = -Infinity;
+
+  model.traverse(function (child) {
+    if (!child.isMesh || !child.material) return;
+    const mats = Array.isArray(child.material) ? child.material : [child.material];
+    mats.forEach(function (m, idx) {
+      const c = m.color || new THREE.Color(0xffffff);
+      const isReddish = c.r > 0.45 && c.r > c.g * 1.4 && c.r > c.b * 1.4;
+      const isTranslucent = m.transparent || m.opacity < 0.98;
+      const nameHint = /led|bulb|dome|glass|lens|red|emit/i.test((child.name || '') + ' ' + (m.name || ''));
+      const box = new THREE.Box3().setFromObject(child);
+      const midY = (box.min.y + box.max.y) * 0.5;
+
+      let score = midY;
+      if (isReddish) score += 10;
+      if (isTranslucent) score += 5;
+      if (nameHint) score += 6;
+
+      if (score > bestScore) {
+        bestScore = score;
+        const cloned = m.clone();
+        if (Array.isArray(child.material)) child.material[idx] = cloned;
+        else child.material = cloned;
+        targetMat = cloned;
+      }
+    });
+  });
+
+  if (targetMat) {
+    targetMat.color.setHex(defaultHex || 0xef4444);
+    targetMat.emissive.setHex(0x000000);
+    targetMat.emissiveIntensity = 0;
+    group.userData.glowMat = targetMat;
+  }
+}
+
 // คำนวณสีแถบความต้านทาน 4 แถบอัตโนมัติตามค่าโอห์ม
 window.getResistorBandColors = function (ohms) {
   const digitColors = [
@@ -170,7 +226,8 @@ function makeGlbSpec(cfg) {
         cfg.span || Math.max(w, d),
         fallback,
         cfg.rotY || 0,
-        function () {
+        function (model) {
+          if (typeof cfg.onModelLoaded === 'function') cfg.onModelLoaded(model, group);
           if (typeof onLoadedCallback === 'function') onLoadedCallback(group);
         }
       );
@@ -193,46 +250,51 @@ window.LAB_COMPONENTS = {
     defaultProps: { powerOn: true, logicV: 3.3 },
     propSchema: [{ key: 'powerOn', label: 'เปิดจ่ายไฟบอร์ด (USB 5V)', type: 'checkbox' }],
     decorate: function (group) {
-      const ledMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x000000 });
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.10), ledMat);
-      led.position.set(0.36, 0.38, -1.35);
+      const ledMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, emissive: 0x000000 });
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.05, 0.09), ledMat);
+      // วางเม็ดไฟ LED ใกล้พอร์ต USB (+Z)
+      led.position.set(0.36, 0.34, 1.55);
       group.add(led);
       group.userData.onboardLedMat = ledMat;
+      group.userData._ledMesh = led;
+    },
+    onModelLoaded: function (model, group) {
+      snapLedMeshToSurface(group, model, group.userData._ledMesh, 0.025);
     },
     pins: [
-      // แถวซ้าย (-X : บนลงล่าง จากพอร์ต USB ไปหาเสาอากาศ)
-      { id: '3V3', label: '3V3 (3.3V)', x: -0.98, y: 0.56, z: -1.47, voltage: 3.3 },
-      { id: 'GND1', label: 'GND', x: -0.98, y: 0.56, z: -1.26, voltage: 0 },
-      { id: 'D15', label: 'D15', x: -0.98, y: 0.56, z: -1.05 },
-      { id: 'D2', label: 'D2 (LED)', x: -0.98, y: 0.56, z: -0.84 },
-      { id: 'D4', label: 'D4', x: -0.98, y: 0.56, z: -0.63 },
-      { id: 'RX2', label: 'RX2 (GPIO16)', x: -0.98, y: 0.56, z: -0.42 },
-      { id: 'TX2', label: 'TX2 (GPIO17)', x: -0.98, y: 0.56, z: -0.21 },
-      { id: 'D5', label: 'D5', x: -0.98, y: 0.56, z: 0.00 },
-      { id: 'D18', label: 'D18', x: -0.98, y: 0.56, z: 0.21 },
-      { id: 'D19', label: 'D19', x: -0.98, y: 0.56, z: 0.42 },
-      { id: 'D21', label: 'D21 (SDA)', x: -0.98, y: 0.56, z: 0.63 },
-      { id: 'RX0', label: 'RX0', x: -0.98, y: 0.56, z: 0.84 },
-      { id: 'TX0', label: 'TX0', x: -0.98, y: 0.56, z: 1.05 },
-      { id: 'D22', label: 'D22 (SCL)', x: -0.98, y: 0.56, z: 1.26 },
-      { id: 'D23', label: 'D23', x: -0.98, y: 0.56, z: 1.47 },
+      // แถวซ้าย (-X : ล่างขึ้นบน จากฝั่งพอร์ต USB +Z ไปหาเสาอากาศ -Z)
+      { id: '3V3', label: '3V3 (3.3V)', x: -1.12, y: 0.45, z: 1.55, voltage: 3.3 },
+      { id: 'GND1', label: 'GND', x: -1.12, y: 0.45, z: 1.33, voltage: 0 },
+      { id: 'D15', label: 'D15', x: -1.12, y: 0.45, z: 1.11 },
+      { id: 'D2', label: 'D2 (LED)', x: -1.12, y: 0.45, z: 0.89 },
+      { id: 'D4', label: 'D4', x: -1.12, y: 0.45, z: 0.67 },
+      { id: 'RX2', label: 'RX2 (GPIO16)', x: -1.12, y: 0.45, z: 0.45 },
+      { id: 'TX2', label: 'TX2 (GPIO17)', x: -1.12, y: 0.45, z: 0.23 },
+      { id: 'D5', label: 'D5', x: -1.12, y: 0.45, z: 0.01 },
+      { id: 'D18', label: 'D18', x: -1.12, y: 0.45, z: -0.21 },
+      { id: 'D19', label: 'D19', x: -1.12, y: 0.45, z: -0.43 },
+      { id: 'D21', label: 'D21 (SDA)', x: -1.12, y: 0.45, z: -0.65 },
+      { id: 'RX0', label: 'RX0', x: -1.12, y: 0.45, z: -0.87 },
+      { id: 'TX0', label: 'TX0', x: -1.12, y: 0.45, z: -1.09 },
+      { id: 'D22', label: 'D22 (SCL)', x: -1.12, y: 0.45, z: -1.31 },
+      { id: 'D23', label: 'D23', x: -1.12, y: 0.45, z: -1.53 },
 
-      // แถวขวา (+X : บนลงล่าง จากพอร์ต USB ไปหาเสาอากาศ)
-      { id: 'VIN', label: 'VIN (5V)', x: 0.98, y: 0.56, z: -1.47, voltage: 5.0 },
-      { id: 'GND2', label: 'GND', x: 0.98, y: 0.56, z: -1.26, voltage: 0 },
-      { id: 'D13', label: 'D13', x: 0.98, y: 0.56, z: -1.05 },
-      { id: 'D12', label: 'D12', x: 0.98, y: 0.56, z: -0.84 },
-      { id: 'D14', label: 'D14', x: 0.98, y: 0.56, z: -0.63 },
-      { id: 'D27', label: 'D27', x: 0.98, y: 0.56, z: -0.42 },
-      { id: 'D26', label: 'D26', x: 0.98, y: 0.56, z: -0.21 },
-      { id: 'D25', label: 'D25', x: 0.98, y: 0.56, z: 0.00 },
-      { id: 'D33', label: 'D33', x: 0.98, y: 0.56, z: 0.21 },
-      { id: 'D32', label: 'D32', x: 0.98, y: 0.56, z: 0.42 },
-      { id: 'D35', label: 'D35 (ADC)', x: 0.98, y: 0.56, z: 0.63 },
-      { id: 'D34', label: 'D34 (ADC)', x: 0.98, y: 0.56, z: 0.84 },
-      { id: 'VN', label: 'VN (GPIO39)', x: 0.98, y: 0.56, z: 1.05 },
-      { id: 'VP', label: 'VP (GPIO36)', x: 0.98, y: 0.56, z: 1.26 },
-      { id: 'EN', label: 'EN (Reset)', x: 0.98, y: 0.56, z: 1.47 }
+      // แถวขวา (+X : ล่างขึ้นบน จากฝั่งพอร์ต USB +Z ไปหาเสาอากาศ -Z)
+      { id: 'VIN', label: 'VIN (5V)', x: 1.12, y: 0.45, z: 1.55, voltage: 5.0 },
+      { id: 'GND2', label: 'GND', x: 1.12, y: 0.45, z: 1.33, voltage: 0 },
+      { id: 'D13', label: 'D13', x: 1.12, y: 0.45, z: 1.11 },
+      { id: 'D12', label: 'D12', x: 1.12, y: 0.45, z: 0.89 },
+      { id: 'D14', label: 'D14', x: 1.12, y: 0.45, z: 0.67 },
+      { id: 'D27', label: 'D27', x: 1.12, y: 0.45, z: 0.45 },
+      { id: 'D26', label: 'D26', x: 1.12, y: 0.45, z: 0.23 },
+      { id: 'D25', label: 'D25', x: 1.12, y: 0.45, z: 0.01 },
+      { id: 'D33', label: 'D33', x: 1.12, y: 0.45, z: -0.21 },
+      { id: 'D32', label: 'D32', x: 1.12, y: 0.45, z: -0.43 },
+      { id: 'D35', label: 'D35 (ADC)', x: 1.12, y: 0.45, z: -0.65 },
+      { id: 'D34', label: 'D34 (ADC)', x: 1.12, y: 0.45, z: -0.87 },
+      { id: 'VN', label: 'VN (GPIO39)', x: 1.12, y: 0.45, z: -1.09 },
+      { id: 'VP', label: 'VP (GPIO36)', x: 1.12, y: 0.45, z: -1.31 },
+      { id: 'EN', label: 'EN (Reset)', x: 1.12, y: 0.45, z: -1.53 }
     ]
   }),
 
@@ -243,14 +305,17 @@ window.LAB_COMPONENTS = {
     defaultProps: { powerOn: true },
     propSchema: [{ key: 'powerOn', label: 'เปิดจ่ายไฟบอร์ด (5V)', type: 'checkbox' }],
     decorate: function (group) {
-      const ledMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x000000 });
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.08, 0.14), ledMat);
-      led.position.set(-0.46, 0.42, -0.45);
+      const ledMat = new THREE.MeshStandardMaterial({ color: 0x78350f, emissive: 0x000000 });
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.05, 0.12), ledMat);
+      led.position.set(-0.46, 0.38, -0.78);
       group.add(led);
       group.userData.onboardLedMat = ledMat;
+      group.userData._ledMesh = led;
+    },
+    onModelLoaded: function (model, group) {
+      snapLedMeshToSurface(group, model, group.userData._ledMesh, 0.025);
     },
     pins: [
-      // แถวบน (-Z : Digital & I2C ซ้ายไปขวา)
       { id: 'SCL', label: 'SCL', x: -1.18, y: 0.62, z: -1.42 },
       { id: 'SDA', label: 'SDA', x: -1.00, y: 0.62, z: -1.42 },
       { id: 'AREF', label: 'AREF', x: -0.82, y: 0.62, z: -1.42 },
@@ -271,7 +336,6 @@ window.LAB_COMPONENTS = {
       { id: 'D1', label: 'D1 (TX)', x: 1.80, y: 0.62, z: -1.42 },
       { id: 'D0', label: 'D0 (RX)', x: 1.98, y: 0.62, z: -1.42 },
 
-      // แถวล่าง (+Z : Power & Analog ซ้ายไปขวา)
       { id: 'RESET', label: 'RESET', x: -0.64, y: 0.62, z: 1.42 },
       { id: '3V3', label: '3.3V', x: -0.46, y: 0.62, z: 1.42, voltage: 3.3 },
       { id: '5V', label: '5V', x: -0.28, y: 0.62, z: 1.42, voltage: 5.0 },
@@ -295,14 +359,17 @@ window.LAB_COMPONENTS = {
     defaultProps: { powerOn: true },
     propSchema: [{ key: 'powerOn', label: 'เปิดจ่ายไฟบอร์ด (5V)', type: 'checkbox' }],
     decorate: function (group) {
-      const ledMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x000000 });
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.10), ledMat);
-      led.position.set(0.2, 0.36, 0);
+      const ledMat = new THREE.MeshStandardMaterial({ color: 0x78350f, emissive: 0x000000 });
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.10), ledMat);
+      led.position.set(0.35, 0.34, 0.22);
       group.add(led);
       group.userData.onboardLedMat = ledMat;
+      group.userData._ledMesh = led;
+    },
+    onModelLoaded: function (model, group) {
+      snapLedMeshToSurface(group, model, group.userData._ledMesh, 0.025);
     },
     pins: [
-      // แถวบน (-Z : ซ้ายไปขวา จาก Mini-USB ไป ICSP)
       { id: 'TX1', label: 'TX1 (D1)', x: -1.40, y: 0.56, z: -0.60 },
       { id: 'RX0', label: 'RX0 (D0)', x: -1.20, y: 0.56, z: -0.60 },
       { id: 'RST1', label: 'RST', x: -1.00, y: 0.56, z: -0.60 },
@@ -319,7 +386,6 @@ window.LAB_COMPONENTS = {
       { id: 'D11', label: 'D11 (MOSI)', x: 1.20, y: 0.56, z: -0.60 },
       { id: 'D12', label: 'D12 (MISO)', x: 1.40, y: 0.56, z: -0.60 },
 
-      // แถวล่าง (+Z : ซ้ายไปขวา จาก Mini-USB ไป ICSP)
       { id: 'VIN', label: 'VIN', x: -1.40, y: 0.56, z: 0.60, voltage: 5.0 },
       { id: 'GND2', label: 'GND', x: -1.20, y: 0.56, z: 0.60, voltage: 0 },
       { id: 'RST2', label: 'RST', x: -1.00, y: 0.56, z: 0.60 },
@@ -345,14 +411,17 @@ window.LAB_COMPONENTS = {
     defaultProps: { powerOn: true },
     propSchema: [{ key: 'powerOn', label: 'เปิดจ่ายไฟบอร์ด (5V)', type: 'checkbox' }],
     decorate: function (group) {
-      const ledMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x000000 });
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.08, 0.14), ledMat);
-      led.position.set(-0.92, 0.42, -0.45);
+      const ledMat = new THREE.MeshStandardMaterial({ color: 0x78350f, emissive: 0x000000 });
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.05, 0.12), ledMat);
+      led.position.set(-0.92, 0.38, -0.78);
       group.add(led);
       group.userData.onboardLedMat = ledMat;
+      group.userData._ledMesh = led;
+    },
+    onModelLoaded: function (model, group) {
+      snapLedMeshToSurface(group, model, group.userData._ledMesh, 0.025);
     },
     pins: [
-      // แถวบน (-Z : PWM & Communication ซ้ายไปขวา)
       { id: 'GND2', label: 'GND', x: -1.10, y: 0.62, z: -1.42, voltage: 0 },
       { id: 'D13', label: 'D13 (LED)', x: -0.92, y: 0.62, z: -1.42 },
       { id: 'D12', label: 'D12 (PWM)', x: -0.74, y: 0.62, z: -1.42 },
@@ -379,7 +448,6 @@ window.LAB_COMPONENTS = {
       { id: 'D20', label: 'D20 (SDA)', x: 2.88, y: 0.62, z: -1.42 },
       { id: 'D21', label: 'D21 (SCL)', x: 3.06, y: 0.62, z: -1.42 },
 
-      // แถวล่าง (+Z : Power & Analog IN ซ้ายไปขวา)
       { id: 'RESET', label: 'RESET', x: -1.10, y: 0.62, z: 1.42 },
       { id: '3V3', label: '3.3V', x: -0.92, y: 0.62, z: 1.42, voltage: 3.3 },
       { id: '5V', label: '5V', x: -0.74, y: 0.62, z: 1.42, voltage: 5.0 },
@@ -414,14 +482,17 @@ window.LAB_COMPONENTS = {
     defaultProps: { powerOn: true },
     propSchema: [{ key: 'powerOn', label: 'เปิดจ่ายไฟบอร์ด (3.3V)', type: 'checkbox' }],
     decorate: function (group) {
-      const ledMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x000000 });
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.08, 0.12), ledMat);
-      led.position.set(-0.63, 0.38, -0.35);
+      const ledMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, emissive: 0x000000 });
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.11), ledMat);
+      led.position.set(-0.95, 0.34, -0.42);
       group.add(led);
       group.userData.onboardLedMat = ledMat;
+      group.userData._ledMesh = led;
+    },
+    onModelLoaded: function (model, group) {
+      snapLedMeshToSurface(group, model, group.userData._ledMesh, 0.025);
     },
     pins: [
-      // แถวบน (-Z : ซ้ายไปขวา จากเสาอากาศ ESP-12E ไป USB)
       { id: 'D0', label: 'D0 (GPIO16)', x: -1.47, y: 0.56, z: -1.00 },
       { id: 'D1', label: 'D1 (SCL)', x: -1.26, y: 0.56, z: -1.00 },
       { id: 'D2', label: 'D2 (SDA)', x: -1.05, y: 0.56, z: -1.00 },
@@ -438,7 +509,6 @@ window.LAB_COMPONENTS = {
       { id: 'GND4', label: 'GND', x: 1.26, y: 0.56, z: -1.00, voltage: 0 },
       { id: '3V3_3', label: '3V3 (3.3V)', x: 1.47, y: 0.56, z: -1.00, voltage: 3.3 },
 
-      // แถวล่าง (+Z : ซ้ายไปขวา จากเสาอากาศ ESP-12E ไป USB)
       { id: 'A0', label: 'A0 (ADC)', x: -1.47, y: 0.56, z: 1.00 },
       { id: 'RSV1', label: 'RSV', x: -1.26, y: 0.56, z: 1.00 },
       { id: 'RSV2', label: 'RSV', x: -1.05, y: 0.56, z: 1.00 },
@@ -821,16 +891,13 @@ window.LAB_COMPONENTS = {
     span: 1.6,
     defaultProps: { colorName: 'แดง (Red)' },
     propSchema: [{ key: 'colorName', label: 'สีหลอด LED', type: 'select', options: ['แดง (Red)', 'เขียว (Green)', 'เหลือง (Yellow)', 'น้ำเงิน (Blue)', 'ขาว (White)'] }],
-    decorate: function (group) {
-      const glowMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x000000, transparent: true, opacity: 0.85 });
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), glowMat);
-      dome.position.set(0, 0.36, -0.15);
-      group.add(dome);
-      group.userData.glowMat = glowMat;
+    onModelLoaded: function (model, group) {
+      // ดึง Material ของตัวหัวหลอด LED จริงจากไฟล์ .glb ไม่สร้างบอลลอยซ้อน
+      bindRealLedDomeMaterial(model, group, 0xef4444);
     },
     pins: [
-      { id: 'ANODE', label: 'ขา + (VCC/SIG)', x: -0.22, y: 0.22, z: 0.7 },
-      { id: 'CATHODE', label: 'ขา - (GND)', x: 0.22, y: 0.22, z: 0.7 }
+      { id: 'ANODE', label: 'ขา + (VCC/SIG)', x: -0.12, y: 0.16, z: 0.82 },
+      { id: 'CATHODE', label: 'ขา - (GND)', x: 0.12, y: 0.16, z: 0.82 }
     ]
   }),
 
@@ -1425,12 +1492,8 @@ window.LAB_COMPONENTS = {
     span: 1.4,
     defaultProps: { colorName: 'แดง (Red)' },
     propSchema: [{ key: 'colorName', label: 'สีหลอด LED', type: 'select', options: ['แดง (Red)', 'เขียว (Green)', 'เหลือง (Yellow)', 'น้ำเงิน (Blue)', 'ขาว (White)'] }],
-    decorate: function (group) {
-      const glowMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x000000, transparent: true, opacity: 0.85 });
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), glowMat);
-      dome.position.set(0, 0.38, 0);
-      group.add(dome);
-      group.userData.glowMat = glowMat;
+    onModelLoaded: function (model, group) {
+      bindRealLedDomeMaterial(model, group, 0xef4444);
     },
     pins: [
       { id: 'ANODE', label: 'A (Anode +)', x: -0.18, y: 0.16, z: 0.35 },
