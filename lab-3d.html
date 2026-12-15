@@ -339,9 +339,10 @@ function enhanceOnboardLed(group, typeId) {
   const mat = group.userData && group.userData.onboardLedMat;
   if (!mat) return;
 
-  const isBlueBoard = (typeId === 'esp32' || typeId === 'nodemcu');
-  const offHex = isBlueBoard ? 0x1e3a8a : 0x78350f;
-  const onHex = isBlueBoard ? 0x38bdf8 : 0xfbbf24;
+  const isEsp32 = typeId === 'esp32';
+  const isBlueBoard = (typeId === 'nodemcu');
+  const offHex = isEsp32 ? 0x7f1d1d : (isBlueBoard ? 0x1e3a8a : 0x78350f);
+  const onHex = isEsp32 ? 0xff1e1e : (isBlueBoard ? 0x38bdf8 : 0xfbbf24);
 
   mat.color.setHex(offHex);
   mat.emissive.setHex(0x000000);
@@ -360,7 +361,7 @@ function enhanceOnboardLed(group, typeId) {
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
-  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), haloMat);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(isEsp32 ? 0.07 : 0.12, 16, 16), haloMat);
   ledMesh.add(halo);
 
   const ptLight = new THREE.PointLight(onHex, 0, 2.5);
@@ -374,6 +375,7 @@ function enhanceOnboardLed(group, typeId) {
     ptLight: ptLight,
     offHex: offHex,
     onHex: onHex,
+    lightIntensity: isEsp32 ? 1.0 : 1.8,
     snapped: false
   };
 }
@@ -1208,7 +1210,7 @@ function setBoardOnboardLed(boardRecord, isHigh) {
   spec.mat.emissive.setHex(active ? spec.onHex : 0x000000);
   spec.mat.emissiveIntensity = active ? 3.2 : 0;
   spec.haloMat.opacity = active ? 0.65 : 0.0;
-  spec.ptLight.intensity = active ? 1.8 : 0;
+  spec.ptLight.intensity = active ? spec.lightIntensity : 0;
 }
 
 function isPartPinConnectedToResistorThen(partUid, partPin, targetUid, targetPin) {
