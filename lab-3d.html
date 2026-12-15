@@ -613,7 +613,7 @@ function copyCalibratedPinsJs() {
     const vPart = p.voltage !== undefined ? `, voltage: ${p.voltage}` : '';
     return `      { id: '${p.id}', label: '${p.label}', x: ${Number(p.x.toFixed(3))}, y: ${Number(p.y.toFixed(3))}, z: ${Number(p.z.toFixed(3))}${vPart} }`;
   });
-  const codeText = `    pins: [\n${lines.join(',\n')}\n    ]`;
+      const codeText = `    // === id: '${spec.id}' | ${spec.name} ===\n    pins: [\n${lines.join(',\n')}\n    ]`;
 
   const showCopiedMsg = () => {
     const hint = document.getElementById('hudHint');
