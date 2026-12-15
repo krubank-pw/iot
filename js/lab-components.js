@@ -250,8 +250,8 @@ window.LAB_COMPONENTS = {
     defaultProps: { powerOn: true, logicV: 3.3 },
     propSchema: [{ key: 'powerOn', label: 'เปิดจ่ายไฟบอร์ด (USB 5V)', type: 'checkbox' }],
     decorate: function (group) {
-      const ledMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, emissive: 0x000000 });
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.05, 0.09), ledMat);
+      const ledMat = new THREE.MeshStandardMaterial({ color: 0xff1e1e, emissive: 0xff1e1e, emissiveIntensity: 0 });
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.025, 0.045), ledMat);
       // วางเม็ดไฟ LED ใกล้พอร์ต USB (+Z)
       led.position.set(0.36, 0.34, 1.55);
       group.add(led);
@@ -923,8 +923,8 @@ window.LAB_COMPONENTS = {
       bindRealLedDomeMaterial(model, group, 0xef4444);
     },
     pins: [
-      { id: 'ANODE', label: 'ขา + (VCC/SIG)', x: 0.134, y: 0.58, z: 0.414 },
-      { id: 'CATHODE', label: 'ขา - (GND)', x: -0.098, y: 0.6, z: 0.448 }
+      { id: 'ANODE', label: 'ขา + (VCC/SIG)', x: -0.098, y: 0.6, z: 0.448 },
+      { id: 'CATHODE', label: 'ขา - (GND)', x: 0.134, y: 0.58, z: 0.414 }
     ]
   }),
 
