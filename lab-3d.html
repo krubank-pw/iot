@@ -18,8 +18,9 @@
   .lab-brand { font-weight: 700; font-size: 0.96rem; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.4rem; }
   .lab-badge { background: #f97316; color: #fff; font-size: 0.68rem; padding: 0.12rem 0.5rem; border-radius: 999px; font-weight: 700; }
   .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
-  .top-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: #fff; padding: 0.3rem 0.65rem; border-radius: 7px; cursor: pointer; font-family: inherit; font-size: 0.76rem; font-weight: 600; text-decoration: none; }
+  .top-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: #fff; padding: 0.3rem 0.62rem; border-radius: 7px; cursor: pointer; font-family: inherit; font-size: 0.75rem; font-weight: 600; text-decoration: none; }
   .top-btn:hover { background: #f97316; border-color: #f97316; }
+  .top-btn.active-mode { background: #0284c7; border-color: #38bdf8; }
   .top-btn.run { background: #10b981; border-color: #10b981; }
   .top-btn.run.active { background: #ef4444; border-color: #ef4444; }
 
@@ -49,25 +50,39 @@
   .zoom-btn:hover { background: #f97316; }
   #pinTooltip { position: absolute; display: none; background: #0f172a; color: #fbbf24; border: 1.5px solid #f97316; padding: 0.22rem 0.55rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; pointer-events: none; z-index: 16; }
 
-  .inspector-card { position: absolute; top: 46px; right: 12px; width: 265px; background: rgba(255,255,255,0.97); color: #0f172a; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.8rem; box-shadow: 0 10px 25px rgba(15,23,42,0.2); z-index: 18; display: none; }
+  .inspector-card { position: absolute; top: 46px; right: 12px; width: 295px; max-height: calc(100% - 105px); overflow-y: auto; background: rgba(255,255,255,0.98); color: #0f172a; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.8rem; box-shadow: 0 10px 25px rgba(15,23,42,0.22); z-index: 18; display: none; }
   .inspector-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.25rem; }
   .inspector-header h3 { font-size: 0.9rem; font-weight: 700; }
   .inspector-close { background: none; border: none; font-size: 1.05rem; color: #64748b; cursor: pointer; }
   .inspector-sub { font-size: 0.72rem; color: #475569; margin-bottom: 0.55rem; line-height: 1.3; }
   .prop-row { margin-bottom: 0.5rem; font-size: 0.76rem; }
   .prop-row label { display: block; font-weight: 600; color: #334155; margin-bottom: 0.2rem; }
-  .prop-row input[type="number"], .prop-row input[type="text"], .prop-row select { width: 100%; padding: 0.32rem 0.45rem; border: 1.5px solid #3b82f6; border-radius: 7px; font-family: inherit; font-size: 0.8rem; font-weight: 600; }
+  .prop-row input[type="number"], .prop-row input[type="text"], .prop-row select { width: 100%; padding: 0.32rem 0.45rem; border: 1.5px solid #3b82f6; border-radius: 7px; font-family: inherit; font-size: 0.78rem; font-weight: 600; }
   .prop-row input[type="range"] { width: 100%; accent-color: #2563eb; }
   .prop-check { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; color: #1e3a8a; cursor: pointer; }
   .prop-readout { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 7px; padding: 0.38rem 0.55rem; font-size: 0.75rem; font-weight: 700; color: #1d4ed8; margin-top: 0.3rem; }
   .zoom-focus-btn { width: 100%; margin-top: 0.45rem; background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; padding: 0.3rem; border-radius: 7px; font-family: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
-  .pin-list-mini { margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px dashed #cbd5e1; font-size: 0.7rem; color: #475569; max-height: 90px; overflow-y: auto; }
+  .pin-list-mini { margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px dashed #cbd5e1; font-size: 0.7rem; color: #475569; max-height: 85px; overflow-y: auto; }
   .pin-list-mini div { display: flex; justify-content: space-between; padding: 0.1rem 0; }
+
+  /* กล่องจัดตำแหน่งขาพิน (Pin Calibrator) */
+  .cal-box { margin-top: 0.55rem; padding: 0.6rem; background: #fff7ed; border: 1.5px solid #fb923c; border-radius: 9px; }
+  .cal-title { font-size: 0.76rem; font-weight: 700; color: #c2410c; margin-bottom: 0.4rem; display: flex; justify-content: space-between; align-items: center; }
+  .cal-grid { display: grid; grid-template-columns: 36px 1fr; gap: 0.28rem; align-items: center; margin-bottom: 0.35rem; font-size: 0.72rem; font-weight: 700; }
+  .nudge-row { display: flex; gap: 3px; }
+  .nudge-btn { flex: 1; background: #fff; border: 1px solid #fdba74; color: #9a3412; border-radius: 5px; padding: 0.22rem 0; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
+  .nudge-btn:hover { background: #f97316; color: #fff; border-color: #f97316; }
+  .cal-actions { display: flex; gap: 0.35rem; margin-top: 0.45rem; }
+  .copy-js-btn { flex: 2; background: #16a34a; color: #fff; border: none; padding: 0.38rem; border-radius: 7px; font-family: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+  .copy-js-btn:hover { background: #15803d; }
+  .reset-pin-btn { flex: 1; background: #e2e8f0; color: #334155; border: none; padding: 0.38rem; border-radius: 7px; font-family: inherit; font-size: 0.72rem; font-weight: 600; cursor: pointer; }
 
   .bottom-bar { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.94); border: 1px solid #334155; border-radius: 12px; padding: 0.38rem 0.7rem; display: flex; align-items: center; gap: 0.38rem; flex-wrap: wrap; max-width: 97%; z-index: 15; }
   .tool-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 0.28rem 0.55rem; border-radius: 7px; font-size: 0.73rem; font-family: inherit; cursor: pointer; font-weight: 600; }
   .tool-btn:hover { border-color: #f97316; color: #fff; }
   .tool-btn.danger:hover { background: #dc2626; border-color: #dc2626; }
+  .tool-btn.copy-bar { background: #0f766e; border-color: #14b8a6; color: #fff; }
+  .tool-btn.copy-bar:hover { background: #10b981; }
   .color-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
   .color-dot.active { border-color: #fff; transform: scale(1.2); }
 
@@ -93,6 +108,7 @@
     <button class="top-btn" onclick="resetCamera(false)">มุม 3D</button>
     <button class="top-btn" onclick="resetCamera(true)">มุม 2D</button>
     <button class="top-btn" onclick="toggleLabels()" id="lblToggleBtn">🏷️ ป้ายชื่อ: เปิด</button>
+    <button class="top-btn" onclick="toggleCalibratorMode()" id="calToggleBtn">🎯 จัดตำแหน่งขา</button>
     <button class="top-btn" onclick="takeSnapshot()">📷 ถ่ายภาพ</button>
     <button class="top-btn" onclick="exportCircuitJson()">💾 บันทึก</button>
     <button class="top-btn" onclick="document.getElementById('importJsonInput').click()">📂 เปิดไฟล์</button>
@@ -112,7 +128,7 @@
   </div>
 
   <div class="viewport-wrap" id="viewportWrap">
-    <div class="hud-hint" id="hudHint">คลิกอุปกรณ์เพื่อปรับค่า • ชี้ขาพินแล้วคลิกเพื่อต่อสายไฟ • คลิกเส้นสายไฟเพื่อลบ/เปลี่ยนสี</div>
+    <div class="hud-hint" id="hudHint">คลิกอุปกรณ์เพื่อปรับค่า • คลิกวงแหวนสีทองที่ขาพินเพื่อต่อสายไฟ • คลิกเส้นสายไฟเพื่อลบ/เปลี่ยนสี</div>
     <div id="labelsLayer"></div>
     <div id="pinTooltip"></div>
 
@@ -128,6 +144,7 @@
       </div>
       <div class="inspector-sub" id="inspDesc">คำอธิบาย</div>
       <div id="inspBody"></div>
+      <div id="inspCalibrator"></div>
       <button class="zoom-focus-btn" onclick="zoomToSelected()">🔍 ซูมไปที่อุปกรณ์นี้</button>
       <div class="pin-list-mini" id="inspPins"></div>
     </div>
@@ -141,6 +158,7 @@
       <button class="tool-btn" onclick="flipSelected()">Flip</button>
       <button class="tool-btn danger" onclick="deleteSelected()">ลบ</button>
       <button class="tool-btn danger" onclick="clearAllWires()">ล้างสายทั้งหมด</button>
+      <button class="tool-btn copy-bar" id="barCopyJsBtn" style="display:none;" onclick="copyCalibratedPinsJs()">📋 คัดลอก JS</button>
       <span style="width:1px; height:15px; background:#475569;"></span>
       <div id="wireColors" style="display:flex; gap:4px; align-items:center;"></div>
     </div>
@@ -249,9 +267,10 @@ const gridHelper = new THREE.GridHelper(40, 40, 0x94a3b8, 0xe2e8f0);
 gridHelper.position.y = 0.01;
 scene.add(gridHelper);
 
-const DEFAULT_HINT_TEXT = 'คลิกอุปกรณ์เพื่อปรับค่า • ชี้ขาพินแล้วคลิกเพื่อต่อสายไฟ • คลิกเส้นสายไฟเพื่อลบ/เปลี่ยนสี';
+const DEFAULT_HINT_TEXT = 'คลิกอุปกรณ์เพื่อปรับค่า • คลิกวงแหวนสีทองที่ขาพินเพื่อต่อสายไฟ • คลิกเส้นสายไฟเพื่อลบ/เปลี่ยนสี';
 let placedParts = [], wires = [], selectedPart = null, selectedWire = null, pendingPin = null, previewWireMesh = null;
-let currentWireColor = '#ef4444', showLabels = true, undoStack = [], isSimulating = false, simTimeout = null;
+let currentWireColor = '#ef4444', showLabels = true, calibratorMode = false, calTargetIdx = 'all';
+let undoStack = [], isSimulating = false, simTimeout = null;
 
 const WIRE_PALETTE = [
   { name: 'แดง (VCC)', hex: '#ef4444' },
@@ -314,9 +333,45 @@ function initUI() {
   });
 }
 
+// สร้างหมุดวงแหวนสีทองมองเห็นได้ชัดเจนบนตัวอุปกรณ์ทุกชิ้น
+function createVisiblePinMarker(uid, typeId, specName, p, pinIdx) {
+  const hitMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.0, depthWrite: false })
+  );
+  hitMesh.position.set(p.x, p.y, p.z);
+
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.016, 10, 20), ringMat);
+  ring.rotation.x = Math.PI / 2;
+
+  const hole = new THREE.Mesh(
+    new THREE.CircleGeometry(0.04, 16),
+    new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide })
+  );
+  hole.rotation.x = -Math.PI / 2;
+  hole.position.y = 0.002;
+
+  hitMesh.add(ring, hole);
+  hitMesh.userData = {
+    isPin: true,
+    partUid: uid,
+    typeId: typeId,
+    pinIdx: pinIdx,
+    pinId: p.id,
+    pinLabel: specName + ' • ' + p.label,
+    ringMat: ringMat
+  };
+  return hitMesh;
+}
+
 function spawnComponent(typeId, customPos, customRotY, customScaleX, customProps) {
   const spec = window.LAB_COMPONENTS && window.LAB_COMPONENTS[typeId];
   if (!spec) return null;
+
+  if (!spec._origPins) {
+    spec._origPins = JSON.parse(JSON.stringify(spec.pins));
+  }
 
   const group = spec.buildMesh();
   const uid = typeId + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
@@ -332,13 +387,8 @@ function spawnComponent(typeId, customPos, customRotY, customScaleX, customProps
   if (customScaleX) group.scale.x = customScaleX;
 
   const pinMeshes = [];
-  spec.pins.forEach(p => {
-    const pinMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.10, 14, 14),
-      new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.0 })
-    );
-    pinMesh.position.set(p.x, p.y, p.z);
-    pinMesh.userData = { isPin: true, partUid: uid, typeId, pinId: p.id, pinLabel: spec.name + ' • ' + p.label };
+  spec.pins.forEach((p, idx) => {
+    const pinMesh = createVisiblePinMarker(uid, typeId, spec.name, p, idx);
     group.add(pinMesh);
     pinMeshes.push(pinMesh);
   });
@@ -363,13 +413,238 @@ function spawnComponent(typeId, customPos, customRotY, customScaleX, customProps
 function selectPart(record) {
   selectedPart = record;
   selectedWire = null;
+  calTargetIdx = 'all';
   const lbl = document.getElementById('selectedLabel');
-  if (!record) { lbl.textContent = 'ยังไม่ได้เลือก'; closeInspector(); return; }
+  const barCopyBtn = document.getElementById('barCopyJsBtn');
+  if (!record) {
+    lbl.textContent = 'ยังไม่ได้เลือก';
+    barCopyBtn.style.display = 'none';
+    refreshAllPinRingColors();
+    closeInspector();
+    return;
+  }
   lbl.textContent = 'เลือก: ' + window.LAB_COMPONENTS[record.typeId].name;
+  barCopyBtn.style.display = calibratorMode ? 'inline-block' : 'none';
+  refreshAllPinRingColors();
   openInspector(record);
 }
 
 function closeInspector() { document.getElementById('inspectorCard').style.display = 'none'; }
+
+function toggleCalibratorMode() {
+  calibratorMode = !calibratorMode;
+  const btn = document.getElementById('calToggleBtn');
+  const barCopyBtn = document.getElementById('barCopyJsBtn');
+  btn.classList.toggle('active-mode', calibratorMode);
+  btn.textContent = calibratorMode ? '🎯 จัดตำแหน่งขา: เปิด' : '🎯 จัดตำแหน่งขา';
+  barCopyBtn.style.display = (calibratorMode && selectedPart) ? 'inline-block' : 'none';
+  refreshAllPinRingColors();
+  if (selectedPart) openInspector(selectedPart);
+}
+
+function refreshAllPinRingColors() {
+  placedParts.forEach(part => {
+    part.pinMeshes.forEach((pm, idx) => {
+      if (pm === pendingPin) {
+        pm.userData.ringMat.color.setHex(0xef4444);
+        pm.scale.setScalar(1.35);
+      } else if (calibratorMode && selectedPart === part && calTargetIdx !== 'all' && Number(calTargetIdx) === idx) {
+        pm.userData.ringMat.color.setHex(0x06b6d4);
+        pm.scale.setScalar(1.45);
+      } else {
+        pm.userData.ringMat.color.setHex(0xf59e0b);
+        pm.scale.setScalar(1.0);
+      }
+    });
+  });
+}
+
+function syncPinMeshesFromSpec(typeId) {
+  const spec = window.LAB_COMPONENTS[typeId];
+  if (!spec) return;
+  placedParts.filter(p => p.typeId === typeId).forEach(part => {
+    spec.pins.forEach((p, idx) => {
+      if (part.pinMeshes[idx]) {
+        part.pinMeshes[idx].position.set(p.x, p.y, p.z);
+      }
+    });
+  });
+  rebuildAllWires();
+  refreshAllPinRingColors();
+  if (selectedPart && selectedPart.typeId === typeId) {
+    renderCalibratorUI(selectedPart);
+  }
+}
+
+function nudgePins(axis, delta) {
+  if (!selectedPart) return;
+  const spec = window.LAB_COMPONENTS[selectedPart.typeId];
+  spec.pins.forEach((p, idx) => {
+    if (calTargetIdx === 'all' || Number(calTargetIdx) === idx) {
+      p[axis] = Math.round((p[axis] + delta) * 1000) / 1000;
+    }
+  });
+  syncPinMeshesFromSpec(selectedPart.typeId);
+}
+
+function scalePinsAxis(axis, factor) {
+  if (!selectedPart) return;
+  const spec = window.LAB_COMPONENTS[selectedPart.typeId];
+  const avg = spec.pins.reduce((acc, p) => acc + p[axis], 0) / (spec.pins.length || 1);
+  spec.pins.forEach(p => {
+    p[axis] = Math.round((avg + (p[axis] - avg) * factor) * 1000) / 1000;
+  });
+  syncPinMeshesFromSpec(selectedPart.typeId);
+}
+
+function distributePinsLinear() {
+  if (!selectedPart) return;
+  const spec = window.LAB_COMPONENTS[selectedPart.typeId];
+  const iStart = parseInt(document.getElementById('calStartIdx').value, 10);
+  const iEnd = parseInt(document.getElementById('calEndIdx').value, 10);
+  if (isNaN(iStart) || isNaN(iEnd) || iStart === iEnd) return;
+  const lo = Math.min(iStart, iEnd), hi = Math.max(iStart, iEnd);
+  const pA = spec.pins[lo], pB = spec.pins[hi];
+  const steps = hi - lo;
+  for (let k = 0; k <= steps; k++) {
+    const t = k / steps;
+    spec.pins[lo + k].x = Math.round((pA.x + (pB.x - pA.x) * t) * 1000) / 1000;
+    spec.pins[lo + k].y = Math.round((pA.y + (pB.y - pA.y) * t) * 1000) / 1000;
+    spec.pins[lo + k].z = Math.round((pA.z + (pB.z - pA.z) * t) * 1000) / 1000;
+  }
+  syncPinMeshesFromSpec(selectedPart.typeId);
+}
+
+function setSinglePinCoord(axis, val) {
+  if (!selectedPart || calTargetIdx === 'all') return;
+  const spec = window.LAB_COMPONENTS[selectedPart.typeId];
+  const p = spec.pins[Number(calTargetIdx)];
+  if (!p) return;
+  p[axis] = Math.round((parseFloat(val) || 0) * 1000) / 1000;
+  syncPinMeshesFromSpec(selectedPart.typeId);
+}
+
+function resetCalibratedPins() {
+  if (!selectedPart) return;
+  const spec = window.LAB_COMPONENTS[selectedPart.typeId];
+  if (spec._origPins) {
+    spec.pins = JSON.parse(JSON.stringify(spec._origPins));
+    syncPinMeshesFromSpec(selectedPart.typeId);
+  }
+}
+
+function copyCalibratedPinsJs() {
+  if (!selectedPart) return;
+  const spec = window.LAB_COMPONENTS[selectedPart.typeId];
+  const lines = spec.pins.map(p => {
+    const vPart = p.voltage !== undefined ? `, voltage: ${p.voltage}` : '';
+    return `      { id: '${p.id}', label: '${p.label}', x: ${Number(p.x.toFixed(3))}, y: ${Number(p.y.toFixed(3))}, z: ${Number(p.z.toFixed(3))}${vPart} }`;
+  });
+  const codeText = `    pins: [\n${lines.join(',\n')}\n    ]`;
+
+  const showCopiedMsg = () => {
+    const hint = document.getElementById('hudHint');
+    hint.textContent = `✅ คัดลอกโค้ด pins ของ "${spec.name}" แล้ว! นำไปวางทับใน js/lab-components.js ได้เลย`;
+    setTimeout(() => { if (!pendingPin) hint.textContent = DEFAULT_HINT_TEXT; }, 4000);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(codeText).then(showCopiedMsg).catch(() => fallbackCopyText(codeText, showCopiedMsg));
+  } else {
+    fallbackCopyText(codeText, showCopiedMsg);
+  }
+}
+
+function fallbackCopyText(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); if (cb) cb(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function renderCalibratorUI(record) {
+  const container = document.getElementById('inspCalibrator');
+  if (!calibratorMode || !record) {
+    container.innerHTML = '';
+    return;
+  }
+  const spec = window.LAB_COMPONENTS[record.typeId];
+  const pinOptions = `<option value="all"${calTargetIdx === 'all' ? ' selected' : ''}>ทุกขาพร้อมกัน (${spec.pins.length} ขา)</option>` +
+    spec.pins.map((p, i) => `<option value="${i}"${String(calTargetIdx) === String(i) ? ' selected' : ''}>ขา #${i + 1}: ${p.label} (${p.x}, ${p.y}, ${p.z})</option>`).join('');
+
+  let singleInputsHtml = '';
+  if (calTargetIdx !== 'all' && spec.pins[Number(calTargetIdx)]) {
+    const sp = spec.pins[Number(calTargetIdx)];
+    singleInputsHtml = `
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; margin:0.35rem 0;">
+        <div><span style="font-size:0.65rem;color:#7c2d12;">X</span><input type="number" step="0.02" value="${sp.x}" onchange="setSinglePinCoord('x', this.value)" style="width:100%;padding:2px 4px;border:1px solid #fb923c;border-radius:4px;font-size:0.74rem;"></div>
+        <div><span style="font-size:0.65rem;color:#7c2d12;">Y</span><input type="number" step="0.02" value="${sp.y}" onchange="setSinglePinCoord('y', this.value)" style="width:100%;padding:2px 4px;border:1px solid #fb923c;border-radius:4px;font-size:0.74rem;"></div>
+        <div><span style="font-size:0.65rem;color:#7c2d12;">Z</span><input type="number" step="0.02" value="${sp.z}" onchange="setSinglePinCoord('z', this.value)" style="width:100%;padding:2px 4px;border:1px solid #fb923c;border-radius:4px;font-size:0.74rem;"></div>
+      </div>`;
+  }
+
+  const endDefault = Math.max(0, spec.pins.length - 1);
+  container.innerHTML = `
+    <div class="cal-box">
+      <div class="cal-title"><span>🎯 จัดตำแหน่งขาพิน (Calibrator)</span><span>${spec.id}</span></div>
+      <div class="prop-row" style="margin-bottom:0.35rem;">
+        <select onchange="calTargetIdx=this.value; refreshAllPinRingColors(); renderCalibratorUI(selectedPart);" style="border-color:#f97316;font-size:0.73rem;padding:0.25rem;">
+          ${pinOptions}
+        </select>
+      </div>
+      ${singleInputsHtml}
+      <div class="cal-grid">
+        <span>แกน X</span>
+        <div class="nudge-row">
+          <button class="nudge-btn" onclick="nudgePins('x', -0.05)">-0.05</button>
+          <button class="nudge-btn" onclick="nudgePins('x', -0.01)">-0.01</button>
+          <button class="nudge-btn" onclick="nudgePins('x', 0.01)">+0.01</button>
+          <button class="nudge-btn" onclick="nudgePins('x', 0.05)">+0.05</button>
+        </div>
+        <span>แกน Y</span>
+        <div class="nudge-row">
+          <button class="nudge-btn" onclick="nudgePins('y', -0.05)">-0.05</button>
+          <button class="nudge-btn" onclick="nudgePins('y', -0.01)">-0.01</button>
+          <button class="nudge-btn" onclick="nudgePins('y', 0.01)">+0.01</button>
+          <button class="nudge-btn" onclick="nudgePins('y', 0.05)">+0.05</button>
+        </div>
+        <span>แกน Z</span>
+        <div class="nudge-row">
+          <button class="nudge-btn" onclick="nudgePins('z', -0.05)">-0.05</button>
+          <button class="nudge-btn" onclick="nudgePins('z', -0.01)">-0.01</button>
+          <button class="nudge-btn" onclick="nudgePins('z', 0.01)">+0.01</button>
+          <button class="nudge-btn" onclick="nudgePins('z', 0.05)">+0.05</button>
+        </div>
+        <span>ขยาย</span>
+        <div class="nudge-row">
+          <button class="nudge-btn" onclick="scalePinsAxis('x', 0.96)">X แคบ</button>
+          <button class="nudge-btn" onclick="scalePinsAxis('x', 1.04)">X กว้าง</button>
+          <button class="nudge-btn" onclick="scalePinsAxis('z', 0.96)">Z ถี่</button>
+          <button class="nudge-btn" onclick="scalePinsAxis('z', 1.04)">Z ห่าง</button>
+        </div>
+      </div>
+      ${spec.pins.length >= 3 ? `
+      <div style="display:flex;gap:3px;align-items:center;margin-top:0.35rem;font-size:0.68rem;">
+        <span>เรียงตรง:</span>
+        <select id="calStartIdx" style="padding:2px;border-radius:4px;border:1px solid #fdba74;font-size:0.68rem;">
+          ${spec.pins.map((p, i) => `<option value="${i}"${i === 0 ? ' selected' : ''}>#${i + 1} ${p.id}</option>`).join('')}
+        </select>
+        <span>→</span>
+        <select id="calEndIdx" style="padding:2px;border-radius:4px;border:1px solid #fdba74;font-size:0.68rem;">
+          ${spec.pins.map((p, i) => `<option value="${i}"${i === endDefault ? ' selected' : ''}>#${i + 1} ${p.id}</option>`).join('')}
+        </select>
+        <button class="nudge-btn" style="padding:2px 5px;" onclick="distributePinsLinear()">จัดแถว</button>
+      </div>` : ''}
+      <div class="cal-actions">
+        <button class="copy-js-btn" onclick="copyCalibratedPinsJs()">📋 คัดลอก JS</button>
+        <button class="reset-pin-btn" onclick="resetCalibratedPins()">↺ คืนค่า</button>
+      </div>
+    </div>`;
+}
 
 function openInspector(record) {
   const spec = window.LAB_COMPONENTS[record.typeId];
@@ -419,6 +694,7 @@ function openInspector(record) {
   readout.id = 'inspReadout';
   body.appendChild(readout);
   updateInspectorReadout(record);
+  renderCalibratorUI(record);
 
   document.getElementById('inspPins').innerHTML = spec.pins.map(p => '<div><span>• ' + p.label + '</span><span>' + (p.voltage !== undefined ? p.voltage.toFixed(2) + ' V' : 'I/O') + '</span></div>').join('');
   document.getElementById('inspectorCard').style.display = 'block';
@@ -489,8 +765,9 @@ function clearAllWires() {
 }
 
 function cancelPendingPin() {
-  if (pendingPin) { pendingPin.material.color.setHex(0xf97316); pendingPin.material.opacity = 0.0; pendingPin = null; }
+  if (pendingPin) { pendingPin = null; }
   if (previewWireMesh) { scene.remove(previewWireMesh); previewWireMesh = null; }
+  refreshAllPinRingColors();
   document.getElementById('hudHint').textContent = DEFAULT_HINT_TEXT;
 }
 
@@ -568,13 +845,15 @@ renderer.domElement.addEventListener('pointermove', e => {
     }
   }
   const allPins = placedParts.flatMap(p => p.pinMeshes);
-  const hits = raycaster.intersectObjects(allPins);
+  const hits = raycaster.intersectObjects(allPins, false);
   if (hoveredPin && (!hits.length || hits[0].object !== hoveredPin)) {
-    if (hoveredPin !== pendingPin) hoveredPin.material.opacity = 0.0;
-    hoveredPin.scale.setScalar(1); hoveredPin = null;
+    hoveredPin = null;
+    refreshAllPinRingColors();
   }
   if (hits.length > 0) {
-    hoveredPin = hits[0].object; hoveredPin.material.opacity = 0.95; hoveredPin.scale.setScalar(1.3);
+    hoveredPin = hits[0].object;
+    hoveredPin.userData.ringMat.color.setHex(0x22c55e);
+    hoveredPin.scale.setScalar(1.35);
     tooltip.style.display = 'block'; tooltip.style.left = (e.offsetX + 14) + 'px'; tooltip.style.top = (e.offsetY - 12) + 'px';
     tooltip.textContent = hoveredPin.userData.pinLabel; renderer.domElement.style.cursor = 'pointer';
   } else { tooltip.style.display = 'none'; renderer.domElement.style.cursor = 'grab'; }
@@ -582,11 +861,19 @@ renderer.domElement.addEventListener('pointermove', e => {
 
 renderer.domElement.addEventListener('pointerdown', e => {
   updateMouse(e); raycaster.setFromCamera(mouse, camera);
-  const pinHits = raycaster.intersectObjects(placedParts.flatMap(p => p.pinMeshes));
+  const pinHits = raycaster.intersectObjects(placedParts.flatMap(p => p.pinMeshes), false);
   if (pinHits.length > 0) {
     const clickedPin = pinHits[0].object;
+    // ถ้าเปิดโหมดจัดตำแหน่งขาอยู่ และกดคลิกที่ขาของอุปกรณ์ที่เลือกอยู่ ให้เลือกขานั้นมาปรับค่าทันที
+    if (calibratorMode && selectedPart && clickedPin.userData.partUid === selectedPart.uid && !pendingPin) {
+      calTargetIdx = String(clickedPin.userData.pinIdx);
+      refreshAllPinRingColors();
+      renderCalibratorUI(selectedPart);
+      return;
+    }
     if (!pendingPin) {
-      pendingPin = clickedPin; clickedPin.material.color.setHex(0xef4444); clickedPin.material.opacity = 1.0;
+      pendingPin = clickedPin;
+      refreshAllPinRingColors();
       document.getElementById('hudHint').textContent = 'ต้นทาง: ' + clickedPin.userData.pinLabel + ' → คลิกขาปลายทาง (กด Esc เพื่อยกเลิก)';
     } else {
       if (pendingPin !== clickedPin) {
@@ -651,7 +938,6 @@ function computeMultimeterValue(dmm) {
   const mode = (dmm && dmm.props && dmm.props.mode) || 'DCV';
   if (mode === 'OFF') return '';
 
-  // 1. ย่านวัดความต้านทาน (Ω) และความต่อเนื่อง (continuity)
   if (mode.startsWith('Ω') || mode.startsWith('continuity')) {
     const resistors = placedParts.filter(p => p.typeId === 'resistor');
     for (let i = 0; i < resistors.length; i++) {
@@ -661,11 +947,16 @@ function computeMultimeterValue(dmm) {
         return mode.startsWith('continuity') ? (res.props.resistance <= 50 ? '0.0 Ω 🔔' : 'OL') : (res.props.resistance + ' Ω');
       }
     }
+    if (mode.startsWith('continuity')) {
+      const diodes = placedParts.filter(p => p.typeId === 'diode');
+      for (let i = 0; i < diodes.length; i++) {
+        if (arePartPinsConnected(dmm.uid, 'VPLUS', diodes[i].uid, 'A') && arePartPinsConnected(dmm.uid, 'COM', diodes[i].uid, 'K')) return '0.62 V 🔔';
+      }
+    }
     if (arePartPinsConnected(dmm.uid, 'VPLUS', dmm.uid, 'COM')) return mode.startsWith('continuity') ? '0.0 Ω 🔔' : '0.0 Ω';
     return 'OL';
   }
 
-  // 2. ย่านวัดความจุไฟฟ้า (µF)
   if (mode.startsWith('µF')) {
     const caps = placedParts.filter(p => p.typeId === 'capacitor');
     for (let i = 0; i < caps.length; i++) {
@@ -678,12 +969,24 @@ function computeMultimeterValue(dmm) {
     return '0.00 µF';
   }
 
-  // 3. ย่านวัดกระแสไฟฟ้า (DCA / ACA)
   if (mode.startsWith('DCA') || mode.startsWith('ACA')) {
+    const resistors = placedParts.filter(p => p.typeId === 'resistor');
+    const boards = placedParts.filter(p => ['esp32', 'uno', 'nano', 'mega', 'nodemcu'].includes(p.typeId) && p.props.powerOn);
+    for (let b = 0; b < boards.length; b++) {
+      for (let r = 0; r < resistors.length; r++) {
+        const res = resistors[r];
+        const vSrc = arePartPinsConnected(dmm.uid, 'VPLUS', boards[b].uid, '3V3') ? 3.3 :
+                     (arePartPinsConnected(dmm.uid, 'VPLUS', boards[b].uid, '5V') || arePartPinsConnected(dmm.uid, 'VPLUS', boards[b].uid, 'VIN') ? 5.0 : 0);
+        if (vSrc > 0 && ((arePartPinsConnected(dmm.uid, 'COM', res.uid, 'R1') && arePartPinsConnected(res.uid, 'R2', boards[b].uid, 'GND')) ||
+                         (arePartPinsConnected(dmm.uid, 'COM', res.uid, 'R2') && arePartPinsConnected(res.uid, 'R1', boards[b].uid, 'GND')))) {
+          const amps = vSrc / Math.max(1, res.props.resistance || 220);
+          return amps < 1 ? (amps * 1000).toFixed(1) + ' mA' : amps.toFixed(2) + ' A';
+        }
+      }
+    }
     return '0.00 A';
   }
 
-  // 4. ย่านวัดแรงดันไฟสลับ (ACV)
   if (mode.startsWith('ACV')) {
     const psuAcs = placedParts.filter(p => p.typeId === 'psu-ac');
     for (let i = 0; i < psuAcs.length; i++) {
@@ -697,7 +1000,6 @@ function computeMultimeterValue(dmm) {
     return '0.0 V~';
   }
 
-  // 5. ย่านวัดแรงดันไฟตรง (DCV)
   const boardTypes = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
   const boards = placedParts.filter(p => boardTypes.includes(p.typeId) && p.props.powerOn);
   for (let i = 0; i < boards.length; i++) {
@@ -761,7 +1063,6 @@ function setLedVisualState(pinNum, isHigh) {
   const boardTypes = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
   const boards = placedParts.filter(p => boardTypes.includes(p.typeId) && p.props.powerOn);
 
-  // ไฟ LED บนบอร์ด (ESP32 D2 / Uno D13)
   boards.forEach(b => {
     if (b.group.userData.onboardLedMat && (pinNum === 2 || pinNum === 13)) {
       b.group.userData.onboardLedMat.emissive.setHex(isHigh ? 0x3b82f6 : 0x000000);
@@ -769,7 +1070,6 @@ function setLedVisualState(pinNum, isHigh) {
     }
   });
 
-  // หลอด LED ภายนอกที่ต่อสายถูกต้อง
   placedParts.filter(p => p.typeId === 'led' || p.typeId === 'led-5mm').forEach(led => {
     let connected = false;
     boards.forEach(b => {
