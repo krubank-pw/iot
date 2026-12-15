@@ -333,6 +333,76 @@ function initUI() {
   });
 }
 
+// ยกระดับหลอด LED บนบอร์ดให้ลอยเหนือผิวบอร์ด .glb พอดี พร้อมแสง Halo และ PointLight
+function enhanceOnboardLed(group, typeId) {
+  const mat = group.userData && group.userData.onboardLedMat;
+  if (!mat) return;
+
+  const isBlueBoard = (typeId === 'esp32' || typeId === 'nodemcu');
+  const offHex = isBlueBoard ? 0x1e3a8a : 0x78350f;
+  const onHex = isBlueBoard ? 0x38bdf8 : 0xfbbf24;
+
+  mat.color.setHex(offHex);
+  mat.emissive.setHex(0x000000);
+  mat.roughness = 0.25;
+
+  let ledMesh = group.children.find(c => c.isMesh && c.material === mat);
+  if (!ledMesh) {
+    ledMesh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.14), mat);
+    group.add(ledMesh);
+  }
+
+  // ยกความสูงเริ่มต้นให้อยู่เหนือแผ่น PCB ไม่จมใต้โมเดล
+  ledMesh.position.y = Math.max(ledMesh.position.y, 0.56);
+
+  // เพิ่มรัศมีแสงเรืองรอง (Halo) และ PointLight ติดกับตัวหลอด LED บนบอร์ด
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: onHex,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), haloMat);
+  ledMesh.add(halo);
+
+  const ptLight = new THREE.PointLight(onHex, 0, 3.2);
+  ptLight.position.set(0, 0.22, 0);
+  ledMesh.add(ptLight);
+
+  group.userData.onboardLedSpec = {
+    mesh: ledMesh,
+    mat: mat,
+    haloMat: haloMat,
+    ptLight: ptLight,
+    offHex: offHex,
+    onHex: onHex,
+    snapped: false
+  };
+}
+
+// ตรวจจับผิวบนสุดของโมเดล .glb เมื่อโหลดเสร็จ เพื่อให้หลอด LED บนบอร์ดวางแนบผิวพอดี
+function snapOnboardLedToSurface(record) {
+  const spec = record && record.group && record.group.userData && record.group.userData.onboardLedSpec;
+  const loadedModel = record && record.group && record.group.userData && record.group.userData.loadedModel;
+  if (!spec || !loadedModel || spec.snapped) return;
+
+  spec.snapped = true;
+  record.group.updateMatrixWorld(true);
+  const worldPos = new THREE.Vector3();
+  spec.mesh.getWorldPosition(worldPos);
+
+  const downRay = new THREE.Raycaster(
+    new THREE.Vector3(worldPos.x, 5.0, worldPos.z),
+    new THREE.Vector3(0, -1, 0)
+  );
+  const hits = downRay.intersectObject(loadedModel, true);
+  if (hits.length > 0) {
+    const localHit = record.group.worldToLocal(hits[0].point.clone());
+    spec.mesh.position.y = localHit.y + 0.035;
+  }
+}
+
 // สร้างหมุดวงแหวนสีทองมองเห็นได้ชัดเจนบนตัวอุปกรณ์ทุกชิ้น
 function createVisiblePinMarker(uid, typeId, specName, p, pinIdx) {
   const hitMesh = new THREE.Mesh(
@@ -377,6 +447,9 @@ function spawnComponent(typeId, customPos, customRotY, customScaleX, customProps
   const uid = typeId + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
   group.userData.uid = uid;
   group.userData.typeId = typeId;
+
+  // เตรียมหลอด LED บนบอร์ดให้พร้อมเปล่งแสงได้ชัดเจน
+  enhanceOnboardLed(group, typeId);
 
   if (customPos) group.position.set(customPos.x, 0, customPos.z);
   else {
@@ -682,6 +755,9 @@ function openInspector(record) {
       row.innerHTML = '<label class="prop-check"><input type="checkbox"' + (record.props[field.key] ? ' checked' : '') + '> ' + field.label + '</label>';
       row.querySelector('input').onchange = e => {
         record.props[field.key] = e.target.checked;
+        if (field.key === 'powerOn' && !e.target.checked) {
+          setBoardOnboardLed(record, false);
+        }
         updateInspectorReadout(record);
         placedParts.filter(p => p.typeId === 'multimeter').forEach(updateInspectorReadout);
       };
@@ -864,7 +940,6 @@ renderer.domElement.addEventListener('pointerdown', e => {
   const pinHits = raycaster.intersectObjects(placedParts.flatMap(p => p.pinMeshes), false);
   if (pinHits.length > 0) {
     const clickedPin = pinHits[0].object;
-    // ถ้าเปิดโหมดจัดตำแหน่งขาอยู่ และกดคลิกที่ขาของอุปกรณ์ที่เลือกอยู่ ให้เลือกขานั้นมาปรับค่าทันที
     if (calibratorMode && selectedPart && clickedPin.userData.partUid === selectedPart.uid && !pendingPin) {
       calTargetIdx = String(clickedPin.userData.pinIdx);
       refreshAllPinRingColors();
@@ -1048,7 +1123,7 @@ function applyCodePreset(key) {
 }
 
 function resetEditorCode() {
-  document.getElementById('codeEditor').value = 'void setup() {\n  Serial.begin(115200);\n  pinMode(2, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(2, HIGH);\n  delay(1000);\n  digitalWrite(2, LOW);\n  delay(1000);\n}';
+  document.getElementById('codeEditor').value = '#define LED_PIN 2\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED_PIN, HIGH);\n  Serial.println("LED: ON");\n  delay(1000);\n  digitalWrite(LED_PIN, LOW);\n  Serial.println("LED: OFF");\n  delay(1000);\n}';
   updateLineNumbers();
 }
 
@@ -1058,35 +1133,62 @@ function downloadInoFile() {
   a.download = 'iot_lab_sketch.ino'; a.click();
 }
 
+// ควบคุมการเปิด-ปิดไฟ LED บนตัวบอร์ด 3D
+function setBoardOnboardLed(boardRecord, isHigh) {
+  const spec = boardRecord && boardRecord.group && boardRecord.group.userData && boardRecord.group.userData.onboardLedSpec;
+  if (!spec) return;
+  const active = Boolean(isHigh && boardRecord.props && boardRecord.props.powerOn);
+  spec.mat.color.setHex(active ? 0xffffff : spec.offHex);
+  spec.mat.emissive.setHex(active ? spec.onHex : 0x000000);
+  spec.mat.emissiveIntensity = active ? 3.2 : 0;
+  spec.haloMat.opacity = active ? 0.72 : 0.0;
+  spec.ptLight.intensity = active ? 2.2 : 0;
+}
+
+function isPartPinConnectedToResistorThen(partUid, partPin, targetUid, targetPin) {
+  const resistors = placedParts.filter(r => r.typeId === 'resistor');
+  for (let i = 0; i < resistors.length; i++) {
+    const res = resistors[i];
+    if ((arePartPinsConnected(partUid, partPin, res.uid, 'R1') && arePartPinsConnected(res.uid, 'R2', targetUid, targetPin)) ||
+        (arePartPinsConnected(partUid, partPin, res.uid, 'R2') && arePartPinsConnected(res.uid, 'R1', targetUid, targetPin))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function setLedVisualState(pinNum, isHigh) {
   const pinName = 'D' + pinNum;
   const boardTypes = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
   const boards = placedParts.filter(p => boardTypes.includes(p.typeId) && p.props.powerOn);
 
+  // 1. อัปเดตไฟ LED บนตัวบอร์ด (ESP32/NodeMCU ใช้ D2, Uno/Nano/Mega ใช้ D13)
   boards.forEach(b => {
-    if (b.group.userData.onboardLedMat && (pinNum === 2 || pinNum === 13)) {
-      b.group.userData.onboardLedMat.emissive.setHex(isHigh ? 0x3b82f6 : 0x000000);
-      b.group.userData.onboardLedMat.emissiveIntensity = isHigh ? 2.2 : 0;
+    const isEspFamily = (b.typeId === 'esp32' || b.typeId === 'nodemcu');
+    const matchOnboard = isEspFamily ? (pinNum === 2) : (pinNum === 13 || pinNum === 2);
+    if (matchOnboard) {
+      setBoardOnboardLed(b, isHigh);
     }
   });
 
+  // 2. อัปเดตหลอด LED ภายนอกที่ต่อสายกับขา GPIO นั้น (รองรับตัวต้านทานทั้งฝั่ง Anode และ Cathode)
   placedParts.filter(p => p.typeId === 'led' || p.typeId === 'led-5mm').forEach(led => {
     let connected = false;
     boards.forEach(b => {
-      if (arePartPinsConnected(b.uid, pinName, led.uid, 'ANODE') && arePartPinsConnected(b.uid, 'GND', led.uid, 'CATHODE')) connected = true;
-      placedParts.filter(r => r.typeId === 'resistor').forEach(res => {
-        if ((arePartPinsConnected(b.uid, pinName, res.uid, 'R1') && arePartPinsConnected(res.uid, 'R2', led.uid, 'ANODE')) ||
-            (arePartPinsConnected(b.uid, pinName, res.uid, 'R2') && arePartPinsConnected(res.uid, 'R1', led.uid, 'ANODE'))) {
-          if (arePartPinsConnected(b.uid, 'GND', led.uid, 'CATHODE')) connected = true;
-        }
-      });
+      const anodeOk = arePartPinsConnected(b.uid, pinName, led.uid, 'ANODE') ||
+                      isPartPinConnectedToResistorThen(b.uid, pinName, led.uid, 'ANODE');
+      const cathodeOk = arePartPinsConnected(led.uid, 'CATHODE', b.uid, 'GND') ||
+                        isPartPinConnectedToResistorThen(led.uid, 'CATHODE', b.uid, 'GND');
+      if (anodeOk && cathodeOk) connected = true;
     });
+
     if (led.group.userData.glowMat) {
       const colMap = { 'แดง (Red)': 0xef4444, 'เขียว (Green)': 0x22c55e, 'เหลือง (Yellow)': 0xeab308, 'น้ำเงิน (Blue)': 0x3b82f6, 'ขาว (White)': 0xffffff };
       const hex = colMap[led.props.colorName] || 0xef4444;
-      led.group.userData.glowMat.color.setHex(hex);
-      led.group.userData.glowMat.emissive.setHex(connected && isHigh ? hex : 0x000000);
-      led.group.userData.glowMat.emissiveIntensity = (connected && isHigh) ? 2.4 : 0;
+      const lit = Boolean(connected && isHigh);
+      led.group.userData.glowMat.color.setHex(lit ? 0xffffff : hex);
+      led.group.userData.glowMat.emissive.setHex(lit ? hex : 0x000000);
+      led.group.userData.glowMat.emissiveIntensity = lit ? 2.8 : 0;
     }
   });
 }
@@ -1100,38 +1202,147 @@ function toggleSimulation() {
     startCodeExecution();
   } else {
     btn.classList.remove('active'); btn.textContent = '▶ รันโค้ดจำลอง';
-    clearTimeout(simTimeout); setLedVisualState(2, false); setLedVisualState(13, false);
+    clearTimeout(simTimeout);
+    placedParts.forEach(p => setBoardOnboardLed(p, false));
+    setLedVisualState(2, false);
+    setLedVisualState(13, false);
     serial.innerHTML += '<span style="color:#f87171;">⏹ หยุดการทำงานแล้ว</span><br>';
   }
 }
 
+function evaluateDigitalReadPin(pinNum) {
+  const pinName = 'D' + pinNum;
+  const boardTypes = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
+  const boards = placedParts.filter(p => boardTypes.includes(p.typeId) && p.props.powerOn);
+  const buttons = placedParts.filter(p => p.typeId === 'button' || p.typeId === 'pushbutton-4p');
+
+  // ตรวจหาปุ่มกดที่ต่อสายเข้ากับขา pinName จริง
+  for (let i = 0; i < buttons.length; i++) {
+    const btn = buttons[i];
+    for (let b = 0; b < boards.length; b++) {
+      const wired = (btn.typeId === 'button')
+        ? arePartPinsConnected(boards[b].uid, pinName, btn.uid, 'SIG')
+        : (arePartPinsConnected(boards[b].uid, pinName, btn.uid, 'A1') || arePartPinsConnected(boards[b].uid, pinName, btn.uid, 'B1'));
+      if (wired) {
+        return btn.props.pressed ? 0 : 1; // Active LOW
+      }
+    }
+  }
+  // หากยังไม่ต่อสายปุ่มกด ให้จำลองจากปุ่มตัวแรกบนโต๊ะเพื่อให้ทดสอบโค้ดได้ทันที
+  if (buttons.length > 0) {
+    return buttons[0].props.pressed ? 0 : 1;
+  }
+  return 1; // HIGH (ไม่ถูกกด)
+}
+
+function evaluateAnalogReadPin(pinNum) {
+  const pinName = (pinNum >= 32) ? ('D' + pinNum) : ('A' + pinNum);
+  const boardTypes = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
+  const boards = placedParts.filter(p => boardTypes.includes(p.typeId) && p.props.powerOn);
+  const analogs = placedParts.filter(p => ['pot', 'slidepot', 'ldr', 'soil', 'gas', 'water'].includes(p.typeId));
+
+  const readVal = part => {
+    if (part.typeId === 'pot' || part.typeId === 'slidepot') return part.props.value;
+    if (part.typeId === 'ldr') return part.props.lux;
+    if (part.typeId === 'soil') return Math.round((part.props.moisture / 100) * 1023);
+    if (part.typeId === 'gas') return part.props.ppm;
+    if (part.typeId === 'water') return Math.round((part.props.level / 100) * 1023);
+    return 512;
+  };
+
+  for (let i = 0; i < analogs.length; i++) {
+    for (let b = 0; b < boards.length; b++) {
+      if (arePartPinsConnected(boards[b].uid, pinName, analogs[i].uid, 'SIG') ||
+          arePartPinsConnected(boards[b].uid, pinName, analogs[i].uid, 'AO')) {
+        return readVal(analogs[i]);
+      }
+    }
+  }
+  return analogs.length > 0 ? readVal(analogs[0]) : 512;
+}
+
 function startCodeExecution() {
   const rawCode = document.getElementById('codeEditor').value, serial = document.getElementById('serialMonitor');
-  const defines = { LED_BUILTIN: 2, HIGH: 1, LOW: 0 };
+  const hasArduinoBoard = placedParts.some(p => ['uno', 'nano', 'mega'].includes(p.typeId));
+  const defines = { LED_BUILTIN: hasArduinoBoard ? 13 : 2, HIGH: 1, LOW: 0 };
+
   rawCode.split('\n').forEach(l => {
-    const m = l.match(/^\s*#define\s+(\w+)\s+(\d+)/); if (m) defines[m[1]] = parseInt(m[2], 10);
-    const v = l.match(/^\s*(?:const\s+)?int\s+(\w+)\s*=\s*(\d+)\s*;/); if (v) defines[v[1]] = parseInt(v[2], 10);
+    const m = l.match(/^\s*#define\s+(\w+)\s+(\w+)/);
+    if (m) defines[m[1]] = defines[m[2]] !== undefined ? defines[m[2]] : (!isNaN(Number(m[2])) ? Number(m[2]) : m[2]);
+    const v = l.match(/^\s*(?:const\s+)?int\s+(\w+)\s*=\s*(\w+)\s*;/);
+    if (v) defines[v[1]] = defines[v[2]] !== undefined ? defines[v[2]] : (!isNaN(Number(v[2])) ? Number(v[2]) : v[2]);
   });
-  const resolveVal = t => { t = (t || '').trim(); return defines[t] !== undefined ? defines[t] : (!isNaN(Number(t)) ? Number(t) : 0); };
+
+  const resolveVal = t => {
+    t = (t || '').trim().replace(/^A(\d+)$/, '$1');
+    return defines[t] !== undefined ? defines[t] : (!isNaN(Number(t)) ? Number(t) : 0);
+  };
 
   const lcdPrints = [...rawCode.matchAll(/lcd\.print\s*\(\s*"([^"]*)"\s*\)/g)].map(m => m[1]);
   if (lcdPrints.length > 0) placedParts.filter(p => p.typeId === 'lcd-i2c' || p.typeId === 'oled').forEach(s => { if (s.group.userData.updateScreen) s.group.userData.updateScreen(lcdPrints[0], lcdPrints[1] || ''); });
 
   const loopMatch = rawCode.match(/void\s+loop\s*\(\s*\)\s*\{([\s\S]*)\}/);
-  const lines = (loopMatch ? loopMatch[1] : rawCode).split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//'));
+  const rawLines = (loopMatch ? loopMatch[1] : rawCode).split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//'));
   let stepIdx = 0;
+  let lastAnalogVal = 512;
+  let skipBranch = false;
 
   function execNext() {
-    if (!isSimulating || !lines.length) return;
-    const line = lines[stepIdx++ % lines.length];
-    let waitMs = 60;
+    if (!isSimulating || !rawLines.length) return;
+    const line = rawLines[stepIdx++ % rawLines.length];
+    let waitMs = 40;
+
+    // รองรับเงื่อนไข if (digitalRead(PIN) == LOW / HIGH) { ... } else { ... }
+    const ifRead = line.match(/^if\s*\(\s*digitalRead\s*\(\s*([^)]+)\s*\)\s*(==|!=)\s*(\w+)\s*\)/);
+    if (ifRead) {
+      const actual = evaluateDigitalReadPin(resolveVal(ifRead[1]));
+      const expected = resolveVal(ifRead[3]);
+      const condTrue = (ifRead[2] === '==') ? (actual === expected) : (actual !== expected);
+      skipBranch = !condTrue;
+      simTimeout = setTimeout(execNext, 10);
+      return;
+    }
+    if (/^\}?\s*else\s*\{?$/.test(line)) {
+      skipBranch = !skipBranch;
+      simTimeout = setTimeout(execNext, 10);
+      return;
+    }
+    if (line === '}') {
+      skipBranch = false;
+      simTimeout = setTimeout(execNext, 10);
+      return;
+    }
+    if (skipBranch) {
+      simTimeout = setTimeout(execNext, 5);
+      return;
+    }
+
     const dw = line.match(/digitalWrite\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)/);
-    if (dw) setLedVisualState(resolveVal(dw[1]), resolveVal(dw[2]) === 1);
-    if (line.includes('digitalRead')) { const btn = placedParts.find(p => p.typeId === 'button' || p.typeId === 'pushbutton-4p'); setLedVisualState(2, btn ? btn.props.pressed : false); }
-    if (line.includes('analogRead')) { const pot = placedParts.find(p => p.typeId === 'pot' || p.typeId === 'slidepot'); serial.innerHTML += 'Sensor Value: ' + (pot ? pot.props.value : 512) + '<br>'; serial.scrollTop = serial.scrollHeight; }
-    const sp = line.match(/Serial\.println\s*\(\s*"([^"]*)"\s*\)/);
-    if (sp && !line.includes('Button Pressed') && !line.includes('Waiting Button')) { serial.innerHTML += sp[1] + '<br>'; serial.scrollTop = serial.scrollHeight; }
-    else if (line.includes('Waiting Button')) { const btn = placedParts.find(p => p.typeId === 'button' || p.typeId === 'pushbutton-4p'); serial.innerHTML += (btn && btn.props.pressed ? 'Button Pressed -> LED ON' : 'Waiting Button...') + '<br>'; serial.scrollTop = serial.scrollHeight; }
+    if (dw) {
+      setLedVisualState(resolveVal(dw[1]), resolveVal(dw[2]) === 1);
+    }
+
+    const ar = line.match(/analogRead\s*\(\s*([^)]+)\s*\)/);
+    if (ar) {
+      lastAnalogVal = evaluateAnalogReadPin(resolveVal(ar[1]));
+    }
+
+    const spStr = line.match(/Serial\.println\s*\(\s*"([^"]*)"\s*\)/);
+    const spVar = line.match(/Serial\.println\s*\(\s*([a-zA-Z_]\w*)\s*\)/);
+    const sPrintStr = line.match(/Serial\.print\s*\(\s*"([^"]*)"\s*\)/);
+
+    if (sPrintStr) {
+      serial.innerHTML += sPrintStr[1];
+      serial.scrollTop = serial.scrollHeight;
+    }
+    if (spStr) {
+      serial.innerHTML += spStr[1] + '<br>';
+      serial.scrollTop = serial.scrollHeight;
+    } else if (spVar) {
+      serial.innerHTML += lastAnalogVal + '<br>';
+      serial.scrollTop = serial.scrollHeight;
+    }
+
     const dl = line.match(/delay\s*\(\s*(\d+)\s*\)/);
     if (dl) waitMs = Math.max(100, parseInt(dl[1], 10));
     simTimeout = setTimeout(execNext, waitMs);
@@ -1166,7 +1377,13 @@ function updateFloatingLabels() {
 }
 
 window.addEventListener('resize', () => { camera.aspect = wrap.clientWidth / wrap.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(wrap.clientWidth, wrap.clientHeight); });
-function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); updateFloatingLabels(); }
+function animate() {
+  requestAnimationFrame(animate);
+  placedParts.forEach(snapOnboardLedToSurface);
+  controls.update();
+  renderer.render(scene, camera);
+  updateFloatingLabels();
+}
 
 initUI();
 spawnComponent('esp32', { x: -2.5, z: 0 });
