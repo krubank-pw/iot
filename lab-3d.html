@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-title-th="ห้องทดลองต่อวงจร 3D — วิชา Internet of Things (IoT)" data-title-en="3D Circuit Lab — Internet of Things (IoT)">
+<html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,143 +14,113 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Anuphan', sans-serif; background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-
-  /* Top Bar */
-  .lab-topbar {
-    height: 54px; background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%);
-    border-bottom: 2px solid #f97316; display: flex; align-items: center; padding: 0 1rem; gap: 0.75rem; z-index: 20;
-  }
-  .lab-brand { font-weight: 700; font-size: 1rem; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.45rem; }
-  .lab-badge { background: #f97316; color: #fff; font-size: 0.72rem; padding: 0.15rem 0.55rem; border-radius: 999px; font-weight: 700; }
-  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
-  .top-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: #fff; padding: 0.35rem 0.85rem; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 0.82rem; font-weight: 600; transition: 0.15s; text-decoration: none; }
+  .lab-topbar { height: 52px; background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%); border-bottom: 2px solid #f97316; display: flex; align-items: center; padding: 0 1rem; gap: 0.45rem; z-index: 20; }
+  .lab-brand { font-weight: 700; font-size: 0.96rem; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.4rem; }
+  .lab-badge { background: #f97316; color: #fff; font-size: 0.68rem; padding: 0.12rem 0.5rem; border-radius: 999px; font-weight: 700; }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+  .top-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: #fff; padding: 0.3rem 0.65rem; border-radius: 7px; cursor: pointer; font-family: inherit; font-size: 0.76rem; font-weight: 600; text-decoration: none; }
   .top-btn:hover { background: #f97316; border-color: #f97316; }
-  .top-btn.run { background: #10b981; border-color: #10b981; color: #fff; }
+  .top-btn.run { background: #10b981; border-color: #10b981; }
   .top-btn.run.active { background: #ef4444; border-color: #ef4444; }
 
-  /* Workspace Grid */
-  .lab-workspace { flex: 1; display: grid; grid-template-columns: 270px 1fr 315px; height: calc(100vh - 54px); }
-
-  /* Left Palette */
+  .lab-workspace { flex: 1; display: grid; grid-template-columns: 280px 1fr 340px; height: calc(100vh - 52px); }
   .panel-left { background: #1e293b; border-right: 1px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
-  .palette-header { padding: 0.75rem 0.85rem 0.5rem; border-bottom: 1px solid #334155; }
-  .panel-title { font-size: 0.85rem; font-weight: 700; color: #fb923c; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.03em; }
-  .search-input {
-    width: 100%; background: #0f172a; border: 1px solid #475569; color: #fff;
-    padding: 0.42rem 0.65rem; border-radius: 8px; font-family: inherit; font-size: 0.8rem;
-  }
-  .search-input:focus { outline: none; border-color: #f97316; }
-  .palette-list { flex: 1; overflow-y: auto; padding: 0.5rem 0.85rem 1rem; }
-  .cat-label { font-size: 0.74rem; color: #38bdf8; margin: 0.85rem 0 0.35rem; font-weight: 700; border-bottom: 1px solid #334155; padding-bottom: 0.2rem; }
-  .comp-item {
-    background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 0.52rem 0.7rem; margin-bottom: 0.4rem;
-    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; transition: 0.15s;
-  }
+  .palette-header { padding: 0.65rem 0.8rem 0.45rem; border-bottom: 1px solid #334155; }
+  .panel-title { font-size: 0.8rem; font-weight: 700; color: #fb923c; margin-bottom: 0.4rem; text-transform: uppercase; }
+  .search-input { width: 100%; background: #0f172a; border: 1px solid #475569; color: #fff; padding: 0.38rem 0.6rem; border-radius: 7px; font-family: inherit; font-size: 0.78rem; }
+  .palette-list { flex: 1; overflow-y: auto; padding: 0.4rem 0.75rem 1rem; }
+  .cat-label { font-size: 0.72rem; color: #38bdf8; margin: 0.75rem 0 0.3rem; font-weight: 700; border-bottom: 1px solid #334155; padding-bottom: 0.18rem; }
+  .comp-item { background: #0f172a; border: 1px solid #334155; border-radius: 9px; padding: 0.42rem 0.55rem; margin-bottom: 0.38rem; display: flex; align-items: center; gap: 0.5rem; }
   .comp-item:hover { border-color: #f97316; }
-  .comp-info h4 { font-size: 0.82rem; font-weight: 600; color: #f1f5f9; }
-  .comp-info p { font-size: 0.7rem; color: #94a3b8; line-height: 1.25; margin-top: 0.12rem; }
-  .add-btn { background: #1e3a8a; color: #fff; border: none; width: 26px; height: 26px; border-radius: 7px; font-size: 1.05rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+  .comp-thumb { width: 42px; height: 42px; border-radius: 7px; background: #f8fafc; object-fit: contain; flex-shrink: 0; border: 1px solid #475569; }
+  .comp-info { flex: 1; min-width: 0; }
+  .comp-info h4 { font-size: 0.78rem; font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .comp-info p { font-size: 0.66rem; color: #94a3b8; line-height: 1.25; }
+  .add-btn { background: #1e3a8a; color: #fff; border: none; width: 25px; height: 25px; border-radius: 6px; font-size: 1rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
   .add-btn:hover { background: #f97316; }
 
-  /* Center 3D Viewport */
   .viewport-wrap { position: relative; background: #f1f5f9; overflow: hidden; }
   #canvas3d { width: 100%; height: 100%; display: block; }
+  #labelsLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 8; }
+  .part-tag { position: absolute; transform: translate(-50%, 0); background: rgba(255,255,255,0.92); color: #0f172a; border: 1px solid #cbd5e1; padding: 1px 6px; border-radius: 4px; font-size: 0.67rem; font-weight: 600; white-space: nowrap; }
+  .hud-hint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.88); color: #f8fafc; padding: 0.32rem 0.85rem; border-radius: 999px; font-size: 0.74rem; border: 1px solid rgba(251,146,60,0.5); pointer-events: none; white-space: nowrap; z-index: 12; }
+  .zoom-controls { position: absolute; top: 46px; left: 12px; display: flex; flex-direction: column; gap: 0.3rem; z-index: 14; }
+  .zoom-btn { width: 30px; height: 30px; border-radius: 7px; background: rgba(15,23,42,0.88); color: #fff; border: 1px solid #475569; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .zoom-btn:hover { background: #f97316; }
+  #pinTooltip { position: absolute; display: none; background: #0f172a; color: #fbbf24; border: 1.5px solid #f97316; padding: 0.22rem 0.55rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; pointer-events: none; z-index: 16; }
 
-  /* Floating Status & Pin Tooltip */
-  .hud-hint {
-    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-    background: rgba(15,23,42,0.88); color: #f8fafc; padding: 0.38rem 1rem; border-radius: 999px;
-    font-size: 0.78rem; border: 1px solid rgba(251,146,60,0.5); pointer-events: none; white-space: nowrap;
-  }
-  #pinTooltip {
-    position: absolute; display: none; background: #0f172a; color: #fbbf24; border: 1.5px solid #f97316;
-    padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.78rem; font-weight: 700; pointer-events: none; z-index: 15;
-  }
-
-  /* Floating Component Inspector Card (หน้าต่างปรับค่าอุปกรณ์เมื่อคลิก) */
-  .inspector-card {
-    position: absolute; top: 54px; right: 14px; width: 275px;
-    background: rgba(255,255,255,0.97); color: #0f172a; border: 1px solid #cbd5e1;
-    border-radius: 14px; padding: 0.9rem; box-shadow: 0 12px 30px rgba(15,23,42,0.22);
-    z-index: 18; display: none;
-  }
-  .inspector-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem; }
-  .inspector-header h3 { font-size: 0.95rem; font-weight: 700; color: #0f172a; }
-  .inspector-close { background: none; border: none; font-size: 1.1rem; color: #64748b; cursor: pointer; }
-  .inspector-sub { font-size: 0.75rem; color: #475569; margin-bottom: 0.65rem; line-height: 1.35; }
-  .prop-row { margin-bottom: 0.6rem; font-size: 0.8rem; }
-  .prop-row label { display: block; font-weight: 600; color: #334155; margin-bottom: 0.25rem; }
-  .prop-row input[type="number"], .prop-row input[type="text"], .prop-row select {
-    width: 100%; padding: 0.38rem 0.55rem; border: 1.5px solid #3b82f6; border-radius: 8px;
-    font-family: inherit; font-size: 0.84rem; font-weight: 600; color: #0f172a;
-  }
+  .inspector-card { position: absolute; top: 46px; right: 12px; width: 265px; background: rgba(255,255,255,0.97); color: #0f172a; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.8rem; box-shadow: 0 10px 25px rgba(15,23,42,0.2); z-index: 18; display: none; }
+  .inspector-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.25rem; }
+  .inspector-header h3 { font-size: 0.9rem; font-weight: 700; }
+  .inspector-close { background: none; border: none; font-size: 1.05rem; color: #64748b; cursor: pointer; }
+  .inspector-sub { font-size: 0.72rem; color: #475569; margin-bottom: 0.55rem; line-height: 1.3; }
+  .prop-row { margin-bottom: 0.5rem; font-size: 0.76rem; }
+  .prop-row label { display: block; font-weight: 600; color: #334155; margin-bottom: 0.2rem; }
+  .prop-row input[type="number"], .prop-row input[type="text"], .prop-row select { width: 100%; padding: 0.32rem 0.45rem; border: 1.5px solid #3b82f6; border-radius: 7px; font-family: inherit; font-size: 0.8rem; font-weight: 600; }
   .prop-row input[type="range"] { width: 100%; accent-color: #2563eb; }
-  .prop-check { display: flex; align-items: center; gap: 0.45rem; font-weight: 600; color: #1e3a8a; cursor: pointer; }
-  .prop-readout {
-    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 0.45rem 0.65rem;
-    font-size: 0.78rem; font-weight: 700; color: #1d4ed8; margin-top: 0.4rem;
-  }
-  .pin-list-mini { margin-top: 0.55rem; padding-top: 0.5rem; border-top: 1px dashed #cbd5e1; font-size: 0.74rem; color: #475569; max-height: 110px; overflow-y: auto; }
-  .pin-list-mini div { display: flex; justify-content: space-between; padding: 0.15rem 0; }
+  .prop-check { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; color: #1e3a8a; cursor: pointer; }
+  .prop-readout { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 7px; padding: 0.38rem 0.55rem; font-size: 0.75rem; font-weight: 700; color: #1d4ed8; margin-top: 0.3rem; }
+  .zoom-focus-btn { width: 100%; margin-top: 0.45rem; background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; padding: 0.3rem; border-radius: 7px; font-family: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
+  .pin-list-mini { margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px dashed #cbd5e1; font-size: 0.7rem; color: #475569; max-height: 90px; overflow-y: auto; }
+  .pin-list-mini div { display: flex; justify-content: space-between; padding: 0.1rem 0; }
 
-  /* Bottom Workbench Toolbar */
-  .bottom-bar {
-    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
-    background: rgba(15,23,42,0.94); border: 1px solid #334155; border-radius: 14px;
-    padding: 0.45rem 0.85rem; display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.35); max-width: 96%;
-  }
-  .tool-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 0.32rem 0.62rem; border-radius: 8px; font-size: 0.77rem; font-family: inherit; cursor: pointer; font-weight: 600; }
+  .bottom-bar { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.94); border: 1px solid #334155; border-radius: 12px; padding: 0.38rem 0.7rem; display: flex; align-items: center; gap: 0.38rem; flex-wrap: wrap; max-width: 97%; z-index: 15; }
+  .tool-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 0.28rem 0.55rem; border-radius: 7px; font-size: 0.73rem; font-family: inherit; cursor: pointer; font-weight: 600; }
   .tool-btn:hover { border-color: #f97316; color: #fff; }
   .tool-btn.danger:hover { background: #dc2626; border-color: #dc2626; }
-  .tool-btn.check { background: #f97316; border-color: #f97316; color: #fff; }
-  .color-dot { width: 17px; height: 17px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .color-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
   .color-dot.active { border-color: #fff; transform: scale(1.2); }
 
-  /* Right Panel (Missions & Simulator) */
-  .panel-right { background: #1e293b; border-left: 1px solid #334155; display: flex; flex-direction: column; overflow-y: auto; padding: 0.9rem; gap: 0.85rem; }
-  .box-card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 0.85rem; }
-  select.mission-select { width: 100%; background: #1e293b; color: #fff; border: 1px solid #475569; padding: 0.45rem; border-radius: 8px; font-family: inherit; font-size: 0.82rem; margin-bottom: 0.6rem; }
-  .mission-desc { font-size: 0.8rem; color: #cbd5e1; line-height: 1.5; }
-  .pin-guide { margin-top: 0.55rem; padding-top: 0.55rem; border-top: 1px dashed #334155; font-size: 0.76rem; color: #93c5fd; }
-  .status-alert { margin-top: 0.6rem; padding: 0.55rem 0.7rem; border-radius: 8px; font-size: 0.8rem; display: none; line-height: 1.4; }
-  .status-alert.ok { display: block; background: #064e3b; border: 1px solid #10b981; color: #6ee7b7; }
-  .status-alert.err { display: block; background: #450a0a; border: 1px solid #ef4444; color: #fca5a5; }
-  .serial-box { background: #020617; border: 1px solid #334155; border-radius: 8px; padding: 0.55rem; font-family: monospace; font-size: 0.76rem; color: #38bdf8; height: 160px; overflow-y: auto; line-height: 1.45; }
-
-  @media (max-width: 960px) {
-    .lab-workspace { grid-template-columns: 1fr; grid-template-rows: 160px 1fr 220px; }
-  }
+  .panel-right { background: #1e293b; border-left: 1px solid #334155; display: flex; flex-direction: column; padding: 0.7rem; gap: 0.65rem; overflow: hidden; }
+  .editor-card { background: #0f172a; border: 1px solid #334155; border-radius: 11px; padding: 0.65rem; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .code-toolbar { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-bottom: 0.45rem; }
+  .code-btn { background: #1e3a8a; color: #fff; border: none; padding: 0.26rem 0.5rem; border-radius: 6px; font-family: inherit; font-size: 0.72rem; font-weight: 600; cursor: pointer; }
+  .code-btn:hover { background: #f97316; }
+  .code-btn.sec { background: #334155; }
+  .code-wrap { flex: 1; display: flex; background: #020617; border: 1px solid #334155; border-radius: 8px; overflow: hidden; min-height: 0; }
+  .line-nums { width: 32px; background: #0f172a; color: #64748b; padding: 0.5rem 0.25rem; text-align: right; font-family: monospace; font-size: 0.78rem; line-height: 1.5; user-select: none; overflow: hidden; border-right: 1px solid #1e293b; }
+  #codeEditor { flex: 1; background: transparent; color: #f8fafc; border: none; padding: 0.5rem; font-family: monospace; font-size: 0.78rem; line-height: 1.5; resize: none; outline: none; white-space: pre; overflow: auto; }
+  .serial-card { background: #0f172a; border: 1px solid #334155; border-radius: 11px; padding: 0.65rem; height: 175px; display: flex; flex-direction: column; }
+  .serial-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem; }
+  .serial-box { flex: 1; background: #020617; border: 1px solid #334155; border-radius: 7px; padding: 0.45rem; font-family: monospace; font-size: 0.74rem; color: #38bdf8; overflow-y: auto; line-height: 1.45; }
 </style>
 </head>
 <body>
 
 <div class="lab-topbar">
-  <a href="index.html" class="lab-brand">🧪 ห้องทดลองต่อวงจร 3D <span class="lab-badge">IoT Lab</span></a>
+  <a href="index.html" class="lab-brand">🧪 ห้องทดลองต่อวงจร 3D <span class="lab-badge">IoT Studio</span></a>
   <div class="topbar-right">
-    <button class="top-btn" onclick="resetCamera(false)">มุมมอง 3D</button>
-    <button class="top-btn" onclick="resetCamera(true)">มุมมองบน (2D)</button>
-    <button class="top-btn run" id="simBtn" onclick="toggleSimulation()">▶ เริ่มจำลองการทำงาน</button>
-    <a href="index.html" class="top-btn">← กลับหน้าหลัก</a>
+    <button class="top-btn" onclick="resetCamera(false)">มุม 3D</button>
+    <button class="top-btn" onclick="resetCamera(true)">มุม 2D</button>
+    <button class="top-btn" onclick="toggleLabels()" id="lblToggleBtn">🏷️ ป้ายชื่อ: เปิด</button>
+    <button class="top-btn" onclick="takeSnapshot()">📷 ถ่ายภาพ</button>
+    <button class="top-btn" onclick="exportCircuitJson()">💾 บันทึก</button>
+    <button class="top-btn" onclick="document.getElementById('importJsonInput').click()">📂 เปิดไฟล์</button>
+    <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importCircuitJson(event)">
+    <button class="top-btn run" id="simBtn" onclick="toggleSimulation()">▶ รันโค้ดจำลอง</button>
+    <a href="index.html" class="top-btn">← หน้าหลัก</a>
   </div>
 </div>
 
 <div class="lab-workspace">
-  <!-- ซ้าย: คลังอุปกรณ์ทั้งหมด 70+ ชิ้น -->
   <div class="panel-left">
     <div class="palette-header">
       <div class="panel-title">📦 คลังอุปกรณ์ (กด + เพื่อวาง)</div>
-      <input type="text" class="search-input" id="compSearch" placeholder="🔍 ค้นหาอุปกรณ์ (เช่น ESP32, LED, รีเลย์)..." oninput="renderPalette(this.value)">
+      <input type="text" class="search-input" id="compSearch" placeholder="🔍 ค้นหาอุปกรณ์ (เช่น ESP32, LED, มิเตอร์)..." oninput="renderPalette(this.value)">
     </div>
     <div class="palette-list" id="paletteContainer"></div>
   </div>
 
-  <!-- กลาง: โต๊ะทดลอง 3D -->
   <div class="viewport-wrap" id="viewportWrap">
-    <div class="hud-hint" id="hudHint">คลิกตัวอุปกรณ์เพื่อปรับค่า • ชี้เมาส์ที่ขาพินแล้วคลิกเพื่อลากสายไฟ</div>
+    <div class="hud-hint" id="hudHint">คลิกอุปกรณ์เพื่อปรับค่า • ชี้ขาพินแล้วคลิกเพื่อต่อสายไฟ • คลิกเส้นสายไฟเพื่อลบ/เปลี่ยนสี</div>
+    <div id="labelsLayer"></div>
     <div id="pinTooltip"></div>
 
-    <!-- หน้าต่าง Inspector ปรับค่าอุปกรณ์ (เด้งเมื่อคลิกเลือกอุปกรณ์) -->
+    <div class="zoom-controls">
+      <button class="zoom-btn" title="ซูมเข้าใกล้" onclick="zoomStep(0.75)">+</button>
+      <button class="zoom-btn" title="ซูมออก" onclick="zoomStep(1.3)">−</button>
+    </div>
+
     <div class="inspector-card" id="inspectorCard">
       <div class="inspector-header">
         <h3 id="inspTitle">ชื่ออุปกรณ์</h3>
@@ -158,162 +128,261 @@
       </div>
       <div class="inspector-sub" id="inspDesc">คำอธิบาย</div>
       <div id="inspBody"></div>
+      <button class="zoom-focus-btn" onclick="zoomToSelected()">🔍 ซูมไปที่อุปกรณ์นี้</button>
       <div class="pin-list-mini" id="inspPins"></div>
     </div>
 
     <canvas id="canvas3d"></canvas>
 
     <div class="bottom-bar">
-      <span style="font-size:0.77rem; color:#94a3b8;" id="selectedLabel">ยังไม่ได้เลือกอุปกรณ์</span>
+      <span style="font-size:0.74rem; color:#94a3b8;" id="selectedLabel">ยังไม่ได้เลือก</span>
+      <button class="tool-btn" onclick="undoAction()">↶ ย้อนกลับ</button>
       <button class="tool-btn" onclick="rotateSelected()">หมุน 90°</button>
       <button class="tool-btn" onclick="flipSelected()">Flip</button>
-      <button class="tool-btn danger" onclick="deleteSelected()">ลบอุปกรณ์</button>
-      <button class="tool-btn danger" onclick="clearAllWires()">ล้างสายไฟ</button>
-      <span style="width:1px; height:18px; background:#475569;"></span>
-      <div id="wireColors" style="display:flex; gap:5px; align-items:center;"></div>
-      <span style="width:1px; height:18px; background:#475569;"></span>
-      <button class="tool-btn check" onclick="checkCircuit()">✔ ตรวจวงจร</button>
+      <button class="tool-btn danger" onclick="deleteSelected()">ลบ</button>
+      <button class="tool-btn danger" onclick="clearAllWires()">ล้างสายทั้งหมด</button>
+      <span style="width:1px; height:15px; background:#475569;"></span>
+      <div id="wireColors" style="display:flex; gap:4px; align-items:center;"></div>
     </div>
   </div>
 
-  <!-- ขวา: ใบงานภารกิจ & Serial Monitor -->
   <div class="panel-right">
-    <div class="box-card">
-      <div class="panel-title">🎯 ใบงานฝึกปฏิบัติ (Missions)</div>
-      <select class="mission-select" id="missionSelect" onchange="loadMissionInfo()"></select>
-      <div class="mission-desc" id="missionDesc"></div>
-      <div class="pin-guide" id="missionPins"></div>
-      <button class="tool-btn" style="width:100%; margin-top:0.65rem;" onclick="autoPlaceMissionParts()">⚡ จัดวางอุปกรณ์ของภารกิจนี้ให้อัตโนมัติ</button>
-      <div class="status-alert" id="checkResult"></div>
+    <div class="editor-card">
+      <div class="panel-title">💻 เขียนโค้ดควบคุม (Arduino C++)</div>
+      <div class="code-toolbar">
+        <select id="presetSelect" class="code-btn sec" onchange="applyCodePreset(this.value)">
+          <option value="">📄 โค้ดตัวอย่าง...</option>
+          <option value="blink">1. ไฟกระพริบ (Blink LED ขา 2)</option>
+          <option value="button">2. ปุ่มกดเปิด-ปิดไฟ (D4 → D2)</option>
+          <option value="analog">3. อ่านค่า Analog / Pot (D34)</option>
+          <option value="lcd">4. แสดงข้อความบนจอ LCD I2C</option>
+        </select>
+        <button class="code-btn sec" onclick="resetEditorCode()">คืนค่าเดิม</button>
+        <button class="code-btn" onclick="downloadInoFile()">⬇ ดาวน์โหลด .ino</button>
+      </div>
+      <div class="code-wrap">
+        <div class="line-nums" id="lineNums">1</div>
+        <textarea id="codeEditor" spellcheck="false" oninput="updateLineNumbers()" onscroll="syncLineScroll()">#define LED_PIN 2
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED_PIN, HIGH);
+  Serial.println("LED: ON");
+  delay(1000);
+  digitalWrite(LED_PIN, LOW);
+  Serial.println("LED: OFF");
+  delay(1000);
+}</textarea>
+      </div>
     </div>
 
-    <div class="box-card" style="flex:1; display:flex; flex-direction:column;">
-      <div class="panel-title">💻 Serial Monitor (115200 baud)</div>
-      <div class="serial-box" id="serialMonitor">พร้อมจำลองการทำงาน...<br><span style="color:#94a3b8;">(คลิกที่อุปกรณ์บนโต๊ะเพื่อปรับค่าเซนเซอร์ หรือค่าความต้านทานได้ตลอดเวลา)</span></div>
+    <div class="serial-card">
+      <div class="serial-header">
+        <span class="panel-title" style="margin:0;">📟 Serial Monitor (115200)</span>
+        <button class="tool-btn" style="padding:0.15rem 0.45rem; font-size:0.7rem;" onclick="document.getElementById('serialMonitor').innerHTML=''">ล้างข้อความ</button>
+      </div>
+      <div class="serial-box" id="serialMonitor">พร้อมทำงาน... กดปุ่ม "▶ รันโค้ดจำลอง" ด้านบนขวาเพื่อเริ่มรันโค้ด<br><span style="color:#94a3b8;">(คลิกที่อุปกรณ์บนโต๊ะเพื่อปรับค่าเซนเซอร์ หรือวัดไฟด้วยมัลติมิเตอร์ได้ทันที)</span></div>
     </div>
   </div>
 </div>
 
 <script>
-// ── 1. MISSIONS DATA ─────────────────────────────────────────
-const MISSIONS = [
-  {
-    id: 'm1',
-    title: 'ภารกิจ 1: วัดแรงดันไฟเลี้ยง 3.3V ด้วยมัลติมิเตอร์',
-    desc: 'ฝึกใช้ดิจิทัลมัลติมิเตอร์วัดแรงดันไฟตรงจากบอร์ด ESP32 เพื่อตรวจสอบความพร้อมของแหล่งจ่ายไฟ',
-    pinsText: 'การต่อสาย: ต่อขา 3V3 (ESP32) ↔ VΩmA (สายแดง) และ GND (ESP32) ↔ COM (สายดำ)',
-    parts: ['esp32', 'multimeter'],
-    rules: [
-      { a: ['esp32', '3V3'], b: ['multimeter', 'VPLUS'], msg: 'ยังไม่ต่อสายแดง VΩmA เข้ากับขา 3V3 ของ ESP32' },
-      { a: ['esp32', 'GND1'], b: ['multimeter', 'COM'], msg: 'ยังไม่ต่อสายดำ COM เข้ากับขา GND ของ ESP32' }
-    ]
-  },
-  {
-    id: 'm2',
-    title: 'ภารกิจ 2: ควบคุมหลอดไฟ LED ผ่านขา D2',
-    desc: 'ต่อวงจรพื้นฐานสั่งเปิด-ปิดหลอดไฟ LED ภายนอกด้วยขา GPIO D2 ของบอร์ด ESP32',
-    pinsText: 'การต่อสาย: ต่อขา D2 (ESP32) ↔ ขา + (LED) และ GND (ESP32) ↔ ขา - (LED)',
-    parts: ['esp32', 'led'],
-    rules: [
-      { a: ['esp32', 'D2'], b: ['led', 'ANODE'], msg: 'ยังไม่ต่อขา D2 เข้ากับขา + ของหลอด LED' },
-      { a: ['esp32', 'GND1'], b: ['led', 'CATHODE'], msg: 'ยังไม่ต่อขา - ของ LED ลง GND' }
-    ]
-  },
-  {
-    id: 'm3',
-    title: 'ภารกิจ 3: สวิตช์ปุ่มกดสั่งเปิดไฟ LED',
-    desc: 'รับค่าอินพุตดิจิทัลจากปุ่มกด (ขา D4) เพื่อสั่งเปิดหลอด LED ที่ขา D2 (คลิกปุ่มกดบนโต๊ะเพื่อทดสอบ)',
-    pinsText: 'การต่อสาย: ปุ่มกดต่อ OUT ↔ D4, GND ↔ GND • หลอด LED ต่อขา + ↔ D2 และขา - ↔ GND',
-    parts: ['esp32', 'button', 'led'],
-    rules: [
-      { a: ['esp32', 'D4'], b: ['button', 'SIG'], msg: 'ยังไม่ต่อขา OUT ของโมดูลปุ่มกดเข้ากับขา D4' },
-      { a: ['esp32', 'GND1'], b: ['button', 'GND'], msg: 'ยังไม่ต่อขา GND ของปุ่มกดลง GND' },
-      { a: ['esp32', 'D2'], b: ['led', 'ANODE'], msg: 'ยังไม่ต่อขา + ของ LED เข้ากับขา D2' },
-      { a: ['esp32', 'GND1'], b: ['led', 'CATHODE'], msg: 'ยังไม่ต่อขา - ของ LED ลง GND' }
-    ]
-  },
-  {
-    id: 'm4',
-    title: 'ภารกิจ 4: เซนเซอร์วัดระยะทาง Ultrasonic HC-SR04',
-    desc: 'เชื่อมต่อโมดูลอัลตราโซนิกเพื่อวัดระยะสิ่งกีดขวางและแสดงผลบน Serial Monitor',
-    pinsText: 'การต่อสาย: VCC ↔ VIN (5V), GND ↔ GND, TRIG ↔ D5, ECHO ↔ D18',
-    parts: ['esp32', 'ultrasonic'],
-    rules: [
-      { a: ['esp32', 'VIN'], b: ['ultrasonic', 'VCC'], msg: 'ยังไม่ต่อไฟเลี้ยง VCC ของ HC-SR04 เข้าขา VIN (5V)' },
-      { a: ['esp32', 'GND1'], b: ['ultrasonic', 'GND'], msg: 'ยังไม่ต่อขา GND ของ HC-SR04 ลง GND' },
-      { a: ['esp32', 'D5'], b: ['ultrasonic', 'TRIG'], msg: 'ยังไม่ต่อขา TRIG เข้ากับขา D5' },
-      { a: ['esp32', 'D18'], b: ['ultrasonic', 'ECHO'], msg: 'ยังไม่ต่อขา ECHO เข้ากับขา D18' }
-    ]
-  },
-  {
-    id: 'm5',
-    title: 'ภารกิจ 5: สถานีวัดอุณหภูมิและความชื้น DHT11',
-    desc: 'อ่านค่าอุณหภูมิ (°C) และความชื้นสัมพัทธ์ (%) จากเซนเซอร์ DHT11 ผ่านขา D4',
-    pinsText: 'การต่อสาย: VCC (+) ↔ 3V3, DATA ↔ D4, GND (-) ↔ GND',
-    parts: ['esp32', 'dht11'],
-    rules: [
-      { a: ['esp32', '3V3'], b: ['dht11', 'VCC'], msg: 'ยังไม่ต่อไฟเลี้ยง VCC ของ DHT11 เข้าขา 3V3' },
-      { a: ['esp32', 'GND1'], b: ['dht11', 'GND'], msg: 'ยังไม่ต่อขา GND ของ DHT11 ลง GND' },
-      { a: ['esp32', 'D4'], b: ['dht11', 'DATA'], msg: 'ยังไม่ต่อขา DATA ของ DHT11 เข้าขา D4' }
-    ]
-  }
-];
-
-// ── 2. THREE.JS SCENE SETUP ──────────────────────────────────
 const canvas = document.getElementById('canvas3d');
 const wrap = document.getElementById('viewportWrap');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf1f5f9);
 
-const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
-camera.position.set(0, 11, 11);
+const camera = new THREE.PerspectiveCamera(44, wrap.clientWidth / wrap.clientHeight, 0.1, 120);
+camera.position.set(0, 10.5, 10.5);
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(wrap.clientWidth, wrap.clientHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.28;
+renderer.toneMappingExposure = 1.25;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI / 2.15;
+controls.dampingFactor = 0.08;
+controls.minDistance = 1.5;
+controls.maxDistance = 36;
+controls.maxPolarAngle = Math.PI / 2.12;
 
-const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 1.35);
-hemiLight.position.set(0, 20, 0);
+// แสงสตูดิโอ 3 ทิศทาง สว่างเคลียร์ ไม่มืดทึบ + เงาละเอียด
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 1.32);
+hemiLight.position.set(0, 22, 0);
 scene.add(hemiLight);
 
-const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
-dirLight.position.set(6, 18, 8);
-dirLight.castShadow = true;
-scene.add(dirLight);
+const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
+keyLight.position.set(7, 18, 9);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.width = 2048;
+keyLight.shadow.mapSize.height = 2048;
+keyLight.shadow.camera.near = 2;
+keyLight.shadow.camera.far = 45;
+keyLight.shadow.camera.left = -18;
+keyLight.shadow.camera.right = 18;
+keyLight.shadow.camera.top = 18;
+keyLight.shadow.camera.bottom = -18;
+keyLight.shadow.bias = -0.0005;
+scene.add(keyLight);
 
-const fillLight = new THREE.DirectionalLight(0xffffff, 0.45);
-fillLight.position.set(-8, 12, -8);
+const fillLight = new THREE.DirectionalLight(0xf8fafc, 0.45);
+fillLight.position.set(-9, 12, -8);
 scene.add(fillLight);
 
 const tableMesh = new THREE.Mesh(
-  new THREE.PlaneGeometry(42, 42),
-  new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0 })
+  new THREE.PlaneGeometry(46, 46),
+  new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, metalness: 0.02 })
 );
 tableMesh.rotation.x = -Math.PI / 2;
 tableMesh.receiveShadow = true;
 scene.add(tableMesh);
 
-const gridHelper = new THREE.GridHelper(38, 38, 0x94a3b8, 0xe2e8f0);
+const gridHelper = new THREE.GridHelper(40, 40, 0x94a3b8, 0xe2e8f0);
 gridHelper.position.y = 0.01;
 scene.add(gridHelper);
 
-// ── 3. STATE & PALETTE ───────────────────────────────────────
-let placedParts = []; // { uid, typeId, group, pinMeshes: [], props: {} }
-let wires = [];       // { fromPin, toPin, color, mesh }
-let selectedPart = null;
-let pendingPin = null;
-let currentWireColor = '#ef4444';
-let isSimulating = false;
-let simTimer = null;
+// ── เติมสายโพรบแดง-ดำ 3D, แถบสีตัวต้านทาน, ไฟ LED และรูป Thumbnail ให้อุปกรณ์ทุกชิ้น ──
+const BAND_HEX = [0x111827, 0x78350f, 0xdc2626, 0xf97316, 0xeab308, 0x16a34a, 0x2563eb, 0x7c3aed, 0x6b7280, 0xf8fafc];
+function getResistorBands(ohms) {
+  let val = Math.max(10, Math.round(Number(ohms) || 220));
+  const str = String(val);
+  const d1 = parseInt(str[0], 10) || 2;
+  const d2 = parseInt(str[1] || '0', 10);
+  const mult = Math.min(7, Math.max(0, str.length - 2));
+  return [BAND_HEX[d1], BAND_HEX[d2], BAND_HEX[mult], 0xd97706];
+}
+
+function makeCanvasTex(w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  return { ctx: c.getContext('2d'), tex: new THREE.CanvasTexture(c) };
+}
+
+function enhanceComponentVisuals(typeId, group) {
+  const spec = window.LAB_COMPONENTS[typeId];
+  if (!spec) return;
+
+  // เปิดเงาให้โมเดลทุกชิ้น
+  group.traverse(ch => { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
+
+  // 1. ไฟ LED เปล่งแสงสีจริงเมื่อโค้ดสั่ง HIGH
+  if (typeId === 'led' || typeId === 'led-5mm') {
+    const m = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x000000, transparent: true, opacity: 0.85 });
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), m);
+    d.position.set(0, typeId === 'led-5mm' ? 0.38 : 0.36, typeId === 'led-5mm' ? 0 : -0.15);
+    group.add(d);
+    group.userData.glowMat = m;
+  }
+
+  // 2. แถบสีตัวต้านทานเปลี่ยนสีตามค่า Ω
+  if (typeId === 'resistor') {
+    const bands = [];
+    [-0.22, -0.08, 0.06, 0.22].forEach(ox => {
+      const m = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
+      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.045, 16), m);
+      r.rotation.z = Math.PI / 2; r.position.set(ox, 0.22, 0);
+      group.add(r); bands.push(m);
+    });
+    group.userData.updateResistorBands = function (ohms) {
+      const cols = getResistorBands(ohms);
+      bands.forEach((m, i) => m.color.setHex(cols[i]));
+    };
+    group.userData.updateResistorBands(220);
+  }
+
+  // 3. จอ LCD / OLED แสดงข้อความจากโค้ดได้จริง
+  if (typeId === 'lcd-i2c' || typeId === 'oled') {
+    const scr = makeCanvasTex(320, 120);
+    const isLcd = typeId === 'lcd-i2c';
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(isLcd ? 2.45 : 1.15, isLcd ? 0.82 : 0.65), new THREE.MeshBasicMaterial({ map: scr.tex }));
+    pl.rotation.x = -Math.PI / 2;
+    pl.position.set(isLcd ? 0.12 : 0, isLcd ? 0.46 : 0.30, isLcd ? 0 : -0.05);
+    group.add(pl);
+    group.userData.updateScreen = function (l1, l2) {
+      scr.ctx.fillStyle = isLcd ? '#1d4ed8' : '#020617';
+      scr.ctx.fillRect(0, 0, 320, 120);
+      scr.ctx.fillStyle = isLcd ? '#ffffff' : '#38bdf8';
+      scr.ctx.font = 'bold 26px monospace';
+      scr.ctx.fillText(l1 || (isLcd ? 'IoT Lab 3D' : 'OLED 128x64'), 16, 48);
+      scr.ctx.fillText(l2 || '', 16, 94);
+      scr.tex.needsUpdate = true;
+    };
+    group.userData.updateScreen(isLcd ? 'IoT Lab 3D' : 'OLED Ready', isLcd ? 'LCD 16x2 I2C' : 'I2C 0x3C');
+  }
+
+  // 4. มัลติมิเตอร์พร้อมสายโพรบสีแดง-ดำ 3D + จอ LCD อัปเดตค่าจริง + ครบ 8 โหมดวัด
+  if (typeId === 'multimeter') {
+    spec.defaultProps = { mode: 'DCV (แรงดันไฟตรง)', jack: 'VΩ (แรงดัน/โอห์ม)' };
+    spec.propSchema = [
+      { key: 'mode', label: 'โหมดวัด (Selector)', type: 'select', options: ['OFF', 'DCV (แรงดันไฟตรง)', 'ACV (แรงดันไฟสลับ)', 'DCA (กระแสตรง)', 'ACA (กระแสสลับ)', 'Ω (ความต้านทาน)', 'µF (ความจุ)', 'continuity (ความต่อเนื่อง)'] },
+      { key: 'jack', label: 'ช่องเสียบสายแดง', type: 'select', options: ['VΩ (แรงดัน/โอห์ม)', '10A (กระแสสูง)', 'mA (กระแสต่ำ)'] }
+    ];
+    spec.pins = [
+      { id: 'COM', label: 'COM (ปลายสายดำ -)', x: -0.75, y: 0.18, z: 2.72 },
+      { id: 'VPLUS', label: 'VΩmA (ปลายสายแดง +)', x: 0.75, y: 0.18, z: 2.72 }
+    ];
+
+    const scr = makeCanvasTex(256, 128);
+    const lcd = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 0.56), new THREE.MeshBasicMaterial({ map: scr.tex }));
+    lcd.rotation.x = -Math.PI / 2; lcd.position.set(0, 0.52, -1.02); group.add(lcd);
+    group.userData.updateLcd = function (valStr, modeStr) {
+      scr.ctx.fillStyle = '#cbd5c0'; scr.ctx.fillRect(0, 0, 256, 128);
+      scr.ctx.fillStyle = '#0f172a'; scr.ctx.font = 'bold 42px monospace'; scr.ctx.fillText(valStr || 'OL', 18, 72);
+      scr.ctx.font = 'bold 18px sans-serif'; scr.ctx.fillText(modeStr || 'DCV', 18, 108);
+      scr.tex.needsUpdate = true;
+    };
+    group.userData.updateLcd('0.00 V', 'DCV');
+
+    function addProbe(s, e, col) {
+      const m = new THREE.Vector3().addVectors(s, e).multiplyScalar(0.5); m.z += 0.45; m.y = 0.14;
+      const cord = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([s, m, e]), 20, 0.04, 8, false), new THREE.MeshStandardMaterial({ color: col, roughness: 0.4 }));
+      const h = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.55, 12), new THREE.MeshStandardMaterial({ color: col }));
+      h.rotation.x = Math.PI / 2; h.position.set(e.x, 0.14, e.z + 0.25);
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.025, 0.28, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 }));
+      t.rotation.x = Math.PI / 2; t.position.set(e.x, 0.14, e.z + 0.65);
+      group.add(cord, h, t);
+    }
+    addProbe(new THREE.Vector3(-0.18, 0.32, 1.32), new THREE.Vector3(-0.75, 0.14, 1.95), 0x1e293b);
+    addProbe(new THREE.Vector3(0.32, 0.32, 1.32), new THREE.Vector3(0.75, 0.14, 1.95), 0xdc2626);
+  }
+}
+
+// ตัวเรนเดอร์รูป Thumbnail อุปกรณ์จริงด้านซ้าย
+const thumbCache = {};
+const thumbRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+thumbRenderer.setSize(88, 88);
+thumbRenderer.outputEncoding = THREE.sRGBEncoding;
+const thumbScene = new THREE.Scene();
+thumbScene.add(new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 1.5));
+const tDir = new THREE.DirectionalLight(0xffffff, 0.9); tDir.position.set(3, 6, 4); thumbScene.add(tDir);
+const thumbCam = new THREE.PerspectiveCamera(40, 1, 0.1, 30);
+thumbCam.position.set(0, 3.3, 3.3); thumbCam.lookAt(0, 0, 0);
+
+function renderThumb(typeId, imgEl) {
+  if (thumbCache[typeId]) { imgEl.src = thumbCache[typeId]; return; }
+  const spec = window.LAB_COMPONENTS && window.LAB_COMPONENTS[typeId];
+  if (!spec) return;
+  const m = spec.buildMesh();
+  thumbScene.add(m);
+  setTimeout(() => {
+    thumbRenderer.render(thumbScene, thumbCam);
+    const url = thumbRenderer.domElement.toDataURL('image/png');
+    thumbCache[typeId] = url;
+    imgEl.src = url;
+    thumbScene.remove(m);
+  }, 300);
+}
+
+let placedParts = [], wires = [], selectedPart = null, selectedWire = null, pendingPin = null, previewWireMesh = null;
+let currentWireColor = '#ef4444', showLabels = true, undoStack = [], isSimulating = false, simTimeout = null;
 
 const WIRE_PALETTE = [
   { name: 'แดง (VCC)', hex: '#ef4444' },
@@ -324,17 +393,15 @@ const WIRE_PALETTE = [
   { name: 'ส้ม', hex: '#f97316' },
   { name: 'ขาว', hex: '#ffffff' }
 ];
+const DEFAULT_SVG_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%23e2e8f0'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='28'>🔌</text></svg>";
 
 function renderPalette(filterText) {
   const paletteDiv = document.getElementById('paletteContainer');
   paletteDiv.innerHTML = '';
   const q = (filterText || '').trim().toLowerCase();
-
   const groups = {};
-  Object.values(window.LAB_COMPONENTS).forEach(comp => {
-    if (q && !comp.name.toLowerCase().includes(q) && !comp.desc.toLowerCase().includes(q) && !comp.category.toLowerCase().includes(q)) {
-      return;
-    }
+  Object.values(window.LAB_COMPONENTS || {}).forEach(comp => {
+    if (q && !comp.name.toLowerCase().includes(q) && !comp.desc.toLowerCase().includes(q) && !comp.category.toLowerCase().includes(q)) return;
     if (!groups[comp.category]) groups[comp.category] = [];
     groups[comp.category].push(comp);
   });
@@ -348,10 +415,10 @@ function renderPalette(filterText) {
     groups[cat].forEach(comp => {
       const item = document.createElement('div');
       item.className = 'comp-item';
-      item.innerHTML =
-        '<div class="comp-info"><h4>' + comp.name + '</h4><p>' + comp.desc + '</p></div>' +
-        '<button class="add-btn" title="วางบนโต๊ะ">+</button>';
-      item.querySelector('button').onclick = () => spawnComponent(comp.id);
+      item.innerHTML = '<img class="comp-thumb" src="' + DEFAULT_SVG_ICON + '" alt=""><div class="comp-info"><h4>' + comp.name + '</h4><p>' + comp.desc + '</p></div><button class="add-btn" title="วางบนโต๊ะ">+</button>';
+      const img = item.querySelector('img');
+      setTimeout(() => renderThumb(comp.id, img), 40);
+      item.querySelector('button').onclick = () => { saveUndoSnapshot(); spawnComponent(comp.id); };
       paletteDiv.appendChild(item);
     });
   });
@@ -359,7 +426,7 @@ function renderPalette(filterText) {
 
 function initUI() {
   renderPalette('');
-
+  updateLineNumbers();
   const colorDiv = document.getElementById('wireColors');
   WIRE_PALETTE.forEach((c, idx) => {
     const dot = document.createElement('span');
@@ -370,55 +437,49 @@ function initUI() {
       document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
       dot.classList.add('active');
       currentWireColor = c.hex;
+      if (selectedWire) { saveUndoSnapshot(); selectedWire.color = c.hex; rebuildAllWires(); }
     };
     colorDiv.appendChild(dot);
   });
-
-  const mSel = document.getElementById('missionSelect');
-  MISSIONS.forEach((m, i) => {
-    const opt = document.createElement('option');
-    opt.value = i;
-    opt.textContent = m.title;
-    mSel.appendChild(opt);
-  });
-  loadMissionInfo();
 }
 
-// ── 4. SPAWN & INSPECTOR (หน้าต่างปรับค่าอุปกรณ์) ─────────────
-function spawnComponent(typeId, customPos) {
-  const spec = window.LAB_COMPONENTS[typeId];
+function spawnComponent(typeId, customPos, customRotY, customScaleX, customProps) {
+  const spec = window.LAB_COMPONENTS && window.LAB_COMPONENTS[typeId];
   if (!spec) return null;
 
   const group = spec.buildMesh();
-  const uid = typeId + '_' + Date.now() + '_' + Math.floor(Math.random() * 100);
+  enhanceComponentVisuals(typeId, group);
+
+  const uid = typeId + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
   group.userData.uid = uid;
   group.userData.typeId = typeId;
 
-  if (customPos) {
-    group.position.set(customPos.x, 0, customPos.z);
-  } else {
+  if (customPos) group.position.set(customPos.x, 0, customPos.z);
+  else {
     const idx = placedParts.length;
-    group.position.set((idx % 4 - 1.5) * 3.8, 0, Math.floor(idx / 4) * 3.8 - 1.5);
+    group.position.set((idx % 4 - 1.5) * 3.5, 0, Math.floor(idx / 4) * 3.5 - 1.5);
   }
+  if (customRotY) group.rotation.y = customRotY;
+  if (customScaleX) group.scale.x = customScaleX;
 
   const pinMeshes = [];
   spec.pins.forEach(p => {
-    const pinGeo = new THREE.SphereGeometry(0.11, 14, 14);
-    const pinMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.0 });
-    const pinMesh = new THREE.Mesh(pinGeo, pinMat);
+    const pinMesh = new THREE.Mesh(new THREE.SphereGeometry(0.10, 14, 14), new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.0 }));
     pinMesh.position.set(p.x, p.y, p.z);
-    pinMesh.userData.isPin = true;
-    pinMesh.userData.partUid = uid;
-    pinMesh.userData.typeId = typeId;
-    pinMesh.userData.pinId = p.id;
-    pinMesh.userData.pinLabel = spec.name + ' • ' + p.label;
+    pinMesh.userData = { isPin: true, partUid: uid, typeId, pinId: p.id, pinLabel: spec.name + ' • ' + p.label };
     group.add(pinMesh);
     pinMeshes.push(pinMesh);
   });
 
+  const labelEl = document.createElement('div');
+  labelEl.className = 'part-tag';
+  labelEl.textContent = spec.name;
+  document.getElementById('labelsLayer').appendChild(labelEl);
+
   scene.add(group);
-  const props = Object.assign({}, spec.defaultProps || {});
-  const record = { uid, typeId, group, pinMeshes, props };
+  const props = Object.assign({}, spec.defaultProps || {}, customProps || {});
+  const record = { uid, typeId, group, pinMeshes, props, labelEl };
+  if (typeId === 'resistor' && group.userData.updateResistorBands) group.userData.updateResistorBands(props.resistance);
   placedParts.push(record);
   selectPart(record);
   return record;
@@ -426,185 +487,171 @@ function spawnComponent(typeId, customPos) {
 
 function selectPart(record) {
   selectedPart = record;
+  selectedWire = null;
   const lbl = document.getElementById('selectedLabel');
-  if (!record) {
-    lbl.textContent = 'ยังไม่ได้เลือกอุปกรณ์';
-    closeInspector();
-    return;
-  }
-  const spec = window.LAB_COMPONENTS[record.typeId];
-  lbl.textContent = 'เลือก: ' + spec.name;
+  if (!record) { lbl.textContent = 'ยังไม่ได้เลือก'; closeInspector(); return; }
+  lbl.textContent = 'เลือก: ' + window.LAB_COMPONENTS[record.typeId].name;
   openInspector(record);
 }
 
-function closeInspector() {
-  document.getElementById('inspectorCard').style.display = 'none';
-}
+function closeInspector() { document.getElementById('inspectorCard').style.display = 'none'; }
 
 function openInspector(record) {
   const spec = window.LAB_COMPONENTS[record.typeId];
-  const card = document.getElementById('inspectorCard');
   document.getElementById('inspTitle').textContent = spec.name;
   document.getElementById('inspDesc').textContent = spec.desc;
-
   const body = document.getElementById('inspBody');
   body.innerHTML = '';
 
-  // สร้างฟอร์มปรับค่าตาม Schema ของอุปกรณ์แต่ละตัว
   (spec.propSchema || []).forEach(field => {
     const row = document.createElement('div');
     row.className = 'prop-row';
-
     if (field.type === 'number' || field.type === 'text') {
-      row.innerHTML = '<label>' + field.label + '</label>' +
-        '<input type="' + field.type + '" value="' + record.props[field.key] + '"' +
-        (field.min !== undefined ? ' min="' + field.min + '"' : '') +
-        (field.max !== undefined ? ' max="' + field.max + '"' : '') +
-        (field.step !== undefined ? ' step="' + field.step + '"' : '') + '>';
-      const inp = row.querySelector('input');
-      inp.oninput = () => {
-        record.props[field.key] = (field.type === 'number') ? (parseFloat(inp.value) || 0) : inp.value;
+      row.innerHTML = '<label>' + field.label + '</label><input type="' + field.type + '" value="' + record.props[field.key] + '">';
+      row.querySelector('input').oninput = e => {
+        record.props[field.key] = (field.type === 'number') ? (parseFloat(e.target.value) || 0) : e.target.value;
+        if (record.typeId === 'resistor' && record.group.userData.updateResistorBands) {
+          record.group.userData.updateResistorBands(record.props.resistance);
+          record.labelEl.textContent = 'ตัวต้านทาน ' + record.props.resistance + 'Ω';
+        }
         updateInspectorReadout(record);
-        if (isSimulating) runSimulationStep();
       };
     } else if (field.type === 'range') {
-      row.innerHTML = '<label>' + field.label + ': <span id="val_' + field.key + '">' + record.props[field.key] + (field.unit || '') + '</span></label>' +
-        '<input type="range" min="' + field.min + '" max="' + field.max + '" step="' + field.step + '" value="' + record.props[field.key] + '">';
-      const inp = row.querySelector('input');
-      inp.oninput = () => {
-        record.props[field.key] = parseFloat(inp.value);
+      row.innerHTML = '<label>' + field.label + ': <span id="val_' + field.key + '">' + record.props[field.key] + (field.unit || '') + '</span></label><input type="range" min="' + field.min + '" max="' + field.max + '" step="' + field.step + '" value="' + record.props[field.key] + '">';
+      row.querySelector('input').oninput = e => {
+        record.props[field.key] = parseFloat(e.target.value);
         document.getElementById('val_' + field.key).textContent = record.props[field.key] + (field.unit || '');
         updateInspectorReadout(record);
-        if (isSimulating) runSimulationStep();
       };
     } else if (field.type === 'select') {
-      let optsHtml = field.options.map(o => '<option value="' + o + '"' + (record.props[field.key] === o ? ' selected' : '') + '>' + o + '</option>').join('');
-      row.innerHTML = '<label>' + field.label + '</label><select>' + optsHtml + '</select>';
-      const sel = row.querySelector('select');
-      sel.onchange = () => {
-        record.props[field.key] = sel.value;
-        updateInspectorReadout(record);
-        if (isSimulating) runSimulationStep();
-      };
+      row.innerHTML = '<label>' + field.label + '</label><select>' + field.options.map(o => '<option value="' + o + '"' + (record.props[field.key] === o ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>';
+      row.querySelector('select').onchange = e => { record.props[field.key] = e.target.value; updateInspectorReadout(record); };
     } else if (field.type === 'checkbox') {
       row.innerHTML = '<label class="prop-check"><input type="checkbox"' + (record.props[field.key] ? ' checked' : '') + '> ' + field.label + '</label>';
-      const chk = row.querySelector('input');
-      chk.onchange = () => {
-        record.props[field.key] = chk.checked;
-        updateInspectorReadout(record);
-        if (isSimulating) runSimulationStep();
-      };
+      row.querySelector('input').onchange = e => { record.props[field.key] = e.target.checked; updateInspectorReadout(record); };
     }
     body.appendChild(row);
   });
 
-  // แถบแสดงค่าคำนวณเรียลไทม์ (เช่น ความต้านทาน & กระแสไฟฟ้า)
   const readout = document.createElement('div');
   readout.className = 'prop-readout';
   readout.id = 'inspReadout';
   body.appendChild(readout);
   updateInspectorReadout(record);
 
-  // รายชื่อขาพินทั้งหมดของอุปกรณ์นี้
-  const pinsDiv = document.getElementById('inspPins');
-  pinsDiv.innerHTML = spec.pins.map(p =>
-    '<div><span>• ' + p.label + '</span><span>' + (p.voltage !== undefined ? p.voltage.toFixed(2) + ' V' : 'I/O') + '</span></div>'
-  ).join('');
-
-  card.style.display = 'block';
+  document.getElementById('inspPins').innerHTML = spec.pins.map(p => '<div><span>• ' + p.label + '</span><span>' + (p.voltage !== undefined ? p.voltage.toFixed(2) + ' V' : 'I/O') + '</span></div>').join('');
+  document.getElementById('inspectorCard').style.display = 'block';
 }
 
 function updateInspectorReadout(record) {
   const el = document.getElementById('inspReadout');
-  if (!el) return;
-
-  if (record.typeId === 'resistor') {
-    const r = Math.max(1, record.props.resistance || 220);
-    const ma = (3.3 / r) * 1000;
-    el.textContent = r + ' Ω • กระแสที่ 3.3V = ' + ma.toFixed(2) + ' mA';
-  } else if (record.typeId === 'capacitor') {
-    el.textContent = 'ความจุ: ' + record.props.capacitance + ' µF / 25V';
-  } else if (record.typeId === 'multimeter') {
-    el.textContent = 'โหมดวัด: ' + record.props.mode + ' → ' + computeMultimeterValue(record);
-  } else if (record.typeId === 'psu-dc') {
-    el.textContent = record.props.powerOn ? ('จ่ายไฟออก: ' + record.props.voltage.toFixed(1) + ' V DC') : 'ปิดเครื่อง (0.0 V)';
-  } else if (record.typeId === 'psu-ac') {
-    el.textContent = record.props.powerOn ? ('จ่ายไฟออก: ' + record.props.voltage + ' V AC (50Hz)') : 'ปิดเครื่อง (0 V)';
-  } else {
-    el.style.display = 'none';
+  if (record.typeId === 'multimeter') {
+    const val = computeMultimeterValue(record);
+    if (record.group.userData.updateLcd) record.group.userData.updateLcd(val, record.props.mode.split(' ')[0]);
+    if (el) { el.textContent = 'ค่าที่วัดได้: ' + val; el.style.display = 'block'; }
     return;
   }
-  el.style.display = 'block';
+  if (!el) return;
+  if (record.typeId === 'resistor') {
+    const r = Math.max(1, record.props.resistance || 220);
+    el.textContent = r + ' Ω • กระแสที่ 3.3V = ' + ((3.3 / r) * 1000).toFixed(2) + ' mA';
+    el.style.display = 'block';
+  } else if (record.typeId === 'psu-dc') {
+    el.textContent = record.props.powerOn ? ('จ่ายไฟออก: ' + record.props.voltage.toFixed(1) + ' V DC') : 'ปิดเครื่อง (0.0 V)';
+    el.style.display = 'block';
+  } else el.style.display = 'none';
 }
 
-function rotateSelected() {
-  if (!selectedPart) return;
-  selectedPart.group.rotation.y += Math.PI / 2;
-  rebuildAllWires();
-}
-
-function flipSelected() {
-  if (!selectedPart) return;
-  selectedPart.group.scale.x *= -1;
-  rebuildAllWires();
-}
-
-function deleteSelected() {
-  if (!selectedPart) return;
-  const uid = selectedPart.uid;
-  wires = wires.filter(w => {
-    if (w.fromPin.userData.partUid === uid || w.toPin.userData.partUid === uid) {
-      scene.remove(w.mesh);
-      return false;
-    }
-    return true;
-  });
-  scene.remove(selectedPart.group);
-  placedParts = placedParts.filter(p => p.uid !== uid);
-  selectPart(null);
-}
-
-// ── 5. WIRES & RAYCASTING ────────────────────────────────────
-function createWireMesh(pinA, pinB, hexColor) {
-  const p1 = new THREE.Vector3();
-  const p2 = new THREE.Vector3();
-  pinA.getWorldPosition(p1);
-  pinB.getWorldPosition(p2);
-
+function buildWireGroup(p1, p2, hexColor, isSelected) {
+  const wg = new THREE.Group();
   const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
-  mid.y += Math.max(0.85, p1.distanceTo(p2) * 0.26);
+  mid.y += Math.max(0.42, p1.distanceTo(p2) * 0.16);
+  const tube = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([p1, mid, p2]), 24, isSelected ? 0.055 : 0.038, 8, false),
+    new THREE.MeshStandardMaterial({ color: hexColor, roughness: 0.35, emissive: isSelected ? 0xf97316 : 0x000000, emissiveIntensity: isSelected ? 0.45 : 0 })
+  );
+  tube.castShadow = true;
+  wg.add(tube);
 
-  const curve = new THREE.CatmullRomCurve3([p1, mid, p2]);
-  const geo = new THREE.TubeGeometry(curve, 24, 0.045, 8, false);
-  const mat = new THREE.MeshStandardMaterial({ color: hexColor, roughness: 0.35 });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.castShadow = true;
-  return mesh;
+  const capGeo = new THREE.BoxGeometry(0.11, 0.22, 0.11);
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 });
+  const c1 = new THREE.Mesh(capGeo, capMat); c1.position.copy(p1).add(new THREE.Vector3(0, 0.08, 0));
+  const c2 = new THREE.Mesh(capGeo, capMat); c2.position.copy(p2).add(new THREE.Vector3(0, 0.08, 0));
+  wg.add(c1, c2);
+  return wg;
+}
+
+function createWireMesh(pinA, pinB, hexColor, isSelected) {
+  const p1 = new THREE.Vector3(), p2 = new THREE.Vector3();
+  pinA.getWorldPosition(p1); pinB.getWorldPosition(p2);
+  return buildWireGroup(p1, p2, hexColor, isSelected);
 }
 
 function rebuildAllWires() {
   wires.forEach(w => {
     scene.remove(w.mesh);
-    w.mesh = createWireMesh(w.fromPin, w.toPin, w.color);
+    w.mesh = createWireMesh(w.fromPin, w.toPin, w.color, selectedWire === w);
+    w.mesh.userData.wireRef = w;
     scene.add(w.mesh);
   });
+  placedParts.filter(p => p.typeId === 'multimeter').forEach(updateInspectorReadout);
 }
 
 function clearAllWires() {
+  if (wires.length > 0) saveUndoSnapshot();
   wires.forEach(w => scene.remove(w.mesh));
-  wires = [];
-  if (pendingPin) {
-    pendingPin.material.opacity = 0.0;
-    pendingPin = null;
-  }
-  document.getElementById('hudHint').textContent = 'ล้างสายไฟทั้งหมดแล้ว • ชี้เมาส์ที่ขาพินเพื่อเริ่มต่อสายใหม่';
+  wires = []; selectedWire = null; cancelPendingPin();
 }
 
-const raycaster = new THREE.Raycaster();
-const mouse = new THREE.Vector2();
-const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-let draggingPart = null;
-let hoveredPin = null;
+function cancelPendingPin() {
+  if (pendingPin) { pendingPin.material.color.setHex(0xf97316); pendingPin.material.opacity = 0.0; pendingPin = null; }
+  if (previewWireMesh) { scene.remove(previewWireMesh); previewWireMesh = null; }
+}
+
+function saveUndoSnapshot() {
+  undoStack.push({
+    parts: placedParts.map(p => ({ uid: p.uid, typeId: p.typeId, pos: { x: p.group.position.x, z: p.group.position.z }, rotY: p.group.rotation.y, scaleX: p.group.scale.x, props: Object.assign({}, p.props) })),
+    wires: wires.map(w => ({ fromUid: w.fromPin.userData.partUid, fromPinId: w.fromPin.userData.pinId, toUid: w.toPin.userData.partUid, toPinId: w.toPin.userData.pinId, color: w.color }))
+  });
+  if (undoStack.length > 25) undoStack.shift();
+}
+
+function undoAction() {
+  if (!undoStack.length) return;
+  const snap = undoStack.pop();
+  wires.forEach(w => scene.remove(w.mesh)); wires = [];
+  placedParts.forEach(p => { scene.remove(p.group); if (p.labelEl) p.labelEl.remove(); }); placedParts = [];
+  const uidMap = {};
+  snap.parts.forEach(sp => { const r = spawnComponent(sp.typeId, sp.pos, sp.rotY, sp.scaleX, sp.props); if (r) uidMap[sp.uid] = r; });
+  snap.wires.forEach(sw => {
+    const pA = uidMap[sw.fromUid], pB = uidMap[sw.toUid];
+    if (pA && pB) {
+      const pinA = pA.pinMeshes.find(m => m.userData.pinId === sw.fromPinId);
+      const pinB = pB.pinMeshes.find(m => m.userData.pinId === sw.toPinId);
+      if (pinA && pinB) {
+        const mesh = createWireMesh(pinA, pinB, sw.color, false);
+        const wObj = { fromPin: pinA, toPin: pinB, color: sw.color, mesh };
+        mesh.userData.wireRef = wObj; scene.add(mesh); wires.push(wObj);
+      }
+    }
+  });
+  selectPart(null);
+}
+
+function rotateSelected() { if (selectedPart) { saveUndoSnapshot(); selectedPart.group.rotation.y += Math.PI / 2; rebuildAllWires(); } }
+function flipSelected() { if (selectedPart) { saveUndoSnapshot(); selectedPart.group.scale.x *= -1; rebuildAllWires(); } }
+function deleteSelected() {
+  if (selectedWire) { saveUndoSnapshot(); scene.remove(selectedWire.mesh); wires = wires.filter(w => w !== selectedWire); selectedWire = null; return; }
+  if (!selectedPart) return;
+  saveUndoSnapshot();
+  const uid = selectedPart.uid;
+  wires = wires.filter(w => { if (w.fromPin.userData.partUid === uid || w.toPin.userData.partUid === uid) { scene.remove(w.mesh); return false; } return true; });
+  scene.remove(selectedPart.group); if (selectedPart.labelEl) selectedPart.labelEl.remove();
+  placedParts = placedParts.filter(p => p.uid !== uid); selectPart(null);
+}
+
+const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2(), dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+let draggingPart = null, dragStarted = false, hoveredPin = null;
 const tooltip = document.getElementById('pinTooltip');
 
 function updateMouse(e) {
@@ -614,91 +661,80 @@ function updateMouse(e) {
 }
 
 renderer.domElement.addEventListener('pointermove', e => {
-  updateMouse(e);
-  raycaster.setFromCamera(mouse, camera);
-
+  updateMouse(e); raycaster.setFromCamera(mouse, camera);
   if (draggingPart) {
-    const intersectPt = new THREE.Vector3();
-    if (raycaster.ray.intersectPlane(dragPlane, intersectPt)) {
-      draggingPart.group.position.x = Math.max(-18, Math.min(18, intersectPt.x));
-      draggingPart.group.position.z = Math.max(-18, Math.min(18, intersectPt.z));
-      rebuildAllWires();
+    if (!dragStarted) { saveUndoSnapshot(); dragStarted = true; }
+    const pt = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(dragPlane, pt)) {
+      let nx = Math.max(-19, Math.min(19, pt.x)), nz = Math.max(-19, Math.min(19, pt.z));
+      if (!e.shiftKey) { nx = Math.round(nx * 2) / 2; nz = Math.round(nz * 2) / 2; }
+      draggingPart.group.position.set(nx, 0, nz); rebuildAllWires();
     }
     return;
   }
-
+  if (pendingPin) {
+    const pt = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(dragPlane, pt)) {
+      const p1 = new THREE.Vector3(); pendingPin.getWorldPosition(p1); pt.y = 0.2;
+      if (previewWireMesh) scene.remove(previewWireMesh);
+      previewWireMesh = buildWireGroup(p1, pt, currentWireColor, false); scene.add(previewWireMesh);
+    }
+  }
   const allPins = placedParts.flatMap(p => p.pinMeshes);
   const hits = raycaster.intersectObjects(allPins);
   if (hoveredPin && (!hits.length || hits[0].object !== hoveredPin)) {
     if (hoveredPin !== pendingPin) hoveredPin.material.opacity = 0.0;
-    hoveredPin.scale.setScalar(1);
-    hoveredPin = null;
+    hoveredPin.scale.setScalar(1); hoveredPin = null;
   }
-
   if (hits.length > 0) {
-    const pin = hits[0].object;
-    hoveredPin = pin;
-    pin.material.opacity = 0.9;
-    pin.scale.setScalar(1.25);
-    tooltip.style.display = 'block';
-    tooltip.style.left = (e.offsetX + 14) + 'px';
-    tooltip.style.top = (e.offsetY - 12) + 'px';
-    tooltip.textContent = pin.userData.pinLabel;
-    renderer.domElement.style.cursor = 'pointer';
-  } else {
-    tooltip.style.display = 'none';
-    renderer.domElement.style.cursor = 'grab';
-  }
+    hoveredPin = hits[0].object; hoveredPin.material.opacity = 0.95; hoveredPin.scale.setScalar(1.3);
+    tooltip.style.display = 'block'; tooltip.style.left = (e.offsetX + 14) + 'px'; tooltip.style.top = (e.offsetY - 12) + 'px';
+    tooltip.textContent = hoveredPin.userData.pinLabel; renderer.domElement.style.cursor = 'pointer';
+  } else { tooltip.style.display = 'none'; renderer.domElement.style.cursor = 'grab'; }
 });
 
 renderer.domElement.addEventListener('pointerdown', e => {
-  updateMouse(e);
-  raycaster.setFromCamera(mouse, camera);
-
-  const allPins = placedParts.flatMap(p => p.pinMeshes);
-  const pinHits = raycaster.intersectObjects(allPins);
+  updateMouse(e); raycaster.setFromCamera(mouse, camera);
+  const pinHits = raycaster.intersectObjects(placedParts.flatMap(p => p.pinMeshes));
   if (pinHits.length > 0) {
     const clickedPin = pinHits[0].object;
     if (!pendingPin) {
-      pendingPin = clickedPin;
-      clickedPin.material.color.setHex(0xef4444);
-      clickedPin.material.opacity = 1.0;
-      document.getElementById('hudHint').textContent = 'จุดเริ่มต้น: ' + clickedPin.userData.pinLabel + ' → คลิกขาปลายทาง';
+      pendingPin = clickedPin; clickedPin.material.color.setHex(0xef4444); clickedPin.material.opacity = 1.0;
+      document.getElementById('hudHint').textContent = 'ต้นทาง: ' + clickedPin.userData.pinLabel + ' → คลิกขาปลายทาง';
     } else {
       if (pendingPin !== clickedPin) {
-        const mesh = createWireMesh(pendingPin, clickedPin, currentWireColor);
-        scene.add(mesh);
-        wires.push({ fromPin: pendingPin, toPin: clickedPin, color: currentWireColor, mesh });
-        if (selectedPart) updateInspectorReadout(selectedPart);
+        saveUndoSnapshot();
+        const mesh = createWireMesh(pendingPin, clickedPin, currentWireColor, false);
+        const wObj = { fromPin: pendingPin, toPin: clickedPin, color: currentWireColor, mesh };
+        mesh.userData.wireRef = wObj; scene.add(mesh); wires.push(wObj);
+        placedParts.filter(p => p.typeId === 'multimeter').forEach(updateInspectorReadout);
       }
-      pendingPin.material.color.setHex(0xf97316);
-      pendingPin.material.opacity = 0.0;
-      pendingPin = null;
-      document.getElementById('hudHint').textContent = 'ต่อสายไฟสำเร็จ! • คลิกอุปกรณ์เพื่อปรับค่า หรือชี้ขาพินเพื่อต่อสายเพิ่ม';
+      cancelPendingPin();
     }
     return;
   }
-
   for (let i = 0; i < placedParts.length; i++) {
-    const part = placedParts[i];
-    const hits = raycaster.intersectObjects(part.group.children, true);
-    if (hits.length > 0) {
-      selectPart(part);
-      draggingPart = part;
-      controls.enabled = false;
-      return;
+    if (raycaster.intersectObjects(placedParts[i].group.children, true).length > 0) {
+      selectPart(placedParts[i]); draggingPart = placedParts[i]; dragStarted = false; controls.enabled = false; return;
     }
   }
-});
-
-window.addEventListener('pointerup', () => {
-  if (draggingPart) {
-    draggingPart = null;
-    controls.enabled = true;
+  const wireHits = raycaster.intersectObjects(wires.map(w => w.mesh), true);
+  if (wireHits.length > 0) {
+    let obj = wireHits[0].object; while (obj && !obj.userData.wireRef) obj = obj.parent;
+    if (obj && obj.userData.wireRef) { selectPart(null); selectedWire = obj.userData.wireRef; rebuildAllWires(); }
   }
 });
 
-// ── 6. CIRCUIT CHECKER & MULTIMETER ──────────────────────────
+window.addEventListener('pointerup', () => { if (draggingPart) { draggingPart = null; controls.enabled = true; } });
+window.addEventListener('keydown', e => {
+  if (document.activeElement && ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoAction(); }
+  else if (e.key.toLowerCase() === 'r') rotateSelected();
+  else if (e.key === 'Delete' || e.key === 'Backspace') deleteSelected();
+  else if (e.key === 'Escape') { cancelPendingPin(); closeInspector(); }
+  else if (e.code === 'Space') { e.preventDefault(); toggleSimulation(); }
+});
+
 function normalizePinKey(typeId, pinId) {
   if (/^GND\d*$/.test(pinId)) return typeId + ':GND';
   if (/^3V3_\d+$/.test(pinId)) return typeId + ':3V3';
@@ -706,184 +742,172 @@ function normalizePinKey(typeId, pinId) {
 }
 
 function arePinsConnected(typeA, pinA, typeB, pinB) {
-  const targetA = normalizePinKey(typeA, pinA);
-  const targetB = normalizePinKey(typeB, pinB);
-
-  const adj = {};
+  const targetA = normalizePinKey(typeA, pinA), targetB = normalizePinKey(typeB, pinB), adj = {};
   wires.forEach(w => {
     const k1 = normalizePinKey(w.fromPin.userData.typeId, w.fromPin.userData.pinId);
     const k2 = normalizePinKey(w.toPin.userData.typeId, w.toPin.userData.pinId);
-    if (!adj[k1]) adj[k1] = [];
-    if (!adj[k2]) adj[k2] = [];
-    adj[k1].push(k2);
-    adj[k2].push(k1);
+    (adj[k1] = adj[k1] || []).push(k2); (adj[k2] = adj[k2] || []).push(k1);
   });
-
-  const visited = new Set([targetA]);
-  const queue = [targetA];
+  const visited = new Set([targetA]), queue = [targetA];
   while (queue.length > 0) {
-    const curr = queue.shift();
-    if (curr === targetB) return true;
-    (adj[curr] || []).forEach(nxt => {
-      if (!visited.has(nxt)) {
-        visited.add(nxt);
-        queue.push(nxt);
-      }
-    });
+    const curr = queue.shift(); if (curr === targetB) return true;
+    (adj[curr] || []).forEach(nxt => { if (!visited.has(nxt)) { visited.add(nxt); queue.push(nxt); } });
   }
   return false;
 }
 
-function computeMultimeterValue(dmmRecord) {
-  const mode = (dmmRecord && dmmRecord.props && dmmRecord.props.mode) || 'DCV (แรงดันไฟตรง)';
-
-  if (mode.startsWith('Ω')) {
+function computeMultimeterValue(dmm) {
+  const mode = (dmm && dmm.props && dmm.props.mode) || 'DCV';
+  if (mode === 'OFF') return '';
+  if (mode.startsWith('Ω') || mode.startsWith('continuity')) {
     const res = placedParts.find(p => p.typeId === 'resistor');
     if (res && ((arePinsConnected('multimeter', 'VPLUS', 'resistor', 'R1') && arePinsConnected('multimeter', 'COM', 'resistor', 'R2')) ||
-                (arePinsConnected('multimeter', 'VPLUS', 'resistor', 'R2') && arePinsConnected('multimeter', 'COM', 'resistor', 'R1')))) {
-      return res.props.resistance + ' Ω';
-    }
-    return 'OL (Over Limit)';
+                (arePinsConnected('multimeter', 'VPLUS', 'resistor', 'R2') && arePinsConnected('multimeter', 'COM', 'resistor', 'R1')))) return res.props.resistance + ' Ω';
+    return 'OL';
   }
-
   const boards = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
   for (let i = 0; i < boards.length; i++) {
     const b = boards[i];
     if (arePinsConnected('multimeter', 'COM', b, 'GND')) {
       if (arePinsConnected('multimeter', 'VPLUS', b, '3V3')) return '3.30 V';
-      if (arePinsConnected('multimeter', 'VPLUS', b, '5V') ||
-          arePinsConnected('multimeter', 'VPLUS', b, 'VIN') ||
-          arePinsConnected('multimeter', 'VPLUS', b, 'VU')) return '5.00 V';
+      if (arePinsConnected('multimeter', 'VPLUS', b, '5V') || arePinsConnected('multimeter', 'VPLUS', b, 'VIN') || arePinsConnected('multimeter', 'VPLUS', b, 'VU')) return '5.00 V';
     }
   }
-
   const psuDc = placedParts.find(p => p.typeId === 'psu-dc');
-  if (psuDc && psuDc.props.powerOn && arePinsConnected('multimeter', 'COM', 'psu-dc', 'GND') && arePinsConnected('multimeter', 'VPLUS', 'psu-dc', 'VPLUS')) {
-    return psuDc.props.voltage.toFixed(2) + ' V';
-  }
+  if (psuDc && psuDc.props.powerOn && arePinsConnected('multimeter', 'COM', 'psu-dc', 'GND') && arePinsConnected('multimeter', 'VPLUS', 'psu-dc', 'VPLUS')) return psuDc.props.voltage.toFixed(2) + ' V';
   const batAA = placedParts.find(p => p.typeId === 'battery-aa');
-  if (batAA && arePinsConnected('multimeter', 'COM', 'battery-aa', 'GND') && arePinsConnected('multimeter', 'VPLUS', 'battery-aa', 'VPLUS')) {
-    return '6.00 V';
-  }
+  if (batAA && arePinsConnected('multimeter', 'COM', 'battery-aa', 'GND') && arePinsConnected('multimeter', 'VPLUS', 'battery-aa', 'VPLUS')) return '6.00 V';
   return '0.00 V';
 }
 
-function checkCircuit() {
-  const m = MISSIONS[document.getElementById('missionSelect').value];
-  const resDiv = document.getElementById('checkResult');
-  for (let i = 0; i < m.rules.length; i++) {
-    const r = m.rules[i];
-    if (!arePinsConnected(r.a[0], r.a[1], r.b[0], r.b[1])) {
-      resDiv.className = 'status-alert err';
-      resDiv.innerHTML = '❌ <strong>ยังไม่ครบ:</strong> ' + r.msg;
-      return;
+function updateLineNumbers() {
+  const lines = document.getElementById('codeEditor').value.split('\n').length;
+  document.getElementById('lineNums').innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
+}
+function syncLineScroll() { document.getElementById('lineNums').scrollTop = document.getElementById('codeEditor').scrollTop; }
+
+function applyCodePreset(key) {
+  const ed = document.getElementById('codeEditor');
+  if (key === 'blink') ed.value = '#define LED_PIN 2\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED_PIN, HIGH);\n  Serial.println("LED: ON");\n  delay(1000);\n  digitalWrite(LED_PIN, LOW);\n  Serial.println("LED: OFF");\n  delay(1000);\n}';
+  else if (key === 'button') ed.value = '#define BTN_PIN 4\n#define LED_PIN 2\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(BTN_PIN, INPUT_PULLUP);\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  if (digitalRead(BTN_PIN) == LOW) {\n    digitalWrite(LED_PIN, HIGH);\n    Serial.println("Button Pressed -> LED ON");\n  } else {\n    digitalWrite(LED_PIN, LOW);\n    Serial.println("Waiting Button...");\n  }\n  delay(400);\n}';
+  else if (key === 'analog') ed.value = '#define POT_PIN 34\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  int val = analogRead(POT_PIN);\n  Serial.print("Sensor Value: ");\n  Serial.println(val);\n  delay(500);\n}';
+  else if (key === 'lcd') ed.value = '#include <LiquidCrystal_I2C.h>\nLiquidCrystal_I2C lcd(0x27, 16, 2);\n\nvoid setup() {\n  lcd.init();\n  lcd.print("IoT Lab 3D");\n  lcd.print("Ready to Learn!");\n}\n\nvoid loop() {\n  delay(1000);\n}';
+  updateLineNumbers();
+}
+
+function resetEditorCode() {
+  document.getElementById('codeEditor').value = 'void setup() {\n  Serial.begin(115200);\n  pinMode(2, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(2, HIGH);\n  delay(1000);\n  digitalWrite(2, LOW);\n  delay(1000);\n}';
+  updateLineNumbers();
+}
+
+function downloadInoFile() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([document.getElementById('codeEditor').value], { type: 'text/plain;charset=utf-8' }));
+  a.download = 'iot_lab_sketch.ino'; a.click();
+}
+
+function setLedVisualState(pinNum, isHigh) {
+  const pinName = 'D' + pinNum, boards = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
+  placedParts.filter(p => p.typeId === 'led' || p.typeId === 'led-5mm').forEach(led => {
+    let connected = false;
+    boards.forEach(b => {
+      if (arePinsConnected(b, pinName, led.typeId, 'ANODE') && arePinsConnected(b, 'GND', led.typeId, 'CATHODE')) connected = true;
+      if ((arePinsConnected(b, pinName, 'resistor', 'R1') && arePinsConnected('resistor', 'R2', led.typeId, 'ANODE')) ||
+          (arePinsConnected(b, pinName, 'resistor', 'R2') && arePinsConnected('resistor', 'R1', led.typeId, 'ANODE'))) {
+        if (arePinsConnected(b, 'GND', led.typeId, 'CATHODE')) connected = true;
+      }
+    });
+    if (led.group.userData.glowMat) {
+      const colMap = { 'แดง (Red)': 0xef4444, 'เขียว (Green)': 0x22c55e, 'เหลือง (Yellow)': 0xeab308, 'น้ำเงิน (Blue)': 0x3b82f6, 'ขาว (White)': 0xffffff };
+      const hex = colMap[led.props.colorName] || 0xef4444;
+      led.group.userData.glowMat.color.setHex(hex);
+      led.group.userData.glowMat.emissive.setHex(connected && isHigh ? hex : 0x000000);
+      led.group.userData.glowMat.emissiveIntensity = (connected && isHigh) ? 2.4 : 0;
     }
-  }
-  resDiv.className = 'status-alert ok';
-  resDiv.innerHTML = '✅ <strong>ยอดเยี่ยม! ต่อวงจรถูกต้องครบถ้วน</strong> กดปุ่ม "▶ เริ่มจำลองการทำงาน" ด้านบนเพื่อดูผลลัพธ์ได้เลย';
-}
-
-// ── 7. MISSION LOADER & SIMULATION ───────────────────────────
-function loadMissionInfo() {
-  const m = MISSIONS[document.getElementById('missionSelect').value];
-  document.getElementById('missionDesc').textContent = m.desc;
-  document.getElementById('missionPins').textContent = m.pinsText;
-  document.getElementById('checkResult').className = 'status-alert';
-}
-
-function autoPlaceMissionParts() {
-  clearAllWires();
-  placedParts.forEach(p => scene.remove(p.group));
-  placedParts = [];
-  selectPart(null);
-
-  const m = MISSIONS[document.getElementById('missionSelect').value];
-  m.parts.forEach((typeId, idx) => {
-    spawnComponent(typeId, { x: (idx - (m.parts.length - 1) / 2) * 4.5, z: 0 });
   });
 }
 
 function toggleSimulation() {
   isSimulating = !isSimulating;
-  const btn = document.getElementById('simBtn');
-  const serial = document.getElementById('serialMonitor');
-
+  const btn = document.getElementById('simBtn'), serial = document.getElementById('serialMonitor');
   if (isSimulating) {
-    btn.classList.add('active');
-    btn.textContent = '⏹ หยุดจำลอง';
-    serial.innerHTML = '--- เริ่มการทำงานของระบบ ---<br>';
-    runSimulationStep();
-    simTimer = setInterval(runSimulationStep, 1200);
+    btn.classList.add('active'); btn.textContent = '⏹ หยุดจำลอง';
+    serial.innerHTML = '<span style="color:#10b981;">▶ เริ่มรันโค้ดจำลอง...</span><br>';
+    startCodeExecution();
   } else {
-    btn.classList.remove('active');
-    btn.textContent = '▶ เริ่มจำลองการทำงาน';
-    clearInterval(simTimer);
-    serial.innerHTML += '--- หยุดการจำลอง ---<br>';
+    btn.classList.remove('active'); btn.textContent = '▶ รันโค้ดจำลอง';
+    clearTimeout(simTimeout); setLedVisualState(2, false); setLedVisualState(13, false);
+    serial.innerHTML += '<span style="color:#f87171;">⏹ หยุดการทำงานแล้ว</span><br>';
   }
 }
 
-function runSimulationStep() {
-  const serial = document.getElementById('serialMonitor');
-  const boards = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
+function startCodeExecution() {
+  const rawCode = document.getElementById('codeEditor').value, serial = document.getElementById('serialMonitor');
+  const defines = { LED_BUILTIN: 2, HIGH: 1, LOW: 0 };
+  rawCode.split('\n').forEach(l => {
+    const m = l.match(/^\s*#define\s+(\w+)\s+(\d+)/); if (m) defines[m[1]] = parseInt(m[2], 10);
+    const v = l.match(/^\s*(?:const\s+)?int\s+(\w+)\s*=\s*(\d+)\s*;/); if (v) defines[v[1]] = parseInt(v[2], 10);
+  });
+  const resolveVal = t => { t = (t || '').trim(); return defines[t] !== undefined ? defines[t] : (!isNaN(Number(t)) ? Number(t) : 0); };
 
-  const dmm = placedParts.find(p => p.typeId === 'multimeter');
-  const us = placedParts.find(p => p.typeId === 'ultrasonic');
-  const dht = placedParts.find(p => p.typeId === 'dht11') || placedParts.find(p => p.typeId === 'dht22');
-  const pot = placedParts.find(p => p.typeId === 'pot') || placedParts.find(p => p.typeId === 'slidepot');
-  const btn = placedParts.find(p => p.typeId === 'button') || placedParts.find(p => p.typeId === 'pushbutton-4p');
+  const lcdPrints = [...rawCode.matchAll(/lcd\.print\s*\(\s*"([^"]*)"\s*\)/g)].map(m => m[1]);
+  if (lcdPrints.length > 0) placedParts.filter(p => p.typeId === 'lcd-i2c' || p.typeId === 'oled').forEach(s => { if (s.group.userData.updateScreen) s.group.userData.updateScreen(lcdPrints[0], lcdPrints[1] || ''); });
 
-  let ledOk = false;
-  let btnOk = false;
-  for (let i = 0; i < boards.length; i++) {
-    const b = boards[i];
-    if (arePinsConnected(b, 'D2', 'led', 'ANODE') && arePinsConnected(b, 'GND', 'led', 'CATHODE')) ledOk = true;
-    if (arePinsConnected(b, 'D4', 'button', 'SIG') && arePinsConnected(b, 'GND', 'button', 'GND')) btnOk = true;
+  const loopMatch = rawCode.match(/void\s+loop\s*\(\s*\)\s*\{([\s\S]*)\}/);
+  const lines = (loopMatch ? loopMatch[1] : rawCode).split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//'));
+  let stepIdx = 0;
+
+  function execNext() {
+    if (!isSimulating || !lines.length) return;
+    const line = lines[stepIdx++ % lines.length];
+    let waitMs = 60;
+    const dw = line.match(/digitalWrite\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)/);
+    if (dw) setLedVisualState(resolveVal(dw[1]), resolveVal(dw[2]) === 1);
+    if (line.includes('digitalRead')) { const btn = placedParts.find(p => p.typeId === 'button' || p.typeId === 'pushbutton-4p'); setLedVisualState(2, btn ? btn.props.pressed : false); }
+    if (line.includes('analogRead')) { const pot = placedParts.find(p => p.typeId === 'pot' || p.typeId === 'slidepot'); serial.innerHTML += 'Sensor Value: ' + (pot ? pot.props.value : 512) + '<br>'; serial.scrollTop = serial.scrollHeight; }
+    const sp = line.match(/Serial\.println\s*\(\s*"([^"]*)"\s*\)/);
+    if (sp && !line.includes('Button Pressed') && !line.includes('Waiting Button')) { serial.innerHTML += sp[1] + '<br>'; serial.scrollTop = serial.scrollHeight; }
+    else if (line.includes('Waiting Button')) { const btn = placedParts.find(p => p.typeId === 'button' || p.typeId === 'pushbutton-4p'); serial.innerHTML += (btn && btn.props.pressed ? 'Button Pressed -> LED ON' : 'Waiting Button...') + '<br>'; serial.scrollTop = serial.scrollHeight; }
+    const dl = line.match(/delay\s*\(\s*(\d+)\s*\)/);
+    if (dl) waitMs = Math.max(100, parseInt(dl[1], 10));
+    simTimeout = setTimeout(execNext, waitMs);
   }
-
-  const usOk = us && arePinsConnected('esp32', 'VIN', 'ultrasonic', 'VCC') && arePinsConnected('esp32', 'D5', 'ultrasonic', 'TRIG') && arePinsConnected('esp32', 'D18', 'ultrasonic', 'ECHO');
-  const dhtOk = dht && arePinsConnected('esp32', '3V3', dht.typeId, 'VCC') && arePinsConnected('esp32', 'D4', dht.typeId, 'DATA');
-
-  if (dmm) {
-    serial.innerHTML += '[Multimeter] ' + dmm.props.mode + ' = ' + computeMultimeterValue(dmm) + '<br>';
-  } else if (usOk) {
-    serial.innerHTML += '[HC-SR04] Distance: ' + us.props.distance + ' cm<br>';
-  } else if (dhtOk) {
-    serial.innerHTML += '[' + dht.typeId.toUpperCase() + '] Temp: ' + dht.props.temp + ' °C | Hum: ' + dht.props.hum + '%<br>';
-  } else if (ledOk) {
-    const pressed = btn ? btn.props.pressed : false;
-    const stateTxt = (!btnOk || pressed) ? 'ON (สว่าง)' : 'OFF (รอการกดปุ่ม)';
-    serial.innerHTML += '[GPIO D2] LED Status: ' + stateTxt + '<br>';
-  } else if (pot) {
-    serial.innerHTML += '[Analog] Value: ' + pot.props.value + ' / 1023<br>';
-  } else {
-    serial.innerHTML += 'ระบบทำงานปกติ... (คลิกที่อุปกรณ์เพื่อปรับค่า)<br>';
-  }
-  serial.scrollTop = serial.scrollHeight;
+  execNext();
 }
 
-function resetCamera(topView) {
-  if (topView) {
-    camera.position.set(0, 16, 0.01);
-  } else {
-    camera.position.set(0, 11, 11);
-  }
-  controls.target.set(0, 0, 0);
+function zoomStep(f) {
+  const off = new THREE.Vector3().subVectors(camera.position, controls.target).multiplyScalar(f);
+  if (off.length() >= controls.minDistance && off.length() <= controls.maxDistance) camera.position.copy(controls.target).add(off);
+}
+function zoomToSelected() { if (selectedPart) { const p = selectedPart.group.position; controls.target.set(p.x, 0.2, p.z); camera.position.set(p.x, 3.6, p.z + 3.6); } }
+function resetCamera(top) { controls.target.set(0, 0, 0); camera.position.set(0, top ? 15 : 10.5, top ? 0.01 : 10.5); }
+function toggleLabels() { showLabels = !showLabels; document.getElementById('labelsLayer').style.display = showLabels ? 'block' : 'none'; document.getElementById('lblToggleBtn').textContent = '🏷️ ป้ายชื่อ: ' + (showLabels ? 'เปิด' : 'ปิด'); }
+function takeSnapshot() { renderer.render(scene, camera); const a = document.createElement('a'); a.href = renderer.domElement.toDataURL('image/png'); a.download = 'iot_circuit_3d.png'; a.click(); }
+function exportCircuitJson() {
+  const data = { code: document.getElementById('codeEditor').value, parts: placedParts.map(p => ({ uid: p.uid, typeId: p.typeId, pos: { x: p.group.position.x, z: p.group.position.z }, rotY: p.group.rotation.y, scaleX: p.group.scale.x, props: p.props })), wires: wires.map(w => ({ fromUid: w.fromPin.userData.partUid, fromPinId: w.fromPin.userData.pinId, toUid: w.toPin.userData.partUid, toPinId: w.toPin.userData.pinId, color: w.color })) };
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = 'iot_circuit.json'; a.click();
+}
+function importCircuitJson(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = e => { try { const d = JSON.parse(e.target.result); if (d.code) { document.getElementById('codeEditor').value = d.code; updateLineNumbers(); } undoStack.push(d); undoAction(); } catch (err) { alert('ไฟล์วงจรไม่ถูกต้อง'); } }; r.readAsText(f);
+}
+function updateFloatingLabels() {
+  if (!showLabels) return;
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  placedParts.forEach(p => {
+    const pos = new THREE.Vector3(p.group.position.x, 0.1, p.group.position.z + 1.2).project(camera);
+    p.labelEl.style.display = pos.z > 1 ? 'none' : 'block';
+    p.labelEl.style.left = ((pos.x * 0.5 + 0.5) * w) + 'px'; p.labelEl.style.top = ((-pos.y * 0.5 + 0.5) * h) + 'px';
+  });
 }
 
-window.addEventListener('resize', () => {
-  camera.aspect = wrap.clientWidth / wrap.clientHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-});
-
-function animate() {
-  requestAnimationFrame(animate);
-  controls.update();
-  renderer.render(scene, camera);
-}
+window.addEventListener('resize', () => { camera.aspect = wrap.clientWidth / wrap.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(wrap.clientWidth, wrap.clientHeight); });
+function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); updateFloatingLabels(); }
 
 initUI();
-autoPlaceMissionParts();
+spawnComponent('esp32', { x: -2.5, z: 0 });
+spawnComponent('led', { x: 2.5, z: 0 });
+selectPart(null);
 animate();
 </script>
 </body>
