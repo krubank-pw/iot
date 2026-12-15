@@ -50,7 +50,7 @@
   .zoom-btn:hover { background: #f97316; }
   #pinTooltip { position: absolute; display: none; background: #0f172a; color: #fbbf24; border: 1.5px solid #f97316; padding: 0.22rem 0.55rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; pointer-events: none; z-index: 16; }
 
-  .inspector-card { position: absolute; top: 46px; right: 12px; width: 295px; max-height: calc(100% - 105px); overflow-y: auto; background: rgba(255,255,255,0.98); color: #0f172a; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.8rem; box-shadow: 0 10px 25px rgba(15,23,42,0.22); z-index: 18; display: none; }
+  .inspector-card { position: absolute; top: 46px; right: 12px; width: 305px; max-height: calc(100% - 105px); overflow-y: auto; background: rgba(255,255,255,0.98); color: #0f172a; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.8rem; box-shadow: 0 10px 25px rgba(15,23,42,0.22); z-index: 18; display: none; }
   .inspector-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.25rem; }
   .inspector-header h3 { font-size: 0.9rem; font-weight: 700; }
   .inspector-close { background: none; border: none; font-size: 1.05rem; color: #64748b; cursor: pointer; }
@@ -67,7 +67,9 @@
 
   /* กล่องจัดตำแหน่งขาพิน (Pin Calibrator) */
   .cal-box { margin-top: 0.55rem; padding: 0.6rem; background: #fff7ed; border: 1.5px solid #fb923c; border-radius: 9px; }
-  .cal-title { font-size: 0.76rem; font-weight: 700; color: #c2410c; margin-bottom: 0.4rem; display: flex; justify-content: space-between; align-items: center; }
+  .cal-title { font-size: 0.76rem; font-weight: 700; color: #c2410c; margin-bottom: 0.35rem; display: flex; justify-content: space-between; align-items: center; }
+  .cal-click-toggle { display: flex; align-items: center; gap: 0.4rem; background: #ffedd5; border: 1px solid #fdba74; border-radius: 6px; padding: 0.32rem 0.45rem; margin-bottom: 0.4rem; font-size: 0.72rem; font-weight: 700; color: #9a3412; cursor: pointer; }
+  .cal-status { font-size: 0.7rem; color: #1e3a8a; background: #dbeafe; border-radius: 5px; padding: 0.24rem 0.42rem; margin-bottom: 0.38rem; font-weight: 600; }
   .cal-grid { display: grid; grid-template-columns: 36px 1fr; gap: 0.28rem; align-items: center; margin-bottom: 0.35rem; font-size: 0.72rem; font-weight: 700; }
   .nudge-row { display: flex; gap: 3px; }
   .nudge-btn { flex: 1; background: #fff; border: 1px solid #fdba74; color: #9a3412; border-radius: 5px; padding: 0.22rem 0; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
@@ -268,8 +270,9 @@ gridHelper.position.y = 0.01;
 scene.add(gridHelper);
 
 const DEFAULT_HINT_TEXT = 'คลิกอุปกรณ์เพื่อปรับค่า • คลิกวงแหวนสีทองที่ขาพินเพื่อต่อสายไฟ • คลิกเส้นสายไฟเพื่อลบ/เปลี่ยนสี';
+const CAL_HINT_TEXT = '🎯 โหมดจิ้มวางขา: คลิกซ้ายตรงปลายเข็มของอุปกรณ์ที่เลือกเพื่อปักหมุดขาทีละจุด (แนะนำเปิด "มุม 2D")';
 let placedParts = [], wires = [], selectedPart = null, selectedWire = null, pendingPin = null, previewWireMesh = null;
-let currentWireColor = '#ef4444', showLabels = true, calibratorMode = false, calTargetIdx = 'all';
+let currentWireColor = '#ef4444', showLabels = true, calibratorMode = false, calClickPlace = true, calTargetIdx = 'all';
 let undoStack = [], isSimulating = false, simTimeout = null;
 
 const WIRE_PALETTE = [
@@ -333,7 +336,6 @@ function initUI() {
   });
 }
 
-// ยกระดับหลอด LED บนบอร์ดให้ลอยเหนือผิวบอร์ด .glb พอดี พร้อมแสง Halo และ PointLight
 function enhanceOnboardLed(group, typeId) {
   const mat = group.userData && group.userData.onboardLedMat;
   if (!mat) return;
@@ -346,16 +348,12 @@ function enhanceOnboardLed(group, typeId) {
   mat.emissive.setHex(0x000000);
   mat.roughness = 0.25;
 
-  let ledMesh = group.children.find(c => c.isMesh && c.material === mat);
+  let ledMesh = group.userData._ledMesh || group.children.find(c => c.isMesh && c.material === mat);
   if (!ledMesh) {
-    ledMesh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.14), mat);
+    ledMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.05, 0.11), mat);
     group.add(ledMesh);
   }
 
-  // ยกความสูงเริ่มต้นให้อยู่เหนือแผ่น PCB ไม่จมใต้โมเดล
-  ledMesh.position.y = Math.max(ledMesh.position.y, 0.56);
-
-  // เพิ่มรัศมีแสงเรืองรอง (Halo) และ PointLight ติดกับตัวหลอด LED บนบอร์ด
   const haloMat = new THREE.MeshBasicMaterial({
     color: onHex,
     transparent: true,
@@ -363,11 +361,11 @@ function enhanceOnboardLed(group, typeId) {
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
-  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), haloMat);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), haloMat);
   ledMesh.add(halo);
 
-  const ptLight = new THREE.PointLight(onHex, 0, 3.2);
-  ptLight.position.set(0, 0.22, 0);
+  const ptLight = new THREE.PointLight(onHex, 0, 2.5);
+  ptLight.position.set(0, 0.18, 0);
   ledMesh.add(ptLight);
 
   group.userData.onboardLedSpec = {
@@ -381,7 +379,6 @@ function enhanceOnboardLed(group, typeId) {
   };
 }
 
-// ตรวจจับผิวบนสุดของโมเดล .glb เมื่อโหลดเสร็จ เพื่อให้หลอด LED บนบอร์ดวางแนบผิวพอดี
 function snapOnboardLedToSurface(record) {
   const spec = record && record.group && record.group.userData && record.group.userData.onboardLedSpec;
   const loadedModel = record && record.group && record.group.userData && record.group.userData.loadedModel;
@@ -399,24 +396,23 @@ function snapOnboardLedToSurface(record) {
   const hits = downRay.intersectObject(loadedModel, true);
   if (hits.length > 0) {
     const localHit = record.group.worldToLocal(hits[0].point.clone());
-    spec.mesh.position.y = localHit.y + 0.035;
+    spec.mesh.position.y = localHit.y + 0.025;
   }
 }
 
-// สร้างหมุดวงแหวนสีทองมองเห็นได้ชัดเจนบนตัวอุปกรณ์ทุกชิ้น
 function createVisiblePinMarker(uid, typeId, specName, p, pinIdx) {
   const hitMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(0.11, 12, 12),
+    new THREE.SphereGeometry(0.10, 12, 12),
     new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.0, depthWrite: false })
   );
   hitMesh.position.set(p.x, p.y, p.z);
 
   const ringMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.016, 10, 20), ringMat);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.015, 10, 20), ringMat);
   ring.rotation.x = Math.PI / 2;
 
   const hole = new THREE.Mesh(
-    new THREE.CircleGeometry(0.04, 16),
+    new THREE.CircleGeometry(0.036, 16),
     new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide })
   );
   hole.rotation.x = -Math.PI / 2;
@@ -448,7 +444,6 @@ function spawnComponent(typeId, customPos, customRotY, customScaleX, customProps
   group.userData.uid = uid;
   group.userData.typeId = typeId;
 
-  // เตรียมหลอด LED บนบอร์ดให้พร้อมเปล่งแสงได้ชัดเจน
   enhanceOnboardLed(group, typeId);
 
   if (customPos) group.position.set(customPos.x, 0, customPos.z);
@@ -486,7 +481,7 @@ function spawnComponent(typeId, customPos, customRotY, customScaleX, customProps
 function selectPart(record) {
   selectedPart = record;
   selectedWire = null;
-  calTargetIdx = 'all';
+  calTargetIdx = (calibratorMode && calClickPlace) ? '0' : 'all';
   const lbl = document.getElementById('selectedLabel');
   const barCopyBtn = document.getElementById('barCopyJsBtn');
   if (!record) {
@@ -506,11 +501,16 @@ function closeInspector() { document.getElementById('inspectorCard').style.displ
 
 function toggleCalibratorMode() {
   calibratorMode = !calibratorMode;
+  if (calibratorMode) {
+    calClickPlace = true;
+    if (selectedPart && calTargetIdx === 'all') calTargetIdx = '0';
+  }
   const btn = document.getElementById('calToggleBtn');
   const barCopyBtn = document.getElementById('barCopyJsBtn');
   btn.classList.toggle('active-mode', calibratorMode);
   btn.textContent = calibratorMode ? '🎯 จัดตำแหน่งขา: เปิด' : '🎯 จัดตำแหน่งขา';
   barCopyBtn.style.display = (calibratorMode && selectedPart) ? 'inline-block' : 'none';
+  document.getElementById('hudHint').textContent = calibratorMode ? CAL_HINT_TEXT : DEFAULT_HINT_TEXT;
   refreshAllPinRingColors();
   if (selectedPart) openInspector(selectedPart);
 }
@@ -523,7 +523,7 @@ function refreshAllPinRingColors() {
         pm.scale.setScalar(1.35);
       } else if (calibratorMode && selectedPart === part && calTargetIdx !== 'all' && Number(calTargetIdx) === idx) {
         pm.userData.ringMat.color.setHex(0x06b6d4);
-        pm.scale.setScalar(1.45);
+        pm.scale.setScalar(1.5);
       } else {
         pm.userData.ringMat.color.setHex(0xf59e0b);
         pm.scale.setScalar(1.0);
@@ -618,7 +618,9 @@ function copyCalibratedPinsJs() {
   const showCopiedMsg = () => {
     const hint = document.getElementById('hudHint');
     hint.textContent = `✅ คัดลอกโค้ด pins ของ "${spec.name}" แล้ว! นำไปวางทับใน js/lab-components.js ได้เลย`;
-    setTimeout(() => { if (!pendingPin) hint.textContent = DEFAULT_HINT_TEXT; }, 4000);
+    setTimeout(() => {
+      if (!pendingPin) hint.textContent = calibratorMode ? CAL_HINT_TEXT : DEFAULT_HINT_TEXT;
+    }, 4000);
   };
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -646,17 +648,18 @@ function renderCalibratorUI(record) {
     return;
   }
   const spec = window.LAB_COMPONENTS[record.typeId];
+  const activeIdx = (calTargetIdx === 'all') ? 0 : Number(calTargetIdx);
+  const activePin = spec.pins[activeIdx];
   const pinOptions = `<option value="all"${calTargetIdx === 'all' ? ' selected' : ''}>ทุกขาพร้อมกัน (${spec.pins.length} ขา)</option>` +
     spec.pins.map((p, i) => `<option value="${i}"${String(calTargetIdx) === String(i) ? ' selected' : ''}>ขา #${i + 1}: ${p.label} (${p.x}, ${p.y}, ${p.z})</option>`).join('');
 
   let singleInputsHtml = '';
-  if (calTargetIdx !== 'all' && spec.pins[Number(calTargetIdx)]) {
-    const sp = spec.pins[Number(calTargetIdx)];
+  if (calTargetIdx !== 'all' && activePin) {
     singleInputsHtml = `
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; margin:0.35rem 0;">
-        <div><span style="font-size:0.65rem;color:#7c2d12;">X</span><input type="number" step="0.02" value="${sp.x}" onchange="setSinglePinCoord('x', this.value)" style="width:100%;padding:2px 4px;border:1px solid #fb923c;border-radius:4px;font-size:0.74rem;"></div>
-        <div><span style="font-size:0.65rem;color:#7c2d12;">Y</span><input type="number" step="0.02" value="${sp.y}" onchange="setSinglePinCoord('y', this.value)" style="width:100%;padding:2px 4px;border:1px solid #fb923c;border-radius:4px;font-size:0.74rem;"></div>
-        <div><span style="font-size:0.65rem;color:#7c2d12;">Z</span><input type="number" step="0.02" value="${sp.z}" onchange="setSinglePinCoord('z', this.value)" style="width:100%;padding:2px 4px;border:1px solid #fb923c;border-radius:4px;font-size:0.74rem;"></div>
+        <div><span style="font-size:0.65rem;color:#7c2d12;">X</span><input type="number" step="0.02" value="${activePin.x}" onchange="setSinglePinCoord('x', this.value)" style="width:100%;padding:2px 4px;border:1px solid #fb923c;border-radius:4px;font-size:0.74rem;"></div>
+        <div><span style="font-size:0.65rem;color:#7c2d12;">Y</span><input type="number" step="0.02" value="${activePin.y}" onchange="setSinglePinCoord('y', this.value)" style="width:100%;padding:2px 4px;border:1px solid #fb923c;border-radius:4px;font-size:0.74rem;"></div>
+        <div><span style="font-size:0.65rem;color:#7c2d12;">Z</span><input type="number" step="0.02" value="${activePin.z}" onchange="setSinglePinCoord('z', this.value)" style="width:100%;padding:2px 4px;border:1px solid #fb923c;border-radius:4px;font-size:0.74rem;"></div>
       </div>`;
   }
 
@@ -664,6 +667,11 @@ function renderCalibratorUI(record) {
   container.innerHTML = `
     <div class="cal-box">
       <div class="cal-title"><span>🎯 จัดตำแหน่งขาพิน (Calibrator)</span><span>${spec.id}</span></div>
+      <label class="cal-click-toggle">
+        <input type="checkbox"${calClickPlace ? ' checked' : ''} onchange="calClickPlace=this.checked; if(calClickPlace && calTargetIdx==='all'){calTargetIdx='0'; refreshAllPinRingColors();} renderCalibratorUI(selectedPart);">
+        🖱️ คลิกซ้ายบนตัวโมเดลเพื่อวางขาอัตโนมัติ
+      </label>
+      ${calClickPlace && activePin ? `<div class="cal-status">กำลังรอจิ้มขา #${activeIdx + 1}/${spec.pins.length}: <b>${activePin.label}</b></div>` : ''}
       <div class="prop-row" style="margin-bottom:0.35rem;">
         <select onchange="calTargetIdx=this.value; refreshAllPinRingColors(); renderCalibratorUI(selectedPart);" style="border-color:#f97316;font-size:0.73rem;padding:0.25rem;">
           ${pinOptions}
@@ -844,7 +852,7 @@ function cancelPendingPin() {
   if (pendingPin) { pendingPin = null; }
   if (previewWireMesh) { scene.remove(previewWireMesh); previewWireMesh = null; }
   refreshAllPinRingColors();
-  document.getElementById('hudHint').textContent = DEFAULT_HINT_TEXT;
+  document.getElementById('hudHint').textContent = calibratorMode ? CAL_HINT_TEXT : DEFAULT_HINT_TEXT;
 }
 
 function saveUndoSnapshot() {
@@ -932,11 +940,39 @@ renderer.domElement.addEventListener('pointermove', e => {
     hoveredPin.scale.setScalar(1.35);
     tooltip.style.display = 'block'; tooltip.style.left = (e.offsetX + 14) + 'px'; tooltip.style.top = (e.offsetY - 12) + 'px';
     tooltip.textContent = hoveredPin.userData.pinLabel; renderer.domElement.style.cursor = 'pointer';
-  } else { tooltip.style.display = 'none'; renderer.domElement.style.cursor = 'grab'; }
+  } else {
+    tooltip.style.display = 'none';
+    renderer.domElement.style.cursor = (calibratorMode && calClickPlace && selectedPart) ? 'crosshair' : 'grab';
+  }
 });
 
 renderer.domElement.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
   updateMouse(e); raycaster.setFromCamera(mouse, camera);
+
+  // 1. โหมดคลิกจิ้มวางขาพินลงบนตัวโมเดล 3D โดยตรง
+  if (calibratorMode && calClickPlace && selectedPart && !pendingPin) {
+    const modelRoot = selectedPart.group.userData.loadedModel || selectedPart.group;
+    const modelHits = raycaster.intersectObject(modelRoot, true).filter(h => {
+      return !h.object.userData.isPin && !(h.object.parent && h.object.parent.userData && h.object.parent.userData.isPin);
+    });
+    if (modelHits.length > 0) {
+      const idx = (calTargetIdx === 'all') ? 0 : Number(calTargetIdx);
+      const spec = window.LAB_COMPONENTS[selectedPart.typeId];
+      if (spec && spec.pins[idx]) {
+        const localPt = selectedPart.group.worldToLocal(modelHits[0].point.clone());
+        spec.pins[idx].x = Math.round(localPt.x * 1000) / 1000;
+        spec.pins[idx].y = Math.round((localPt.y + 0.015) * 1000) / 1000;
+        spec.pins[idx].z = Math.round(localPt.z * 1000) / 1000;
+        if (idx + 1 < spec.pins.length) calTargetIdx = String(idx + 1);
+        else calTargetIdx = String(idx);
+        syncPinMeshesFromSpec(selectedPart.typeId);
+        return;
+      }
+    }
+  }
+
+  // 2. คลิกที่วงแหวนขาพินเพื่อต่อสายไฟหรือเลือกขาใน Calibrator
   const pinHits = raycaster.intersectObjects(placedParts.flatMap(p => p.pinMeshes), false);
   if (pinHits.length > 0) {
     const clickedPin = pinHits[0].object;
@@ -962,11 +998,21 @@ renderer.domElement.addEventListener('pointerdown', e => {
     }
     return;
   }
+
+  // 3. คลิกเลือกหรือลากเคลื่อนย้ายอุปกรณ์
   for (let i = 0; i < placedParts.length; i++) {
     if (raycaster.intersectObjects(placedParts[i].group.children, true).length > 0) {
-      selectPart(placedParts[i]); draggingPart = placedParts[i]; dragStarted = false; controls.enabled = false; return;
+      selectPart(placedParts[i]);
+      if (!(calibratorMode && calClickPlace)) {
+        draggingPart = placedParts[i];
+        dragStarted = false;
+        controls.enabled = false;
+      }
+      return;
     }
   }
+
+  // 4. คลิกเลือกเส้นสายไฟ
   const wireHits = raycaster.intersectObjects(wires.map(w => w.mesh), true);
   if (wireHits.length > 0) {
     let obj = wireHits[0].object; while (obj && !obj.userData.wireRef) obj = obj.parent;
@@ -1133,7 +1179,6 @@ function downloadInoFile() {
   a.download = 'iot_lab_sketch.ino'; a.click();
 }
 
-// ควบคุมการเปิด-ปิดไฟ LED บนตัวบอร์ด 3D
 function setBoardOnboardLed(boardRecord, isHigh) {
   const spec = boardRecord && boardRecord.group && boardRecord.group.userData && boardRecord.group.userData.onboardLedSpec;
   if (!spec) return;
@@ -1141,8 +1186,8 @@ function setBoardOnboardLed(boardRecord, isHigh) {
   spec.mat.color.setHex(active ? 0xffffff : spec.offHex);
   spec.mat.emissive.setHex(active ? spec.onHex : 0x000000);
   spec.mat.emissiveIntensity = active ? 3.2 : 0;
-  spec.haloMat.opacity = active ? 0.72 : 0.0;
-  spec.ptLight.intensity = active ? 2.2 : 0;
+  spec.haloMat.opacity = active ? 0.65 : 0.0;
+  spec.ptLight.intensity = active ? 1.8 : 0;
 }
 
 function isPartPinConnectedToResistorThen(partUid, partPin, targetUid, targetPin) {
@@ -1162,7 +1207,6 @@ function setLedVisualState(pinNum, isHigh) {
   const boardTypes = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
   const boards = placedParts.filter(p => boardTypes.includes(p.typeId) && p.props.powerOn);
 
-  // 1. อัปเดตไฟ LED บนตัวบอร์ด (ESP32/NodeMCU ใช้ D2, Uno/Nano/Mega ใช้ D13)
   boards.forEach(b => {
     const isEspFamily = (b.typeId === 'esp32' || b.typeId === 'nodemcu');
     const matchOnboard = isEspFamily ? (pinNum === 2) : (pinNum === 13 || pinNum === 2);
@@ -1171,7 +1215,6 @@ function setLedVisualState(pinNum, isHigh) {
     }
   });
 
-  // 2. อัปเดตหลอด LED ภายนอกที่ต่อสายกับขา GPIO นั้น (รองรับตัวต้านทานทั้งฝั่ง Anode และ Cathode)
   placedParts.filter(p => p.typeId === 'led' || p.typeId === 'led-5mm').forEach(led => {
     let connected = false;
     boards.forEach(b => {
@@ -1216,7 +1259,6 @@ function evaluateDigitalReadPin(pinNum) {
   const boards = placedParts.filter(p => boardTypes.includes(p.typeId) && p.props.powerOn);
   const buttons = placedParts.filter(p => p.typeId === 'button' || p.typeId === 'pushbutton-4p');
 
-  // ตรวจหาปุ่มกดที่ต่อสายเข้ากับขา pinName จริง
   for (let i = 0; i < buttons.length; i++) {
     const btn = buttons[i];
     for (let b = 0; b < boards.length; b++) {
@@ -1224,15 +1266,14 @@ function evaluateDigitalReadPin(pinNum) {
         ? arePartPinsConnected(boards[b].uid, pinName, btn.uid, 'SIG')
         : (arePartPinsConnected(boards[b].uid, pinName, btn.uid, 'A1') || arePartPinsConnected(boards[b].uid, pinName, btn.uid, 'B1'));
       if (wired) {
-        return btn.props.pressed ? 0 : 1; // Active LOW
+        return btn.props.pressed ? 0 : 1;
       }
     }
   }
-  // หากยังไม่ต่อสายปุ่มกด ให้จำลองจากปุ่มตัวแรกบนโต๊ะเพื่อให้ทดสอบโค้ดได้ทันที
   if (buttons.length > 0) {
     return buttons[0].props.pressed ? 0 : 1;
   }
-  return 1; // HIGH (ไม่ถูกกด)
+  return 1;
 }
 
 function evaluateAnalogReadPin(pinNum) {
@@ -1292,7 +1333,6 @@ function startCodeExecution() {
     const line = rawLines[stepIdx++ % rawLines.length];
     let waitMs = 40;
 
-    // รองรับเงื่อนไข if (digitalRead(PIN) == LOW / HIGH) { ... } else { ... }
     const ifRead = line.match(/^if\s*\(\s*digitalRead\s*\(\s*([^)]+)\s*\)\s*(==|!=)\s*(\w+)\s*\)/);
     if (ifRead) {
       const actual = evaluateDigitalReadPin(resolveVal(ifRead[1]));
