@@ -111,8 +111,8 @@ function bindRealLedDomeMaterial(model, group, defaultHex) {
 // คำนวณสีแถบความต้านทาน 4 แถบอัตโนมัติตามค่าโอห์ม
 window.getResistorBandColors = function (ohms) {
   const digitColors = [
-    0x111827, // 0 ดำ
-    0x78350f, // 1 น้ำตาล
+    0x111111, // 0 ดำ
+    0x7c3f1c, // 1 น้ำตาล
     0xdc2626, // 2 แดง
     0xf97316, // 3 ส้ม
     0xfacc15, // 4 เหลือง
@@ -122,15 +122,16 @@ window.getResistorBandColors = function (ohms) {
     0x64748b, // 8 เทา
     0xffffff  // 9 ขาว
   ];
-  let val = Math.max(1, Math.round(Number(ohms) || 220));
-  let exp = 0;
-  while (val >= 100 && exp < 7) {
-    val = Math.round(val / 10);
+  const val = Math.max(1, Number(ohms) || 220);
+  let exp = Math.max(0, Math.min(7, Math.floor(Math.log10(val) - 1 + 1e-9)));
+  let significant = Math.round(val / Math.pow(10, exp));
+  if (significant >= 100 && exp < 7) {
+    significant = Math.round(significant / 10);
     exp++;
   }
-  const d1 = Math.floor(val / 10) % 10;
-  const d2 = val % 10;
-  return [digitColors[d1] || 0xdc2626, digitColors[d2] || 0xdc2626, digitColors[exp] || 0x78350f, 0xd97706];
+  const d1 = Math.floor(significant / 10) % 10;
+  const d2 = significant % 10;
+  return [digitColors[d1], digitColors[d2], digitColors[exp], 0xd4af37];
 };
 
 // สร้างพื้นผิว Canvas สำหรับจอ LCD / OLED / Multimeter
@@ -239,6 +240,60 @@ function makeGlbSpec(cfg) {
   };
 }
 
+function setupEsp32BuiltinLed(model, group) {
+  model.updateMatrixWorld(true);
+  group.updateMatrixWorld(true);
+
+  const ledPosition = new THREE.Vector3(0.247, 0, 0.622);
+  let target = null;
+  let targetMaterial = null;
+  let bestDistance = Infinity;
+
+  model.traverse(function (child) {
+    if (!child.isMesh || !child.material) return;
+
+    const bounds = new THREE.Box3().setFromObject(child);
+    const center = group.worldToLocal(bounds.getCenter(new THREE.Vector3()));
+    const distance = Math.hypot(center.x - ledPosition.x, center.z - ledPosition.z);
+    if (distance > 0.025 || distance >= bestDistance) return;
+
+    const materials = Array.isArray(child.material) ? child.material : [child.material];
+    const material = materials.find(function (mat) {
+      return mat.color && mat.roughness >= 0.45 && mat.metalness < 0.1 &&
+        Math.min(mat.color.r, mat.color.g, mat.color.b) > 0.4;
+    });
+    if (!material) return;
+
+    target = child;
+    targetMaterial = material;
+    bestDistance = distance;
+  });
+
+  if (!target || !targetMaterial) {
+    console.warn('ไม่พบ Mesh ของ SMD LED บนโมเดล ESP32');
+    return;
+  }
+
+  const materialClone = targetMaterial.clone();
+  materialClone.emissive.setHex(0xff1e1e);
+  materialClone.emissiveIntensity = 0;
+  if (Array.isArray(target.material)) {
+    target.material = target.material.map(function (material) {
+      return material === targetMaterial ? materialClone : material;
+    });
+  } else {
+    target.material = materialClone;
+  }
+
+  group.userData._ledMesh = target;
+  group.userData.onboardLedMat = materialClone;
+  if (typeof window.enhanceOnboardLed === 'function') {
+    window.enhanceOnboardLed(group, 'esp32');
+  } else {
+    console.warn('ESP32 LED controller is unavailable');
+  }
+}
+
 window.LAB_COMPONENTS = {
   // ══════════════════════════════════════════════════════════
   // 1. บอร์ดไมโครคอนโทรลเลอร์ (5 รุ่น)
@@ -249,17 +304,8 @@ window.LAB_COMPONENTS = {
     span: 4.35, boxW: 2.35, boxD: 4.2, color: 0x1e293b,
     defaultProps: { powerOn: true, logicV: 3.3 },
     propSchema: [{ key: 'powerOn', label: 'เปิดจ่ายไฟบอร์ด (USB 5V)', type: 'checkbox' }],
-    decorate: function (group) {
-      const ledMat = new THREE.MeshStandardMaterial({ color: 0xff1e1e, emissive: 0xff1e1e, emissiveIntensity: 0 });
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.025, 0.045), ledMat);
-      // วางเม็ดไฟ LED ใกล้พอร์ต USB (+Z)
-      led.position.set(0.36, 0.34, 1.55);
-      group.add(led);
-      group.userData.onboardLedMat = ledMat;
-      group.userData._ledMesh = led;
-    },
     onModelLoaded: function (model, group) {
-      snapLedMeshToSurface(group, model, group.userData._ledMesh, 0.025);
+      setupEsp32BuiltinLed(model, group);
     },
     pins: [
       { id: '3V3', label: '3V3 (3.3V)', x: 1.357, y: 0.765, z: -1.02, voltage: 3.3 },
@@ -564,9 +610,9 @@ window.LAB_COMPONENTS = {
     defaultProps: { pressed: false },
     propSchema: [{ key: 'pressed', label: 'กดปุ่มค้างไว้ (Active LOW)', type: 'checkbox' }],
     pins: [
-      { id: 'VCC', label: 'VCC', x: -0.554, y: 1.038, z: 0.782 },
-      { id: 'SIG', label: 'OUT (Signal)', x: 0, y: 1.038, z: 0.782 },
-      { id: 'GND', label: 'GND', x: 0.554, y: 1.038, z: 0.782 }
+      { id: 'VCC', label: 'VCC', x: -0.141, y: 0.746, z: 0.582 },
+      { id: 'SIG', label: 'OUT (Signal)', x: 0.019, y: 0.746, z: 0.579 },
+      { id: 'GND', label: 'GND', x: 0.18, y: 0.746, z: 0.576 }
     ]
   }),
 
@@ -577,9 +623,9 @@ window.LAB_COMPONENTS = {
     defaultProps: { value: 512 },
     propSchema: [{ key: 'value', label: 'ค่าสัญญาณ Analog (0–1023)', type: 'range', min: 0, max: 1023, step: 1, unit: '' }],
     pins: [
-      { id: 'VCC', label: 'VCC', x: -0.556, y: 1.251, z: 0.828 },
-      { id: 'SIG', label: 'OUT (Analog)', x: 0, y: 1.251, z: 0.828 },
-      { id: 'GND', label: 'GND', x: 0.556, y: 1.251, z: 0.828 }
+      { id: 'GND', label: 'GND', x: -0.14, y: 0.732, z: 0.617 },
+      { id: 'SIG', label: 'OUT (Analog)', x: 0.008, y: 0.732, z: 0.624 },
+      { id: 'VCC', label: 'VCC', x: 0.18, y: 0.732, z: 0.631 }
     ]
   }),
 
@@ -594,11 +640,11 @@ window.LAB_COMPONENTS = {
       { key: 'swPressed', label: 'กดปุ่มตรงกลาง (SW)', type: 'checkbox' }
     ],
     pins: [
-      { id: 'GND', label: 'GND', x: -0.683, y: 0.735, z: 0.966 },
-      { id: 'VCC', label: '+5V', x: -0.341, y: 0.735, z: 0.966 },
-      { id: 'VRX', label: 'VRX', x: 0, y: 0.735, z: 0.966 },
-      { id: 'VRY', label: 'VRY', x: 0.341, y: 0.735, z: 0.966 },
-      { id: 'SW', label: 'SW', x: 0.683, y: 0.735, z: 0.966 }
+      { id: 'VCC', label: 'VCC', x: -0.294, y: 0.56, z: 0.874 },
+      { id: 'VRY', label: 'VERT (VRY)', x: -0.138, y: 0.56, z: 0.867 },
+      { id: 'VRX', label: 'HORZ (VRX)', x: 0.019, y: 0.56, z: 0.861 },
+      { id: 'SW', label: 'SEL (SW)', x: 0.175, y: 0.56, z: 0.855 },
+      { id: 'GND', label: 'GND', x: 0.331, y: 0.56, z: 0.848 }
     ]
   }),
 
@@ -609,14 +655,14 @@ window.LAB_COMPONENTS = {
     defaultProps: { lastKey: '1' },
     propSchema: [{ key: 'lastKey', label: 'จำลองการกดปุ่ม', type: 'select', options: ['1','2','3','A','4','5','6','B','7','8','9','C','*','0','#','D'] }],
     pins: [
-      { id: 'R1', label: 'R1', x: -1.227, y: 0.372, z: 1.564 },
-      { id: 'R2', label: 'R2', x: -0.877, y: 0.372, z: 1.564 },
-      { id: 'R3', label: 'R3', x: -0.526, y: 0.372, z: 1.564 },
-      { id: 'R4', label: 'R4', x: -0.175, y: 0.372, z: 1.564 },
-      { id: 'C1', label: 'C1', x: 0.175, y: 0.372, z: 1.564 },
-      { id: 'C2', label: 'C2', x: 0.526, y: 0.372, z: 1.564 },
-      { id: 'C3', label: 'C3', x: 0.877, y: 0.372, z: 1.564 },
-      { id: 'C4', label: 'C4', x: 1.227, y: 0.372, z: 1.564 }
+      { id: 'R1', label: 'R1', x: -0.339, y: 0.3085, z: 1.583 },
+      { id: 'R2', label: 'R2', x: -0.239, y: 0.3085, z: 1.582 },
+      { id: 'R3', label: 'R3', x: -0.138, y: 0.3085, z: 1.582 },
+      { id: 'R4', label: 'R4', x: -0.038, y: 0.3085, z: 1.581 },
+      { id: 'C1', label: 'C1', x: 0.063, y: 0.3085, z: 1.58 },
+      { id: 'C2', label: 'C2', x: 0.163, y: 0.3085, z: 1.579 },
+      { id: 'C3', label: 'C3', x: 0.264, y: 0.3085, z: 1.579 },
+      { id: 'C4', label: 'C4', x: 0.364, y: 0.3085, z: 1.578 }
     ]
   }),
 
@@ -627,9 +673,9 @@ window.LAB_COMPONENTS = {
     defaultProps: { value: 512 },
     propSchema: [{ key: 'value', label: 'ตำแหน่งเลื่อน (0–1023)', type: 'range', min: 0, max: 1023, step: 1, unit: '' }],
     pins: [
-      { id: 'VCC', label: 'VCC', x: -1.364, y: 0.39, z: 0.332 },
-      { id: 'SIG', label: 'OUT', x: 0, y: 0.39, z: 0.332 },
-      { id: 'GND', label: 'GND', x: 1.364, y: 0.39, z: 0.332 }
+      { id: 'VCC', label: 'VCC', x: -0.095, y: 0.356, z: 0.26 },
+      { id: 'SIG', label: 'OUT', x: 0.008, y: 0.356, z: 0.26 },
+      { id: 'GND', label: 'GND', x: 0.111, y: 0.356, z: 0.26 }
     ]
   }),
 
@@ -643,10 +689,10 @@ window.LAB_COMPONENTS = {
     defaultProps: { distance: 45 },
     propSchema: [{ key: 'distance', label: 'ระยะวัตถุ (cm)', type: 'range', min: 2, max: 400, step: 1, unit: ' cm' }],
     pins: [
-      { id: 'VCC', label: 'VCC', x: -1.232, y: 1.058, z: 0.572 },
-      { id: 'TRIG', label: 'TRIG', x: -0.411, y: 1.058, z: 0.572 },
-      { id: 'ECHO', label: 'ECHO', x: 0.411, y: 1.058, z: 0.572 },
-      { id: 'GND', label: 'GND', x: 1.232, y: 1.058, z: 0.572 }
+      { id: 'VCC', label: 'VCC', x: -0.223, y: 0.629, z: 0.499 },
+      { id: 'TRIG', label: 'TRIG', x: -0.063, y: 0.629, z: 0.496 },
+      { id: 'ECHO', label: 'ECHO', x: 0.097, y: 0.629, z: 0.492 },
+      { id: 'GND', label: 'GND', x: 0.257, y: 0.629, z: 0.489 }
     ]
   }),
 
@@ -660,9 +706,9 @@ window.LAB_COMPONENTS = {
       { key: 'hum', label: 'ความชื้น (%)', type: 'range', min: 20, max: 90, step: 1, unit: ' %' }
     ],
     pins: [
-      { id: 'VCC', label: 'VCC (+)', x: -0.432, y: 0.916, z: 0.966 },
-      { id: 'DATA', label: 'DATA (OUT)', x: 0, y: 0.916, z: 0.966 },
-      { id: 'GND', label: 'GND (-)', x: 0.432, y: 0.916, z: 0.966 }
+      { id: 'VCC', label: 'VCC (+)', x: -0.184, y: 0.719667, z: 0.916 },
+      { id: 'DATA', label: 'DATA (OUT)', x: -0.002, y: 0.719667, z: 0.916 },
+      { id: 'GND', label: 'GND (-)', x: 0.181, y: 0.719667, z: 0.916 }
     ]
   }),
 
@@ -676,9 +722,9 @@ window.LAB_COMPONENTS = {
       { key: 'hum', label: 'ความชื้น (%)', type: 'range', min: 0, max: 100, step: 1, unit: ' %' }
     ],
     pins: [
-      { id: 'VCC', label: 'VCC (+)', x: -0.519, y: 0.592, z: 1.012 },
-      { id: 'DATA', label: 'DATA', x: 0, y: 0.592, z: 1.012 },
-      { id: 'GND', label: 'GND (-)', x: 0.519, y: 0.592, z: 1.012 }
+      { id: 'DATA', label: 'DAT (DATA)', x: -0.132, y: 0.495667, z: 0.977 },
+      { id: 'VCC', label: 'VCC (+)', x: 0.001, y: 0.495667, z: 0.977 },
+      { id: 'GND', label: 'GND (-)', x: 0.133, y: 0.495667, z: 0.977 }
     ]
   }),
 
@@ -689,10 +735,9 @@ window.LAB_COMPONENTS = {
     defaultProps: { lux: 650 },
     propSchema: [{ key: 'lux', label: 'ความสว่างแสง (Lux)', type: 'range', min: 0, max: 1023, step: 1, unit: '' }],
     pins: [
-      { id: 'VCC', label: 'VCC', x: -0.88, y: 0.83, z: 0.39 },
-      { id: 'GND', label: 'GND', x: -0.293, y: 0.83, z: 0.39 },
-      { id: 'DO', label: 'DO', x: 0.293, y: 0.83, z: 0.39 },
-      { id: 'AO', label: 'AO', x: 0.88, y: 0.83, z: 0.39 }
+      { id: 'VCC', label: 'VCC', x: -0.884, y: 0.599667, z: -0.138 },
+      { id: 'GND', label: 'GND', x: -0.886, y: 0.599667, z: 0.008 },
+      { id: 'DO', label: 'OUT (DO/AO)', x: -0.886, y: 0.599667, z: 0.166 }
     ]
   }),
 
@@ -703,10 +748,10 @@ window.LAB_COMPONENTS = {
     defaultProps: { moisture: 45 },
     propSchema: [{ key: 'moisture', label: 'ความชื้นในดิน (%)', type: 'range', min: 0, max: 100, step: 1, unit: ' %' }],
     pins: [
-      { id: 'VCC', label: 'VCC', x: -1.408, y: 0.371, z: 0.577 },
-      { id: 'GND', label: 'GND', x: -0.469, y: 0.371, z: 0.577 },
-      { id: 'DO', label: 'DO', x: 0.469, y: 0.371, z: 0.577 },
-      { id: 'AO', label: 'AO', x: 1.408, y: 0.371, z: 0.577 }
+      { id: 'VCC', label: 'VCC', x: -1.49, y: 0.378, z: 0.165 },
+      { id: 'GND', label: 'GND', x: -1.489, y: 0.378, z: 0.06 },
+      { id: 'DO', label: 'DO', x: -1.488, y: 0.378, z: -0.046 },
+      { id: 'AO', label: 'AO', x: -1.487, y: 0.378, z: -0.151 }
     ]
   }),
 
@@ -715,10 +760,10 @@ window.LAB_COMPONENTS = {
     category: 'เซนเซอร์', desc: 'โมดูลฐานเวลาจริง Real-Time Clock (I2C)',
     span: 1.9,
     pins: [
-      { id: 'GND', label: 'GND', x: -0.836, y: 0.52, z: 0.684 },
-      { id: 'VCC', label: 'VCC', x: -0.279, y: 0.52, z: 0.684 },
-      { id: 'SDA', label: 'SDA', x: 0.279, y: 0.52, z: 0.684 },
-      { id: 'SCL', label: 'SCL', x: 0.836, y: 0.52, z: 0.684 }
+      { id: 'GND', label: 'GND', x: 0.833, y: 0.3065, z: -0.149 },
+      { id: 'VCC', label: 'VCC', x: 0.826, y: 0.3065, z: -0.043 },
+      { id: 'SDA', label: 'SDA', x: 0.82, y: 0.3065, z: 0.062 },
+      { id: 'SCL', label: 'SCL', x: 0.813, y: 0.3065, z: 0.168 }
     ]
   }),
 
@@ -729,9 +774,9 @@ window.LAB_COMPONENTS = {
     defaultProps: { motion: false },
     propSchema: [{ key: 'motion', label: 'ตรวจพบการเคลื่อนไหว (OUT=HIGH)', type: 'checkbox' }],
     pins: [
-      { id: 'VCC', label: 'VCC (5V)', x: -0.88, y: 0.873, z: 0.771 },
-      { id: 'OUT', label: 'OUT (Signal)', x: 0, y: 0.873, z: 0.771 },
-      { id: 'GND', label: 'GND', x: 0.88, y: 0.873, z: 0.771 }
+      { id: 'VCC', label: 'VCC (5V)', x: -0.139, y: 0.741667, z: 0.565 },
+      { id: 'OUT', label: 'OUT (Signal)', x: 0.019, y: 0.741667, z: 0.575 },
+      { id: 'GND', label: 'GND', x: 0.177, y: 0.741667, z: 0.585 }
     ]
   }),
 
@@ -742,10 +787,10 @@ window.LAB_COMPONENTS = {
     defaultProps: { ppm: 120 },
     propSchema: [{ key: 'ppm', label: 'ความเข้มข้นแก๊ส (PPM)', type: 'range', min: 0, max: 1000, step: 10, unit: ' ppm' }],
     pins: [
-      { id: 'VCC', label: 'VCC (5V)', x: -0.924, y: 0.578, z: 0.623 },
-      { id: 'GND', label: 'GND', x: -0.308, y: 0.578, z: 0.623 },
-      { id: 'DO', label: 'DO', x: 0.308, y: 0.578, z: 0.623 },
-      { id: 'AO', label: 'AO', x: 0.924, y: 0.578, z: 0.623 }
+      { id: 'VCC', label: 'VCC (5V)', x: -0.229, y: 0.6185, z: 0.468 },
+      { id: 'GND', label: 'GND', x: -0.062, y: 0.6185, z: 0.469 },
+      { id: 'DO', label: 'DO', x: 0.104, y: 0.6185, z: 0.469 },
+      { id: 'AO', label: 'AO', x: 0.271, y: 0.6185, z: 0.47 }
     ]
   }),
 
@@ -756,10 +801,10 @@ window.LAB_COMPONENTS = {
     defaultProps: { weight: 250 },
     propSchema: [{ key: 'weight', label: 'น้ำหนักที่ชั่ง (กรัม)', type: 'range', min: 0, max: 5000, step: 10, unit: ' g' }],
     pins: [
-      { id: 'GND', label: 'GND', x: -1.496, y: 0.414, z: 0.904 },
-      { id: 'DT', label: 'DT (DOUT)', x: -0.499, y: 0.414, z: 0.904 },
-      { id: 'SCK', label: 'SCK (PD_SCK)', x: 0.499, y: 0.414, z: 0.904 },
-      { id: 'VCC', label: 'VCC', x: 1.496, y: 0.414, z: 0.904 }
+      { id: 'GND', label: 'GND', x: -1.56, y: 0.406, z: 0.655 },
+      { id: 'DT', label: 'DT (DOUT)', x: -1.56, y: 0.406, z: 0.545 },
+      { id: 'SCK', label: 'SCK (PD_SCK)', x: -1.56, y: 0.406, z: 0.436 },
+      { id: 'VCC', label: 'VCC', x: -1.56, y: 0.406, z: 0.326 }
     ]
   }),
 
@@ -770,9 +815,9 @@ window.LAB_COMPONENTS = {
     defaultProps: { detected: false },
     propSchema: [{ key: 'detected', label: 'ตรวจพบสิ่งกีดขวาง (OUT=LOW)', type: 'checkbox' }],
     pins: [
-      { id: 'VCC', label: 'VCC', x: -0.88, y: 0.572, z: 0.463 },
-      { id: 'GND', label: 'GND', x: 0, y: 0.572, z: 0.463 },
-      { id: 'OUT', label: 'OUT', x: 0.88, y: 0.572, z: 0.463 }
+      { id: 'VCC', label: 'VCC', x: 0.909, y: 0.428, z: -0.105 },
+      { id: 'GND', label: 'GND', x: 0.908, y: 0.428, z: 0.015 },
+      { id: 'OUT', label: 'OUT', x: 0.906, y: 0.428, z: 0.135 }
     ]
   }),
 
@@ -783,10 +828,10 @@ window.LAB_COMPONENTS = {
     defaultProps: { onBlackLine: true },
     propSchema: [{ key: 'onBlackLine', label: 'อยู่บนเส้นสีดำ', type: 'checkbox' }],
     pins: [
-      { id: 'VCC', label: 'VCC', x: -0.88, y: 0.489, z: 0.388 },
-      { id: 'GND', label: 'GND', x: -0.293, y: 0.489, z: 0.388 },
-      { id: 'DO', label: 'DO', x: 0.293, y: 0.489, z: 0.388 },
-      { id: 'AO', label: 'AO', x: 0.88, y: 0.489, z: 0.388 }
+      { id: 'VCC', label: 'VCC', x: 0.914, y: 0.4045, z: -0.166 },
+      { id: 'GND', label: 'GND', x: 0.913, y: 0.4045, z: -0.045 },
+      { id: 'DO', label: 'DO', x: 0.911, y: 0.4045, z: 0.076 },
+      { id: 'AO', label: 'AO', x: 0.91, y: 0.4045, z: 0.197 }
     ]
   }),
 
@@ -795,12 +840,12 @@ window.LAB_COMPONENTS = {
     category: 'เซนเซอร์', desc: 'ไมโครโฟนดิจิทัล I2S ความละเอียดสูง 3.3V',
     span: 1.5,
     pins: [
-      { id: 'GND', label: 'GND', x: -0.66, y: 0.691, z: 0.688 },
-      { id: 'VDD', label: 'VDD (3.3V)', x: -0.396, y: 0.691, z: 0.688 },
-      { id: 'SD', label: 'SD (DOUT)', x: -0.132, y: 0.691, z: 0.688 },
-      { id: 'WS', label: 'WS (LRCK)', x: 0.132, y: 0.691, z: 0.688 },
-      { id: 'SCK', label: 'SCK (BCLK)', x: 0.396, y: 0.691, z: 0.688 },
-      { id: 'LR', label: 'L/R', x: 0.66, y: 0.691, z: 0.688 }
+      { id: 'GND', label: 'GND', x: 0.246, y: 0.815, z: -0.44 },
+      { id: 'VDD', label: 'VDD (3.3V)', x: -0.23, y: 0.588, z: -0.44 },
+      { id: 'SD', label: 'SD (DOUT)', x: 0.237, y: 0.485, z: 0.498 },
+      { id: 'WS', label: 'WS (LRCK)', x: -0.009, y: 0.616, z: 0.498 },
+      { id: 'SCK', label: 'SCK (BCLK)', x: -0.219, y: 0.558, z: 0.498 },
+      { id: 'LR', label: 'L/R', x: 0.023, y: 0.657, z: -0.44 }
     ]
   }),
 
@@ -814,10 +859,10 @@ window.LAB_COMPONENTS = {
       { key: 'lng', label: 'ลองจิจูด (Longitude)', type: 'text' }
     ],
     pins: [
-      { id: 'VCC', label: 'VCC', x: -1.056, y: 0.422, z: 0.823 },
-      { id: 'RX', label: 'RX', x: -0.352, y: 0.422, z: 0.823 },
-      { id: 'TX', label: 'TX', x: 0.352, y: 0.422, z: 0.823 },
-      { id: 'GND', label: 'GND', x: 1.056, y: 0.422, z: 0.823 }
+      { id: 'VCC', label: 'VCC', x: -0.794, y: 0.3285, z: 0.696 },
+      { id: 'RX', label: 'RX', x: -0.686, y: 0.3285, z: 0.698 },
+      { id: 'TX', label: 'TX', x: -0.578, y: 0.3285, z: 0.701 },
+      { id: 'GND', label: 'GND', x: -0.47, y: 0.3285, z: 0.703 }
     ]
   }),
 
@@ -826,14 +871,24 @@ window.LAB_COMPONENTS = {
     category: 'เซนเซอร์', desc: 'โมดูลกล้องถ่ายภาพ VGA 640×480',
     span: 2.2,
     pins: [
-      { id: '3V3', label: '3.3V', x: -0.935, y: 0.748, z: 1.012 },
-      { id: 'GND', label: 'GND', x: -0.668, y: 0.748, z: 1.012 },
-      { id: 'SIOC', label: 'SIOC (SCL)', x: -0.401, y: 0.748, z: 1.012 },
-      { id: 'SIOD', label: 'SIOD (SDA)', x: -0.134, y: 0.748, z: 1.012 },
-      { id: 'VSYNC', label: 'VSYNC', x: 0.134, y: 0.748, z: 1.012 },
-      { id: 'HREF', label: 'HREF', x: 0.401, y: 0.748, z: 1.012 },
-      { id: 'PCLK', label: 'PCLK', x: 0.668, y: 0.748, z: 1.012 },
-      { id: 'XCLK', label: 'XCLK', x: 0.935, y: 0.748, z: 1.012 }
+      { id: 'RESET', label: 'RESET', x: -0.42, y: 0.60, z: -0.65 },
+      { id: 'PWDN', label: 'PWDN', x: -0.27, y: 0.60, z: -0.65 },
+      { id: 'D1', label: 'D1', x: -0.42, y: 0.60, z: -0.50 },
+      { id: 'D0', label: 'D0', x: -0.27, y: 0.60, z: -0.50 },
+      { id: 'D3', label: 'D3', x: -0.42, y: 0.60, z: -0.35 },
+      { id: 'D2', label: 'D2', x: -0.27, y: 0.60, z: -0.35 },
+      { id: 'D5', label: 'D5', x: -0.42, y: 0.60, z: -0.20 },
+      { id: 'D4', label: 'D4', x: -0.27, y: 0.60, z: -0.20 },
+      { id: 'D7', label: 'D7', x: -0.42, y: 0.60, z: -0.05 },
+      { id: 'D6', label: 'D6', x: -0.27, y: 0.60, z: -0.05 },
+      { id: 'PCLK', label: 'PCLK', x: -0.42, y: 0.60, z: 0.10 },
+      { id: 'MCLK', label: 'MCLK', x: -0.27, y: 0.60, z: 0.10 },
+      { id: 'VS', label: 'VS', x: -0.42, y: 0.60, z: 0.25 },
+      { id: 'HS', label: 'HS', x: -0.27, y: 0.60, z: 0.25 },
+      { id: 'SCL', label: 'SCL', x: -0.42, y: 0.60, z: 0.40 },
+      { id: 'SDA', label: 'SDA', x: -0.27, y: 0.60, z: 0.40 },
+      { id: 'VCC', label: '3.3V', x: -0.42, y: 0.60, z: 0.55 },
+      { id: 'GND', label: 'GND', x: -0.27, y: 0.60, z: 0.55 }
     ]
   }),
 
@@ -844,12 +899,12 @@ window.LAB_COMPONENTS = {
     defaultProps: { acVolt: 220 },
     propSchema: [{ key: 'acVolt', label: 'แรงดันไฟบ้าน (VAC)', type: 'range', min: 0, max: 250, step: 1, unit: ' V' }],
     pins: [
-      { id: 'VCC', label: 'VCC', x: -1.012, y: 0.814, z: 0.54 },
-      { id: 'OUT', label: 'OUT', x: -0.337, y: 0.814, z: 0.54 },
-      { id: 'GND1', label: 'GND', x: 0.337, y: 0.814, z: 0.54 },
-      { id: 'GND2', label: 'GND', x: 1.012, y: 0.814, z: 0.54 },
-      { id: 'AC_L', label: 'AC L (เข้า)', x: -1.012, y: 0.814, z: -0.54 },
-      { id: 'AC_N', label: 'AC N (เข้า)', x: 1.012, y: 0.814, z: -0.54 }
+      { id: 'VCC', label: 'VCC', x: -1.02, y: 0.34, z: -0.27 },
+      { id: 'OUT', label: 'OUT', x: -1.02, y: 0.34, z: -0.09 },
+      { id: 'GND1', label: 'GND', x: -1.02, y: 0.34, z: 0.09 },
+      { id: 'GND2', label: 'GND', x: -1.02, y: 0.34, z: 0.27 },
+      { id: 'AC_L', label: 'AC L (เข้า)', x: 0.88, y: 0.56, z: -0.18 },
+      { id: 'AC_N', label: 'AC N (เข้า)', x: 0.88, y: 0.56, z: 0.18 }
     ]
   }),
 
@@ -860,10 +915,10 @@ window.LAB_COMPONENTS = {
     defaultProps: { db: 55 },
     propSchema: [{ key: 'db', label: 'ระดับความดังเสียง (dB)', type: 'range', min: 30, max: 110, step: 1, unit: ' dB' }],
     pins: [
-      { id: 'AO', label: 'AO', x: -0.88, y: 0.553, z: 0.336 },
-      { id: 'GND', label: 'GND', x: -0.293, y: 0.553, z: 0.336 },
-      { id: 'VCC', label: 'VCC (+)', x: 0.293, y: 0.553, z: 0.336 },
-      { id: 'DO', label: 'DO', x: 0.88, y: 0.553, z: 0.336 }
+      { id: 'AO', label: 'AO', x: -0.773, y: 0.5325, z: -0.188 },
+      { id: 'GND', label: 'GND', x: -0.773, y: 0.5325, z: -0.057 },
+      { id: 'VCC', label: 'VCC (+)', x: -0.773, y: 0.5325, z: 0.075 },
+      { id: 'DO', label: 'DO', x: -0.773, y: 0.5325, z: 0.206 }
     ]
   }),
 
@@ -874,11 +929,11 @@ window.LAB_COMPONENTS = {
     defaultProps: { amp: 1.5 },
     propSchema: [{ key: 'amp', label: 'กระแสไฟฟ้า (A)', type: 'range', min: 0, max: 30, step: 0.1, unit: ' A' }],
     pins: [
-      { id: 'VCC', label: 'VCC (5V)', x: -0.88, y: 0.975, z: 0.415 },
-      { id: 'OUT', label: 'OUT (Analog)', x: 0, y: 0.975, z: 0.415 },
-      { id: 'GND', label: 'GND', x: 0.88, y: 0.975, z: 0.415 },
-      { id: 'IP_PLUS', label: 'IP+ (กระแสเข้า)', x: -0.88, y: 0.975, z: -0.415 },
-      { id: 'IP_MINUS', label: 'IP- (กระแสออก)', x: 0.88, y: 0.975, z: -0.415 }
+      { id: 'GND', label: 'GND', x: -0.88, y: 0.34, z: -0.22 },
+      { id: 'OUT', label: 'OUT (Analog)', x: -0.88, y: 0.34, z: 0 },
+      { id: 'VCC', label: 'VCC (5V)', x: -0.88, y: 0.34, z: 0.22 },
+      { id: 'IP_PLUS', label: 'IP+ (กระแสเข้า)', x: 0.78, y: 0.56, z: -0.18 },
+      { id: 'IP_MINUS', label: 'IP- (กระแสออก)', x: 0.78, y: 0.56, z: 0.18 }
     ]
   }),
 
@@ -889,9 +944,9 @@ window.LAB_COMPONENTS = {
     defaultProps: { level: 30 },
     propSchema: [{ key: 'level', label: 'ระดับน้ำ (%)', type: 'range', min: 0, max: 100, step: 1, unit: ' %' }],
     pins: [
-      { id: 'SIG', label: 'S (Signal)', x: -1.056, y: 0.431, z: 0.404 },
-      { id: 'VCC', label: '+ (VCC)', x: 0, y: 0.431, z: 0.404 },
-      { id: 'GND', label: '- (GND)', x: 1.056, y: 0.431, z: 0.404 }
+      { id: 'SIG', label: 'S (Signal)', x: -1.058, y: 0.34, z: 0.118 },
+      { id: 'VCC', label: '+ (VCC)', x: -1.043, y: 0.34, z: 0.013 },
+      { id: 'GND', label: '- (GND)', x: -1.028, y: 0.34, z: -0.092 }
     ]
   }),
 
@@ -902,10 +957,10 @@ window.LAB_COMPONENTS = {
     defaultProps: { raining: false },
     propSchema: [{ key: 'raining', label: 'มีหยดน้ำฝน (DO=LOW)', type: 'checkbox' }],
     pins: [
-      { id: 'VCC', label: 'VCC', x: -1.1, y: 0.409, z: 0.725 },
-      { id: 'GND', label: 'GND', x: -0.367, y: 0.409, z: 0.725 },
-      { id: 'DO', label: 'DO', x: 0.367, y: 0.409, z: 0.725 },
-      { id: 'AO', label: 'AO', x: 1.1, y: 0.409, z: 0.725 }
+      { id: 'VCC', label: 'VCC', x: -1.129, y: 0.323, z: 0.15 },
+      { id: 'GND', label: 'GND', x: -1.116, y: 0.323, z: 0.056 },
+      { id: 'DO', label: 'DO', x: -1.104, y: 0.323, z: -0.039 },
+      { id: 'AO', label: 'AO', x: -1.091, y: 0.323, z: -0.133 }
     ]
   }),
 
@@ -933,10 +988,10 @@ window.LAB_COMPONENTS = {
     category: 'เอาต์พุต / แสดงผล', desc: 'หลอดไฟผสมสีแดง เขียว น้ำเงิน (R, G, B, GND)',
     span: 1.7,
     pins: [
-      { id: 'R', label: 'R (แดง)', x: -0.561, y: 1.197, z: 0.782 },
-      { id: 'G', label: 'G (เขียว)', x: -0.187, y: 1.197, z: 0.782 },
-      { id: 'B', label: 'B (น้ำเงิน)', x: 0.187, y: 1.197, z: 0.782 },
-      { id: 'GND', label: 'GND (-)', x: 0.561, y: 1.197, z: 0.782 }
+      { id: 'R', label: 'R (แดง)', x: -0.297, y: 0.848, z: 0.473 },
+      { id: 'G', label: 'G (เขียว)', x: -0.081, y: 0.848, z: 0.473 },
+      { id: 'B', label: 'B (น้ำเงิน)', x: 0.135, y: 0.848, z: 0.473 },
+      { id: 'GND', label: 'GND (-)', x: 0.351, y: 0.848, z: 0.473 }
     ]
   }),
 
@@ -945,9 +1000,8 @@ window.LAB_COMPONENTS = {
     category: 'เอาต์พุต / แสดงผล', desc: 'ลำโพงส่งเสียงแจ้งเตือนเมื่อป้อนสัญญาณ HIGH',
     span: 1.7,
     pins: [
-      { id: 'VCC', label: 'VCC (+)', x: -0.443, y: 0.933, z: 0.782 },
-      { id: 'SIG', label: 'I/O (Signal)', x: 0, y: 0.933, z: 0.782 },
-      { id: 'GND', label: 'GND (-)', x: 0.443, y: 0.933, z: 0.782 }
+      { id: 'SIG', label: 'I/O (Signal)', x: -0.073, y: 0.595, z: 0.578 },
+      { id: 'GND', label: 'GND (-)', x: 0.1, y: 0.595, z: 0.578 }
     ]
   }),
 
@@ -973,10 +1027,10 @@ window.LAB_COMPONENTS = {
       group.userData.updateScreen('OLED Ready', 'I2C 0x3C');
     },
     pins: [
-      { id: 'GND', label: 'GND', x: -0.778, y: 0.854, z: 0.828 },
-      { id: 'VCC', label: 'VCC', x: -0.259, y: 0.854, z: 0.828 },
-      { id: 'SCL', label: 'SCL', x: 0.259, y: 0.854, z: 0.828 },
-      { id: 'SDA', label: 'SDA', x: 0.778, y: 0.854, z: 0.828 }
+      { id: 'GND', label: 'GND', x: -0.253, y: 0.558, z: -0.777 },
+      { id: 'VCC', label: 'VCC', x: -0.092, y: 0.558, z: -0.777 },
+      { id: 'SCL', label: 'SCL', x: 0.069, y: 0.558, z: -0.777 },
+      { id: 'SDA', label: 'SDA', x: 0.23, y: 0.558, z: -0.777 }
     ]
   }),
 
@@ -1002,10 +1056,10 @@ window.LAB_COMPONENTS = {
       group.userData.updateScreen('IoT Lab 3D', 'LCD 16x2 I2C');
     },
     pins: [
-      { id: 'GND', label: 'GND', x: -1.584, y: 0.644, z: -0.722 },
-      { id: 'VCC', label: 'VCC (5V)', x: 1.584, y: 0.644, z: -0.722 },
-      { id: 'SDA', label: 'SDA', x: -1.584, y: 0.644, z: 0.722 },
-      { id: 'SCL', label: 'SCL', x: 1.584, y: 0.644, z: 0.722 }
+      { id: 'GND', label: 'GND', x: -1.693, y: 0.603, z: -0.194 },
+      { id: 'VCC', label: 'VCC (5V)', x: -1.693, y: 0.603, z: -0.077 },
+      { id: 'SDA', label: 'SDA', x: -1.693, y: 0.603, z: 0.041 },
+      { id: 'SCL', label: 'SCL', x: -1.693, y: 0.603, z: 0.158 }
     ]
   }),
 
@@ -1032,11 +1086,11 @@ window.LAB_COMPONENTS = {
     category: 'เอาต์พุต / แสดงผล', desc: 'จอตัวเลข 8 หลัก ควบคุมผ่าน SPI (DIN, CS, CLK)',
     span: 3.8,
     pins: [
-      { id: 'VCC', label: 'VCC (5V)', x: -1.672, y: 0.433, z: -0.452 },
-      { id: 'GND', label: 'GND', x: 1.672, y: 0.433, z: -0.452 },
-      { id: 'DIN', label: 'DIN', x: 0, y: 0.433, z: 0 },
-      { id: 'CS', label: 'CS (LOAD)', x: -1.672, y: 0.433, z: 0.452 },
-      { id: 'CLK', label: 'CLK', x: 1.672, y: 0.433, z: 0.452 }
+      { id: 'VCC', label: 'VCC (5V)', x: -1.771, y: 0.465, z: -0.242 },
+      { id: 'GND', label: 'GND', x: -1.771, y: 0.465, z: -0.119 },
+      { id: 'DIN', label: 'DIN', x: -1.771, y: 0.465, z: 0.004 },
+      { id: 'CS', label: 'CS (LOAD)', x: -1.771, y: 0.465, z: 0.127 },
+      { id: 'CLK', label: 'CLK', x: -1.771, y: 0.465, z: 0.25 }
     ]
   }),
 
@@ -1045,11 +1099,11 @@ window.LAB_COMPONENTS = {
     category: 'เอาต์พุต / แสดงผล', desc: 'แผงไฟ LED 8×8 จุด (64 ดวง)',
     span: 2.0,
     pins: [
-      { id: 'VCC', label: 'VCC (5V)', x: -0.88, y: 0.531, z: 0.92 },
-      { id: 'GND', label: 'GND', x: -0.44, y: 0.531, z: 0.92 },
-      { id: 'DIN', label: 'DIN', x: -0, y: 0.531, z: 0.92 },
-      { id: 'CS', label: 'CS', x: 0.44, y: 0.531, z: 0.92 },
-      { id: 'CLK', label: 'CLK', x: 0.88, y: 0.531, z: 0.92 }
+      { id: 'VCC', label: 'VCC (5V)', x: -0.841, y: 0.791, z: -0.3 },
+      { id: 'GND', label: 'GND', x: -0.841, y: 0.791, z: -0.147 },
+      { id: 'DIN', label: 'DIN', x: -0.841, y: 0.791, z: 0.005 },
+      { id: 'CS', label: 'CS', x: -0.841, y: 0.791, z: 0.158 },
+      { id: 'CLK', label: 'CLK', x: -0.841, y: 0.791, z: 0.31 }
     ]
   }),
 
@@ -1058,11 +1112,11 @@ window.LAB_COMPONENTS = {
     category: 'เอาต์พุต / แสดงผล', desc: 'แผงไฟ LED วิ่ง 32×8 จุด (4 ชุดต่อกัน)',
     span: 5.2,
     pins: [
-      { id: 'VCC', label: 'VCC (5V)', x: -2.288, y: 0.378, z: -0.593 },
-      { id: 'GND', label: 'GND', x: 2.288, y: 0.378, z: -0.593 },
-      { id: 'DIN', label: 'DIN', x: -0, y: 0.378, z: 0 },
-      { id: 'CS', label: 'CS', x: -2.288, y: 0.378, z: 0.593 },
-      { id: 'CLK', label: 'CLK', x: 2.288, y: 0.378, z: 0.593 }
+      { id: 'VCC', label: 'VCC (5V)', x: -2.511, y: 0.484, z: -0.197 },
+      { id: 'GND', label: 'GND', x: -2.511, y: 0.484, z: -0.096 },
+      { id: 'DIN', label: 'DIN', x: -2.511, y: 0.484, z: 0.006 },
+      { id: 'CS', label: 'CS', x: -2.511, y: 0.484, z: 0.107 },
+      { id: 'CLK', label: 'CLK', x: -2.511, y: 0.484, z: 0.208 }
     ]
   }),
 
@@ -1071,10 +1125,10 @@ window.LAB_COMPONENTS = {
     category: 'เอาต์พุต / แสดงผล', desc: 'ไฟจราจร แดง เหลือง เขียว (R, Y, G, GND)',
     span: 2.6,
     pins: [
-      { id: 'GND', label: 'GND', x: -0.349, y: 0.435, z: 1.196 },
-      { id: 'R', label: 'R (แดง)', x: -0.116, y: 0.435, z: 1.196 },
-      { id: 'Y', label: 'Y (เหลือง)', x: 0.116, y: 0.435, z: 1.196 },
-      { id: 'G', label: 'G (เขียว)', x: 0.349, y: 0.435, z: 1.196 }
+      { id: 'GND', label: 'GND', x: -0.142, y: 0.346, z: 1.204 },
+      { id: 'R', label: 'R (แดง)', x: -0.039, y: 0.346, z: 1.204 },
+      { id: 'Y', label: 'Y (เหลือง)', x: 0.065, y: 0.346, z: 1.204 },
+      { id: 'G', label: 'G (เขียว)', x: 0.168, y: 0.346, z: 1.204 }
     ]
   }),
 
@@ -1083,13 +1137,13 @@ window.LAB_COMPONENTS = {
     category: 'เอาต์พุต / แสดงผล', desc: 'จอสี IPS 240×240 พิกเซล เชื่อมต่อ SPI',
     span: 2.1,
     pins: [
-      { id: 'GND', label: 'GND', x: -0.748, y: 0.522, z: 0.966 },
-      { id: 'VCC', label: 'VCC (3.3V)', x: -0.499, y: 0.522, z: 0.966 },
-      { id: 'SCL', label: 'SCL (SCK)', x: -0.249, y: 0.522, z: 0.966 },
-      { id: 'SDA', label: 'SDA (MOSI)', x: 0, y: 0.522, z: 0.966 },
-      { id: 'RES', label: 'RES (RST)', x: 0.249, y: 0.522, z: 0.966 },
-      { id: 'DC', label: 'DC', x: 0.499, y: 0.522, z: 0.966 },
-      { id: 'BLK', label: 'BLK', x: 0.748, y: 0.522, z: 0.966 }
+      { id: 'GND', label: 'GND', x: -0.417, y: 0.451, z: -0.901 },
+      { id: 'VCC', label: 'VCC (3.3V)', x: -0.274, y: 0.451, z: -0.901 },
+      { id: 'SCL', label: 'SCL (SCK)', x: -0.132, y: 0.451, z: -0.901 },
+      { id: 'SDA', label: 'SDA (MOSI)', x: 0.011, y: 0.451, z: -0.901 },
+      { id: 'RES', label: 'RES (RST)', x: 0.154, y: 0.451, z: -0.901 },
+      { id: 'DC', label: 'DC', x: 0.296, y: 0.451, z: -0.901 },
+      { id: 'BLK', label: 'BLK', x: 0.439, y: 0.451, z: -0.901 }
     ]
   }),
 
@@ -1098,9 +1152,9 @@ window.LAB_COMPONENTS = {
     category: 'เอาต์พุต / แสดงผล', desc: 'แถบไฟ NeoPixel RGB ปรับสีอิสระทีละดวง',
     span: 4.8,
     pins: [
-      { id: 'GND', label: 'GND', x: -0, y: 0.148, z: -0.124 },
-      { id: 'DIN', label: 'DIN (Data)', x: -0, y: 0.148, z: 0 },
-      { id: 'VCC', label: '5V', x: -0, y: 0.148, z: 0.124 }
+      { id: 'GND', label: 'GND', x: -2.365, y: 0.049, z: 0.128 },
+      { id: 'DIN', label: 'DIN (Data)', x: -2.365, y: 0.049, z: 0 },
+      { id: 'VCC', label: '5V', x: -2.365, y: 0.049, z: -0.128 }
     ]
   }),
 
@@ -1109,13 +1163,15 @@ window.LAB_COMPONENTS = {
     category: 'เอาต์พุต / แสดงผล', desc: 'โมดูลขยายเสียงดิจิทัล I2S Class D',
     span: 1.6,
     pins: [
-      { id: 'VIN', label: 'VIN (5V)', x: -0.697, y: 0.853, z: 0.736 },
-      { id: 'GND', label: 'GND', x: -0.465, y: 0.853, z: 0.736 },
-      { id: 'SD', label: 'SD', x: -0.232, y: 0.853, z: 0.736 },
-      { id: 'GAIN', label: 'GAIN', x: 0, y: 0.853, z: 0.736 },
-      { id: 'DIN', label: 'DIN', x: 0.232, y: 0.853, z: 0.736 },
-      { id: 'BCLK', label: 'BCLK', x: 0.465, y: 0.853, z: 0.736 },
-      { id: 'LRC', label: 'LRC', x: 0.697, y: 0.853, z: 0.736 }
+      { id: 'VIN', label: 'VIN (5V)', x: -0.633, y: 0.649, z: -0.639 },
+      { id: 'GND', label: 'GND', x: -0.418, y: 0.649, z: -0.639 },
+      { id: 'SD', label: 'SD', x: -0.203, y: 0.649, z: -0.639 },
+      { id: 'GAIN', label: 'GAIN', x: 0.012, y: 0.649, z: -0.639 },
+      { id: 'DIN', label: 'DIN', x: 0.228, y: 0.649, z: -0.639 },
+      { id: 'BCLK', label: 'BCLK', x: 0.443, y: 0.649, z: -0.639 },
+      { id: 'LRC', label: 'LRC', x: 0.658, y: 0.649, z: -0.639 },
+      { id: 'SPK+', label: 'SPK+', x: 0.585, y: 0.53, z: -0.16 },
+      { id: 'SPK-', label: 'SPK-', x: 0.585, y: 0.53, z: 0.24 }
     ]
   }),
 
@@ -1124,8 +1180,8 @@ window.LAB_COMPONENTS = {
     category: 'เอาต์พุต / แสดงผล', desc: 'ลำโพง 3W 4Ω สำหรับต่อกับแอมป์หรือบอร์ด',
     span: 2.5,
     pins: [
-      { id: 'PLUS', label: 'ขั้ว +', x: -1.1, y: 0.406, z: 0.398 },
-      { id: 'MINUS', label: 'ขั้ว -', x: 1.1, y: 0.406, z: 0.398 }
+      { id: 'PLUS', label: 'ขั้ว +', x: 1.192, y: 0.338, z: 0.05 },
+      { id: 'MINUS', label: 'ขั้ว -', x: 1.192, y: 0.338, z: -0.05 }
     ]
   }),
 
@@ -1139,9 +1195,9 @@ window.LAB_COMPONENTS = {
     defaultProps: { angle: 90 },
     propSchema: [{ key: 'angle', label: 'มุมหมุน (0–180°)', type: 'range', min: 0, max: 180, step: 1, unit: '°' }],
     pins: [
-      { id: 'GND', label: 'GND (น้ำตาล)', x: -1.144, y: 0.947, z: 0.396 },
-      { id: 'VCC', label: 'VCC 5V (แดง)', x: 1.144, y: 0.947, z: 0.396 },
-      { id: 'PWM', label: 'PWM (ส้ม)', x: -0, y: 0.947, z: 0 }
+      { id: 'GND', label: 'GND (น้ำตาล)', x: -1.138, y: 0.169, z: 0.238 },
+      { id: 'VCC', label: 'VCC 5V (แดง)', x: -1.138, y: 0.169, z: 0.13 },
+      { id: 'PWM', label: 'PWM (ส้ม)', x: -1.138, y: 0.169, z: 0.022 }
     ]
   }),
 
@@ -1150,8 +1206,8 @@ window.LAB_COMPONENTS = {
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'มอเตอร์เกียร์ DC 3–6V พร้อมล้อยางด้านขวา',
     span: 3.4,
     pins: [
-      { id: 'M_PLUS', label: 'M+ (ขั้วบวก)', x: -0, y: 2.644, z: -0.88 },
-      { id: 'M_MINUS', label: 'M- (ขั้วลบ)', x: -0, y: 2.644, z: 0.88 }
+      { id: 'M_PLUS', label: 'M+ (ขั้วบวก)', x: 1.657, y: 0.359, z: 0.751 },
+      { id: 'M_MINUS', label: 'M- (ขั้วลบ)', x: 1.657, y: 0.359, z: 0.331 }
     ]
   }),
 
@@ -1160,8 +1216,8 @@ window.LAB_COMPONENTS = {
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'มอเตอร์เกียร์ DC 3–6V พร้อมล้อยางด้านซ้าย',
     span: 3.4,
     pins: [
-      { id: 'M_PLUS', label: 'M+ (ขั้วบวก)', x: -0, y: 2.644, z: -0.88 },
-      { id: 'M_MINUS', label: 'M- (ขั้วลบ)', x: -0, y: 2.644, z: 0.88 }
+      { id: 'M_PLUS', label: 'M+ (ขั้วบวก)', x: 1.579, y: 0.395, z: -0.335 },
+      { id: 'M_MINUS', label: 'M- (ขั้วลบ)', x: 1.579, y: 0.395, z: -0.776 }
     ]
   }),
 
@@ -1170,19 +1226,19 @@ window.LAB_COMPONENTS = {
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'Dual H-Bridge ขับมอเตอร์ DC 2 ตัวหรือ Stepper',
     span: 3.0,
     pins: [
-      { id: 'ENA', label: 'ENA', x: -1.32, y: 2.113, z: 1.38 },
-      { id: 'IN1', label: 'IN1', x: -0.943, y: 2.113, z: 1.38 },
-      { id: 'IN2', label: 'IN2', x: -0.566, y: 2.113, z: 1.38 },
-      { id: 'IN3', label: 'IN3', x: -0.189, y: 2.113, z: 1.38 },
-      { id: 'IN4', label: 'IN4', x: 0.189, y: 2.113, z: 1.38 },
-      { id: 'ENB', label: 'ENB', x: 0.566, y: 2.113, z: 1.38 },
-      { id: '12V', label: '+12V (VMS)', x: -1.32, y: 2.113, z: -1.38 },
-      { id: 'GND', label: 'GND', x: -0.66, y: 2.113, z: -1.38 },
-      { id: '5V', label: '+5V', x: 0, y: 2.113, z: -1.38 },
-      { id: 'OUT1', label: 'OUT1 (Motor A+)', x: 0.66, y: 2.113, z: -1.38 },
-      { id: 'OUT2', label: 'OUT2 (Motor A-)', x: 0.943, y: 2.113, z: 1.38 },
-      { id: 'OUT3', label: 'OUT3 (Motor B+)', x: 1.32, y: 2.113, z: -1.38 },
-      { id: 'OUT4', label: 'OUT4 (Motor B-)', x: 1.32, y: 2.113, z: 1.38 }
+      { id: 'ENA', label: 'ENA', x: 0.131, y: 0.728, z: 1.309 },
+      { id: 'IN1', label: 'IN1', x: 0.306, y: 0.728, z: 1.309 },
+      { id: 'IN2', label: 'IN2', x: 0.481, y: 0.728, z: 1.309 },
+      { id: 'IN3', label: 'IN3', x: 0.657, y: 0.728, z: 1.309 },
+      { id: 'IN4', label: 'IN4', x: 0.832, y: 0.728, z: 1.309 },
+      { id: 'ENB', label: 'ENB', x: 1.007, y: 0.728, z: 1.309 },
+      { id: '12V', label: '+12V (VMS)', x: -0.938, y: 0.922, z: 1.147 },
+      { id: 'GND', label: 'GND', x: -0.556, y: 0.922, z: 1.147 },
+      { id: '5V', label: '+5V', x: -0.203, y: 0.922, z: 1.147 },
+      { id: 'OUT1', label: 'OUT1 (Motor A+)', x: -1.114, y: 0.922, z: -0.1 },
+      { id: 'OUT2', label: 'OUT2 (Motor A-)', x: -1.114, y: 0.922, z: 0.257 },
+      { id: 'OUT3', label: 'OUT3 (Motor B+)', x: 1.136, y: 0.922, z: -0.101 },
+      { id: 'OUT4', label: 'OUT4 (Motor B-)', x: 1.136, y: 0.922, z: 0.251 }
     ]
   }),
 
@@ -1191,8 +1247,8 @@ window.LAB_COMPONENTS = {
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'วาล์วเปิด-ปิดน้ำไฟฟ้า 12V',
     span: 2.5,
     pins: [
-      { id: 'VCC', label: '+12V (บวก)', x: -1.1, y: 1.865, z: 0.575 },
-      { id: 'GND', label: 'GND (ลบ)', x: 1.1, y: 1.865, z: 0.575 }
+      { id: 'VCC', label: '+12V (บวก)', x: -0.285, y: 1.798, z: -0.422 },
+      { id: 'GND', label: 'GND (ลบ)', x: 0.274, y: 1.798, z: -0.422 }
     ]
   }),
 
@@ -1201,10 +1257,10 @@ window.LAB_COMPONENTS = {
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'รีเลย์โซลิดสเตต ควบคุมไฟ AC 24–380V',
     span: 2.6,
     pins: [
-      { id: 'DC_PLUS', label: '3+ (DC Input +)', x: -0.888, y: 0.862, z: 1.196 },
-      { id: 'DC_MINUS', label: '4- (DC Input -)', x: 0.888, y: 0.862, z: 1.196 },
-      { id: 'AC1', label: '1 (AC Load)', x: -0.888, y: 0.862, z: -1.196 },
-      { id: 'AC2', label: '2 (AC Load)', x: 0.888, y: 0.862, z: -1.196 }
+      { id: 'DC_PLUS', label: '3+ (DC Input +)', x: -0.609, y: 0.778, z: 0.985 },
+      { id: 'DC_MINUS', label: '4- (DC Input -)', x: 0.599, y: 0.778, z: 0.985 },
+      { id: 'AC1', label: '1 (AC Load)', x: -0.594, y: 0.778, z: -0.988 },
+      { id: 'AC2', label: '2 (AC Load)', x: 0.603, y: 0.778, z: -0.988 }
     ]
   }),
 
@@ -1213,12 +1269,12 @@ window.LAB_COMPONENTS = {
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'สเต็ปเปอร์มอเตอร์ 5V พร้อมบอร์ดขับ ULN2003',
     span: 2.8,
     pins: [
-      { id: 'IN1', label: 'IN1', x: -1.232, y: 0.572, z: 0.815 },
-      { id: 'IN2', label: 'IN2', x: -0.739, y: 0.572, z: 0.815 },
-      { id: 'IN3', label: 'IN3', x: -0.246, y: 0.572, z: 0.815 },
-      { id: 'IN4', label: 'IN4', x: 0.246, y: 0.572, z: 0.815 },
-      { id: 'VCC', label: '+ (5V)', x: 0.739, y: 0.572, z: 0.815 },
-      { id: 'GND', label: '- (GND)', x: 1.232, y: 0.572, z: 0.815 }
+      { id: 'IN1', label: 'IN1', x: -1.335, y: 0.21, z: 0.547 },
+      { id: 'IN2', label: 'IN2', x: -1.335, y: 0.21, z: 0.657 },
+      { id: 'IN3', label: 'IN3', x: -1.335, y: 0.21, z: 0.766 },
+      { id: 'IN4', label: 'IN4', x: -1.335, y: 0.21, z: 0.876 },
+      { id: 'VCC', label: '+ (5V)', x: -0.984, y: 0.176, z: 1.179 },
+      { id: 'GND', label: '- (GND)', x: -1.102, y: 0.176, z: 1.179 }
     ]
   }),
 
@@ -1227,8 +1283,8 @@ window.LAB_COMPONENTS = {
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'พัดลมระบายความร้อน 12V DC',
     span: 2.5,
     pins: [
-      { id: 'VCC', label: '+12V (แดง)', x: -1.054, y: 0.504, z: 1.15 },
-      { id: 'GND', label: 'GND (ดำ)', x: 1.054, y: 0.504, z: 1.15 }
+      { id: 'VCC', label: '+12V (แดง)', x: -0.241, y: 0.308, z: 1.211 },
+      { id: 'GND', label: 'GND (ดำ)', x: 0.247, y: 0.308, z: 1.211 }
     ]
   }),
 
@@ -1237,12 +1293,12 @@ window.LAB_COMPONENTS = {
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'สวิตช์แม่เหล็กไฟฟ้า 1 ช่อง Active LOW',
     span: 2.3,
     pins: [
-      { id: 'VCC', label: 'DC+', x: -1.012, y: 0.891, z: 0.666 },
-      { id: 'GND', label: 'DC-', x: 0, y: 0.891, z: 0.666 },
-      { id: 'IN', label: 'IN', x: 1.012, y: 0.891, z: 0.666 },
-      { id: 'NO', label: 'NO (ปกติเปิด)', x: -1.012, y: 0.891, z: -0.666 },
-      { id: 'COM', label: 'COM (ร่วม)', x: 0, y: 0.891, z: -0.666 },
-      { id: 'NC', label: 'NC (ปกติปิด)', x: 1.012, y: 0.891, z: -0.666 }
+      { id: 'VCC', label: 'DC+', x: -0.976, y: 0.477, z: 0.146 },
+      { id: 'GND', label: 'DC-', x: -0.976, y: 0.477, z: 0.009 },
+      { id: 'IN', label: 'IN', x: -0.976, y: 0.477, z: -0.129 },
+      { id: 'NO', label: 'NO (ปกติเปิด)', x: 0.904, y: 0.679, z: -0.275 },
+      { id: 'COM', label: 'COM (ร่วม)', x: 0.904, y: 0.679, z: 0.023 },
+      { id: 'NC', label: 'NC (ปกติปิด)', x: 0.904, y: 0.679, z: 0.303 }
     ]
   }),
 
@@ -1251,10 +1307,16 @@ window.LAB_COMPONENTS = {
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'โมดูลรีเลย์ควบคุมโหลด 2 ช่องอิสระ',
     span: 2.7,
     pins: [
-      { id: 'GND', label: 'GND', x: -1.188, y: 0.859, z: 0.993 },
-      { id: 'IN1', label: 'IN1', x: -0.396, y: 0.859, z: 0.993 },
-      { id: 'IN2', label: 'IN2', x: 0.396, y: 0.859, z: 0.993 },
-      { id: 'VCC', label: 'VCC', x: 1.188, y: 0.859, z: 0.993 }
+      { id: 'GND', label: 'GND', x: 1.207, y: 0.46, z: 0.204 },
+      { id: 'IN1', label: 'IN1', x: 1.207, y: 0.46, z: 0.068 },
+      { id: 'IN2', label: 'IN2', x: 1.207, y: 0.46, z: -0.068 },
+      { id: 'VCC', label: 'VCC', x: 1.207, y: 0.46, z: -0.204 },
+      { id: 'NO1', label: 'NO1 (ปกติเปิด 1)', x: -1.05, y: 0.68, z: -0.72 },
+      { id: 'COM1', label: 'COM1 (ร่วม 1)', x: -1.05, y: 0.68, z: -0.5 },
+      { id: 'NC1', label: 'NC1 (ปกติปิด 1)', x: -1.05, y: 0.68, z: -0.28 },
+      { id: 'NO2', label: 'NO2 (ปกติเปิด 2)', x: -1.05, y: 0.68, z: 0.28 },
+      { id: 'COM2', label: 'COM2 (ร่วม 2)', x: -1.05, y: 0.68, z: 0.5 },
+      { id: 'NC2', label: 'NC2 (ปกติปิด 2)', x: -1.05, y: 0.68, z: 0.72 }
     ]
   }),
 
@@ -1263,12 +1325,24 @@ window.LAB_COMPONENTS = {
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'โมดูลรีเลย์ควบคุมโหลด 4 ช่องอิสระ',
     span: 3.4,
     pins: [
-      { id: 'GND', label: 'GND', x: -1.496, y: 0.671, z: 0.954 },
-      { id: 'IN1', label: 'IN1', x: -0.898, y: 0.671, z: 0.954 },
-      { id: 'IN2', label: 'IN2', x: -0.299, y: 0.671, z: 0.954 },
-      { id: 'IN3', label: 'IN3', x: 0.299, y: 0.671, z: 0.954 },
-      { id: 'IN4', label: 'IN4', x: 0.898, y: 0.671, z: 0.954 },
-      { id: 'VCC', label: 'VCC', x: 1.496, y: 0.671, z: 0.954 }
+      { id: 'GND', label: 'GND', x: -1.142, y: 0.331, z: -0.985 },
+      { id: 'IN1', label: 'IN1', x: -1.027, y: 0.331, z: -0.985 },
+      { id: 'IN2', label: 'IN2', x: -0.912, y: 0.331, z: -0.985 },
+      { id: 'IN3', label: 'IN3', x: -0.797, y: 0.331, z: -0.985 },
+      { id: 'IN4', label: 'IN4', x: -0.682, y: 0.331, z: -0.985 },
+      { id: 'VCC', label: 'VCC', x: -0.567, y: 0.331, z: -0.985 },
+      { id: 'NO1', label: 'NO1 (ปกติเปิด 1)', x: -1.25, y: 0.58, z: 0.92 },
+      { id: 'COM1', label: 'COM1 (ร่วม 1)', x: -1.05, y: 0.58, z: 0.92 },
+      { id: 'NC1', label: 'NC1 (ปกติปิด 1)', x: -0.85, y: 0.58, z: 0.92 },
+      { id: 'NO2', label: 'NO2 (ปกติเปิด 2)', x: -0.55, y: 0.58, z: 0.92 },
+      { id: 'COM2', label: 'COM2 (ร่วม 2)', x: -0.35, y: 0.58, z: 0.92 },
+      { id: 'NC2', label: 'NC2 (ปกติปิด 2)', x: -0.15, y: 0.58, z: 0.92 },
+      { id: 'NO3', label: 'NO3 (ปกติเปิด 3)', x: 0.15, y: 0.58, z: 0.92 },
+      { id: 'COM3', label: 'COM3 (ร่วม 3)', x: 0.35, y: 0.58, z: 0.92 },
+      { id: 'NC3', label: 'NC3 (ปกติปิด 3)', x: 0.55, y: 0.58, z: 0.92 },
+      { id: 'NO4', label: 'NO4 (ปกติเปิด 4)', x: 0.85, y: 0.58, z: 0.92 },
+      { id: 'COM4', label: 'COM4 (ร่วม 4)', x: 1.05, y: 0.58, z: 0.92 },
+      { id: 'NC4', label: 'NC4 (ปกติปิด 4)', x: 1.25, y: 0.58, z: 0.92 }
     ]
   }),
 
@@ -1277,8 +1351,8 @@ window.LAB_COMPONENTS = {
     category: 'อุปกรณ์ขับเคลื่อน', desc: 'ปั๊มน้ำขนาดเล็กสำหรับระบบรดน้ำอัตโนมัติ',
     span: 2.6,
     pins: [
-      { id: 'VCC', label: '+ (บวก)', x: -1.144, y: 0.932, z: 0.605 },
-      { id: 'GND', label: '- (ลบ)', x: 1.144, y: 0.932, z: 0.605 }
+      { id: 'VCC', label: '+ (บวก)', x: 1.159, y: 0.691, z: 0.284 },
+      { id: 'GND', label: '- (ลบ)', x: 1.159, y: 0.691, z: -0.284 }
     ]
   }),
 
@@ -1290,8 +1364,8 @@ window.LAB_COMPONENTS = {
     category: 'แหล่งจ่ายไฟ', desc: 'แหล่งจ่ายไฟ DC 6V สำหรับบอร์ดและมอเตอร์',
     span: 2.8,
     pins: [
-      { id: 'VPLUS', label: 'ขั้ว + (6V)', x: 0, y: 0.583, z: -1.092, voltage: 6 },
-      { id: 'GND', label: 'ขั้ว - (GND)', x: 0, y: 0.583, z: 1.092, voltage: 0 }
+      { id: 'VPLUS', label: 'ขั้ว + (6V)', x: 1.151, y: 0.077, z: 0.162, voltage: 6 },
+      { id: 'GND', label: 'ขั้ว - (GND)', x: 1.151, y: 0.077, z: -0.162, voltage: 0 }
     ]
   }),
 
@@ -1300,8 +1374,8 @@ window.LAB_COMPONENTS = {
     category: 'แหล่งจ่ายไฟ', desc: 'แบตเตอรี่ 9V DC พร้อมขั้วต่อ',
     span: 2.2,
     pins: [
-      { id: 'VCC', label: 'ขั้ว + (9V)', x: -0.451, y: 0.783, z: -1.012, voltage: 9 },
-      { id: 'GND', label: 'ขั้ว - (GND)', x: 0.451, y: 0.783, z: -1.012, voltage: 0 }
+      { id: 'VCC', label: 'ขั้ว + (9V)', x: -0.294, y: 0.388, z: -1.063, voltage: 9 },
+      { id: 'GND', label: 'ขั้ว - (GND)', x: 0.294, y: 0.388, z: -1.063, voltage: 0 }
     ]
   }),
 
@@ -1310,8 +1384,8 @@ window.LAB_COMPONENTS = {
     category: 'แหล่งจ่ายไฟ', desc: 'ถ่านขนาด AA 1.5V พร้อมรางถ่าน',
     span: 2.1,
     pins: [
-      { id: 'VCC', label: 'ขั้ว + (1.5V)', x: -0.327, y: 0.662, z: 0, voltage: 1.5 },
-      { id: 'GND', label: 'ขั้ว - (GND)', x: 0.327, y: 0.662, z: 0, voltage: 0 }
+      { id: 'VCC', label: 'ขั้ว + (1.5V)', x: 0.214, y: 0.167, z: -1.024, voltage: 1.5 },
+      { id: 'GND', label: 'ขั้ว - (GND)', x: -0.214, y: 0.167, z: -1.024, voltage: 0 }
     ]
   }),
 
@@ -1322,8 +1396,8 @@ window.LAB_COMPONENTS = {
     defaultProps: { sunPercent: 80 },
     propSchema: [{ key: 'sunPercent', label: 'ความเข้มแสงอาทิตย์ (%)', type: 'range', min: 0, max: 100, step: 5, unit: ' %' }],
     pins: [
-      { id: 'VCC', label: 'ขั้ว + (Solar+)', x: -1.408, y: 0.254, z: 1.369, voltage: 6 },
-      { id: 'GND', label: 'ขั้ว - (Solar-)', x: 1.408, y: 0.254, z: 1.369, voltage: 0 }
+      { id: 'VCC', label: 'ขั้ว + (Solar+)', x: -0.155, y: 0.088, z: 1.479, voltage: 6 },
+      { id: 'GND', label: 'ขั้ว - (Solar-)', x: 0.155, y: 0.088, z: 1.479, voltage: 0 }
     ]
   }),
 
@@ -1337,8 +1411,8 @@ window.LAB_COMPONENTS = {
       { key: 'voltage', label: 'แรงดันขาออก (DCV)', type: 'range', min: 0, max: 30, step: 0.5, unit: ' V' }
     ],
     pins: [
-      { id: 'VPLUS', label: 'DC+ (แดง)', x: -1.496, y: 0.538, z: -1.202 },
-      { id: 'GND', label: 'DC- (ดำ)', x: 1.496, y: 0.538, z: -1.202 }
+      { id: 'VPLUS', label: 'DC+ (แดง)', x: -1.497, y: 0.589, z: -1.042 },
+      { id: 'GND', label: 'DC- (ดำ)', x: 1.497, y: 0.589, z: -1.042 }
     ]
   }),
 
@@ -1352,8 +1426,8 @@ window.LAB_COMPONENTS = {
       { key: 'voltage', label: 'แรงดันไฟสลับ (ACV)', type: 'range', min: 0, max: 250, step: 5, unit: ' V' }
     ],
     pins: [
-      { id: 'VCC', label: 'AC L (~)', x: -1.496, y: 0.588, z: -1.182 },
-      { id: 'GND', label: 'AC N (~)', x: 1.496, y: 0.588, z: -1.182 }
+      { id: 'VCC', label: 'AC L (~)', x: -1.459, y: 0.653, z: -0.987 },
+      { id: 'GND', label: 'AC N (~)', x: 1.459, y: 0.653, z: -0.987 }
     ]
   }),
 
@@ -1391,12 +1465,12 @@ window.LAB_COMPONENTS = {
     category: 'ส่วนเชื่อมต่อ / สื่อสาร', desc: 'โมดูลบันทึกข้อมูลลงการ์ด microSD (SPI)',
     span: 2.0,
     pins: [
-      { id: 'CS', label: 'CS', x: -0.88, y: 0.673, z: 0.526 },
-      { id: 'SCK', label: 'SCK', x: -0.528, y: 0.673, z: 0.526 },
-      { id: 'MOSI', label: 'MOSI', x: -0.176, y: 0.673, z: 0.526 },
-      { id: 'MISO', label: 'MISO', x: 0.176, y: 0.673, z: 0.526 },
-      { id: 'VCC', label: 'VCC (5V)', x: 0.528, y: 0.673, z: 0.526 },
-      { id: 'GND', label: 'GND', x: 0.88, y: 0.673, z: 0.526 }
+      { id: 'CS', label: 'CS', x: -0.797, y: 0.520, z: -0.280 },
+      { id: 'SCK', label: 'SCK', x: -0.797, y: 0.520, z: -0.160 },
+      { id: 'MOSI', label: 'MOSI', x: -0.797, y: 0.520, z: -0.040 },
+      { id: 'MISO', label: 'MISO', x: -0.797, y: 0.520, z: 0.080 },
+      { id: 'VCC', label: 'VCC (5V)', x: -0.797, y: 0.520, z: 0.200 },
+      { id: 'GND', label: 'GND', x: -0.797, y: 0.520, z: 0.320 }
     ]
   }),
 
@@ -1416,14 +1490,14 @@ window.LAB_COMPONENTS = {
     category: 'ส่วนเชื่อมต่อ / สื่อสาร', desc: 'โมดูลรับ-ส่งสัญญาณไร้สาย 2.4GHz SPI (3.3V)',
     span: 2.6,
     pins: [
-      { id: 'GND', label: 'GND', x: -1.144, y: 0.377, z: 0.849 },
-      { id: 'CE', label: 'CE', x: -0.817, y: 0.377, z: 0.849 },
-      { id: 'SCK', label: 'SCK', x: -0.49, y: 0.377, z: 0.849 },
-      { id: 'MISO', label: 'MISO', x: -0.163, y: 0.377, z: 0.849 },
-      { id: 'VCC', label: 'VCC (3.3V)', x: 0.163, y: 0.377, z: 0.849 },
-      { id: 'CSN', label: 'CSN', x: 0.49, y: 0.377, z: 0.849 },
-      { id: 'MOSI', label: 'MOSI', x: 0.817, y: 0.377, z: 0.849 },
-      { id: 'IRQ', label: 'IRQ', x: 1.144, y: 0.377, z: 0.849 }
+      { id: 'GND', label: 'GND', x: -1.185, y: 0.261, z: 0.576 },
+      { id: 'CE', label: 'CE', x: -1.185, y: 0.261, z: 0.693 },
+      { id: 'SCK', label: 'SCK', x: -1.185, y: 0.261, z: 0.810 },
+      { id: 'MISO', label: 'MISO', x: -1.185, y: 0.261, z: 0.927 },
+      { id: 'VCC', label: 'VCC (3.3V)', x: -1.059, y: 0.261, z: 0.576 },
+      { id: 'CSN', label: 'CSN', x: -1.059, y: 0.261, z: 0.693 },
+      { id: 'MOSI', label: 'MOSI', x: -1.059, y: 0.261, z: 0.810 },
+      { id: 'IRQ', label: 'IRQ', x: -1.059, y: 0.261, z: 0.927 }
     ]
   }),
 
@@ -1432,9 +1506,9 @@ window.LAB_COMPONENTS = {
     category: 'ส่วนเชื่อมต่อ / สื่อสาร', desc: 'ตัวรับสัญญาณอินฟราเรด 38kHz พร้อมรีโมทคอนโทรล',
     span: 2.8,
     pins: [
-      { id: 'GND', label: 'GND', x: -0.953, y: 0.355, z: 1.288 },
-      { id: 'VCC', label: 'VCC', x: 0, y: 0.355, z: 1.288 },
-      { id: 'OUT', label: 'S (Signal)', x: 0.953, y: 0.355, z: 1.288 }
+      { id: 'GND', label: 'GND', x: -0.917, y: 0.249, z: 1.294 },
+      { id: 'VCC', label: 'VCC', x: -0.810, y: 0.249, z: 1.294 },
+      { id: 'OUT', label: 'S (Signal)', x: -0.703, y: 0.249, z: 1.294 }
     ]
   }),
 
@@ -1443,14 +1517,14 @@ window.LAB_COMPONENTS = {
     category: 'ส่วนเชื่อมต่อ / สื่อสาร', desc: 'เครื่องอ่านบัตรคีย์การ์ด RFID 13.56MHz SPI',
     span: 2.6,
     pins: [
-      { id: 'SDA', label: 'SDA (SS)', x: -1.144, y: 0.544, z: 0.797 },
-      { id: 'SCK', label: 'SCK', x: -0.817, y: 0.544, z: 0.797 },
-      { id: 'MOSI', label: 'MOSI', x: -0.49, y: 0.544, z: 0.797 },
-      { id: 'MISO', label: 'MISO', x: -0.163, y: 0.544, z: 0.797 },
-      { id: 'IRQ', label: 'IRQ', x: 0.163, y: 0.544, z: 0.797 },
-      { id: 'GND', label: 'GND', x: 0.49, y: 0.544, z: 0.797 },
-      { id: 'RST', label: 'RST', x: 0.817, y: 0.544, z: 0.797 },
-      { id: '3V3', label: '3.3V', x: 1.144, y: 0.544, z: 0.797 }
+      { id: 'SDA', label: 'SDA (SS)', x: -1.156, y: 0.347, z: 0.395 },
+      { id: 'SCK', label: 'SCK', x: -1.156, y: 0.347, z: 0.285 },
+      { id: 'MOSI', label: 'MOSI', x: -1.156, y: 0.347, z: 0.175 },
+      { id: 'MISO', label: 'MISO', x: -1.156, y: 0.347, z: 0.065 },
+      { id: 'IRQ', label: 'IRQ', x: -1.156, y: 0.347, z: -0.045 },
+      { id: 'GND', label: 'GND', x: -1.156, y: 0.347, z: -0.155 },
+      { id: 'RST', label: 'RST', x: -1.156, y: 0.347, z: -0.265 },
+      { id: '3V3', label: '3.3V', x: -1.156, y: 0.347, z: -0.375 }
     ]
   }),
 
@@ -1473,10 +1547,10 @@ window.LAB_COMPONENTS = {
     category: 'ส่วนเชื่อมต่อ / สื่อสาร', desc: 'โมดูลบลูทูธ Slave (UART 9600)',
     span: 2.1,
     pins: [
-      { id: 'RXD', label: 'RXD', x: -0.338, y: 0.45, z: 0.966 },
-      { id: 'TXD', label: 'TXD', x: -0.113, y: 0.45, z: 0.966 },
-      { id: 'GND', label: 'GND', x: 0.113, y: 0.45, z: 0.966 },
-      { id: 'VCC', label: 'VCC (5V)', x: 0.338, y: 0.45, z: 0.966 }
+      { id: 'RXD', label: 'RXD', x: -0.206, y: 0.297, z: 0.967 },
+      { id: 'TXD', label: 'TXD', x: -0.077, y: 0.297, z: 0.967 },
+      { id: 'GND', label: 'GND', x: 0.053, y: 0.297, z: 0.967 },
+      { id: 'VCC', label: 'VCC (5V)', x: 0.182, y: 0.297, z: 0.967 }
     ]
   }),
 
@@ -1491,11 +1565,11 @@ window.LAB_COMPONENTS = {
     propSchema: [{ key: 'resistance', label: 'ความต้านทาน (Ω)', type: 'number', min: 1, max: 10000000, step: 10 }],
     decorate: function (group) {
       const bands = [];
-      [-0.22, -0.08, 0.06, 0.22].forEach(ox => {
+      [-0.24, -0.08, 0.08, 0.30].forEach(ox => {
         const m = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
         const r = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.045, 16), m);
         r.rotation.z = Math.PI / 2;
-        r.position.set(ox, 0.22, 0);
+        r.position.set(ox, 0.74, 0);
         group.add(r);
         bands.push(m);
       });
@@ -1521,8 +1595,8 @@ window.LAB_COMPONENTS = {
       bindRealLedDomeMaterial(model, group, 0xef4444);
     },
     pins: [
-      { id: 'ANODE', label: 'A (Anode +)', x: -0.575, y: 3.137, z: 0.644 },
-      { id: 'CATHODE', label: 'K (Cathode -)', x: 0.575, y: 3.137, z: 0.644 }
+      { id: 'ANODE', label: 'A (Anode +)', x: -0.311, y: 0.154, z: -0.059 },
+      { id: 'CATHODE', label: 'K (Cathode -)', x: 0.311, y: 0.154, z: -0.059 }
     ]
   }),
 
@@ -1533,10 +1607,10 @@ window.LAB_COMPONENTS = {
     defaultProps: { pressed: false },
     propSchema: [{ key: 'pressed', label: 'กดสวิตช์ค้างไว้', type: 'checkbox' }],
     pins: [
-      { id: 'A1', label: 'A1', x: -0.616, y: 1.631, z: -0.644 },
-      { id: 'A2', label: 'A2', x: 0.616, y: 1.631, z: -0.644 },
-      { id: 'B1', label: 'B1', x: -0.616, y: 1.631, z: 0.644 },
-      { id: 'B2', label: 'B2', x: 0.616, y: 1.631, z: 0.644 }
+      { id: 'A1', label: 'A1', x: -0.567, y: 1.041, z: -0.569 },
+      { id: 'A2', label: 'A2', x: 0.567, y: 1.041, z: -0.569 },
+      { id: 'B1', label: 'B1', x: -0.567, y: 1.041, z: 0.569 },
+      { id: 'B2', label: 'B2', x: 0.567, y: 1.041, z: 0.569 }
     ]
   }),
 
@@ -1572,8 +1646,8 @@ window.LAB_COMPONENTS = {
     defaultProps: { capacitance: 10 },
     propSchema: [{ key: 'capacitance', label: 'ค่าความจุ (µF)', type: 'number', min: 1, max: 10000, step: 1 }],
     pins: [
-      { id: 'PLUS', label: 'ขั้ว + (Anode)', x: -0.616, y: 3.571, z: 0.519 },
-      { id: 'MINUS', label: 'ขั้ว - (Cathode)', x: 0.616, y: 3.571, z: 0.519 }
+      { id: 'PLUS', label: 'ขั้ว + (Anode)', x: -0.343, y: 0.02, z: 0.071 },
+      { id: 'MINUS', label: 'ขั้ว - (Cathode)', x: 0.343, y: 0.02, z: 0.071 }
     ]
   }),
 
@@ -1581,55 +1655,110 @@ window.LAB_COMPONENTS = {
     id: 'multimeter', file: 'multimeter', name: 'Digital Multimeter',
     category: 'เครื่องมือวัด', desc: 'มัลติมิเตอร์พร้อมสายโพรบแดง-ดำ 3D (คลิกลากสายไปแตะขาอุปกรณ์)',
     span: 3.8,
-    defaultProps: { mode: 'DCV (แรงดันไฟตรง)', jack: 'VΩ (แรงดัน/โอห์ม)' },
+    defaultProps: { mode: 'DCV (แรงดันไฟตรง)', jack: 'VΩ (แรงดัน/โอห์ม)', currentJack: 'mA', connected: true },
     propSchema: [
       { key: 'mode', label: 'โหมดวัด (Selector)', type: 'select', options: ['OFF', 'DCV (แรงดันไฟตรง)', 'ACV (แรงดันไฟสลับ)', 'DCA (กระแสตรง)', 'ACA (กระแสสลับ)', 'Ω (ความต้านทาน)', 'µF (ความจุ)', 'continuity (ความต่อเนื่อง)'] },
-      { key: 'jack', label: 'ช่องเสียบสายแดง', type: 'select', options: ['VΩ (แรงดัน/โอห์ม)', '10A', 'mA'] }
+      { key: 'jack', label: 'ช่องเสียบสายแดง', type: 'select', options: ['VΩ (แรงดัน/โอห์ม)', '10A', 'mA'] },
+      { key: 'currentJack', label: 'ช่องวัดกระแส', type: 'select', options: ['10A', 'mA'] },
+      { key: 'connected', label: 'เชื่อมต่อ Digital Multimeter', type: 'checkbox' }
     ],
     decorate: function (group) {
+      group.userData.probes = [];
+      group.userData.probeConnections = {};
       const scr = createCanvasScreen(256, 128);
-      const lcd = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 0.56), new THREE.MeshBasicMaterial({ map: scr.texture }));
+      const lcdMat = new THREE.MeshBasicMaterial({
+        map: scr.texture,
+        color: 0xffffff,
+        transparent: false,
+        opacity: 1,
+        toneMapped: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+        side: THREE.DoubleSide
+      });
+      const lcd = new THREE.Mesh(new THREE.PlaneGeometry(1.20, 0.58), lcdMat);
       lcd.rotation.x = -Math.PI / 2;
-      lcd.position.set(0, 0.52, -1.02);
+      lcd.position.set(0, 0.592, -1.06);
+      lcd.renderOrder = 10;
       group.add(lcd);
 
       group.userData.updateLcd = function (valStr, modeStr) {
-        scr.ctx.fillStyle = '#cbd5c0';
+        const display = String(valStr || 'OL');
+        const parsed = display.match(/^(-?(?:\d+(?:\.\d+)?|\.\d+))\s*(.*)$/);
+        const reading = parsed ? parsed[1] : display;
+        const unit = parsed ? parsed[2] : '';
+        scr.ctx.textAlign = 'center';
+        scr.ctx.textBaseline = 'middle';
+        scr.ctx.fillStyle = '#c9d2bd';
         scr.ctx.fillRect(0, 0, 256, 128);
-        scr.ctx.fillStyle = '#0f172a';
-        scr.ctx.font = 'bold 42px monospace';
-        scr.ctx.fillText(valStr || 'OL', 18, 72);
-        scr.ctx.font = 'bold 18px sans-serif';
-        scr.ctx.fillText(modeStr || 'DCV', 18, 108);
+        scr.ctx.fillStyle = '#09090b';
+        scr.ctx.font = 'bold 14px sans-serif';
+        scr.ctx.fillText('Auto', 128, 16);
+        scr.ctx.font = 'bold ' + (reading.length > 7 ? '34px' : '48px') + ' monospace';
+        scr.ctx.fillText(reading, 128, 61);
+        if (unit) {
+          scr.ctx.font = 'bold 18px monospace';
+          scr.ctx.fillText(unit, 128, 91);
+        }
+        scr.ctx.font = 'bold 12px sans-serif';
+        scr.ctx.fillText(modeStr || 'DCV', 128, 116);
+        scr.ctx.textAlign = 'left';
+        scr.ctx.textBaseline = 'alphabetic';
         scr.texture.needsUpdate = true;
       };
       group.userData.updateLcd('0.00 V', 'DCV');
 
       function addProbe(startVec, endVec, hexColor) {
-        const mid = new THREE.Vector3().addVectors(startVec, endVec).multiplyScalar(0.5);
-        mid.z += 0.45;
-        mid.y = 0.14;
+        const exit = startVec.clone();
+        exit.z += 0.75;
+        exit.y += 0.2;
+        const mid = new THREE.Vector3().addVectors(exit, endVec).multiplyScalar(0.5);
+        mid.z += 0.35;
+        mid.y += 0.2;
+        const leadMaterial = new THREE.MeshBasicMaterial({
+          color: hexColor,
+          transparent: false,
+          opacity: 1,
+          toneMapped: false
+        });
         const cord = new THREE.Mesh(
-          new THREE.TubeGeometry(new THREE.CatmullRomCurve3([startVec, mid, endVec]), 20, 0.04, 8, false),
-          new THREE.MeshStandardMaterial({ color: hexColor, roughness: 0.4 })
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3([startVec, exit, mid, endVec]), 24, 0.04, 8, false),
+          leadMaterial
         );
         const handle = new THREE.Mesh(
           new THREE.CylinderGeometry(0.06, 0.07, 0.55, 12),
-          new THREE.MeshStandardMaterial({ color: hexColor })
+          leadMaterial
         );
         handle.rotation.x = Math.PI / 2;
         handle.position.set(endVec.x, 0.14, endVec.z + 0.25);
 
         const tip = new THREE.Mesh(
           new THREE.CylinderGeometry(0.01, 0.025, 0.28, 10),
-          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 })
+          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 })
         );
         tip.rotation.x = Math.PI / 2;
         tip.position.set(endVec.x, 0.14, endVec.z + 0.65);
-        group.add(cord, handle, tip);
+        const hitArea = new THREE.Mesh(
+          new THREE.SphereGeometry(0.24, 12, 12),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+        );
+        hitArea.position.copy(tip.position);
+        const probe = {
+          id: hexColor === 0xdc2626 ? 'VPLUS' : 'COM',
+          origin: startVec.clone(),
+          cord: cord,
+          handle: handle,
+          tip: tip,
+          tipContact: new THREE.Vector3(0, 0.14, 0),
+          hitArea: hitArea
+        };
+        hitArea.userData.probeRef = probe;
+        group.add(cord, handle, tip, hitArea);
+        group.userData.probes.push(probe);
       }
 
-      addProbe(new THREE.Vector3(-0.18, 0.32, 1.32), new THREE.Vector3(-0.75, 0.14, 1.95), 0x1e293b);
+      addProbe(new THREE.Vector3(-0.18, 0.32, 1.32), new THREE.Vector3(-0.75, 0.14, 1.95), 0x18181b);
       addProbe(new THREE.Vector3(0.32, 0.32, 1.32), new THREE.Vector3(0.75, 0.14, 1.95), 0xdc2626);
     },
     pins: [
