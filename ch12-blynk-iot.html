@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="th" data-title-th="บทที่ 12: ควบคุมอุปกรณ์ผ่าน Blynk IoT | สื่อการเรียนการสอน IoT" data-title-en="Chapter 12: Cloud Control with Blynk IoT | IoT Teaching Materials">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 12: ควบคุมอุปกรณ์ผ่านแพลตฟอร์ม Blynk IoT</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
+<script>!function(){var l=localStorage.getItem('lang');if(l==='en')document.documentElement.lang='en'}()</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .lesson-intro { max-width: 1000px; }
+  .objective-list { margin: 0.6rem 0 0 1.35rem; }
+  .objective-list li, .line-notes li { margin: 0.42rem 0; }
+  .lesson-table-wrap { overflow-x: auto; margin: 1rem 0 1.25rem; border-radius: 10px; }
+  .lesson-table { min-width: 700px; }
+  .lesson-table td, .lesson-table th { vertical-align: top; }
+  .code-card { overflow: hidden; border: 1px solid var(--border); border-radius: 14px; margin: 1.25rem 0; background: var(--card); box-shadow: var(--shadow); }
+  .code-card-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .code-card-header strong { color: var(--primary-dark); }
+  .copy-btn { background: #c2410c; color: #fff; border: 0; border-radius: 8px; padding: 0.45rem 0.8rem; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .copy-btn:hover { background: #9a3412; }
+  .copy-status { min-height: 1.5rem; padding: 0 1rem; color: #047857; font-size: 0.84rem; }
+  .code-card pre { margin: 0; padding: 1rem 1.15rem; overflow-x: auto; background: #0f172a; color: #e2e8f0; font: 0.88rem/1.65 Consolas, "Courier New", monospace; tab-size: 2; }
+  .code-card code { font: inherit; }
+  .line-notes { margin: 0.5rem 0 1.25rem 1.4rem; }
+  .record-table { min-width: 720px; }
+  .answer-panel { display: none; margin-top: 0.85rem; padding: 1rem 1.2rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
+  .answer-panel ol { margin-left: 1.2rem; }
+  .lab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+  .lab-actions .btn { margin-top: 0.25rem; }
+  .diagram-wrap { margin: 1.2rem 0; padding: 1rem; overflow-x: auto; text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+  .diagram-wrap svg { display: block; width: 100%; height: auto; max-width: 1000px; margin: 0 auto; }
+  .diagram-caption { margin-top: 0.7rem; color: var(--text-light); font-size: 0.9rem; }
+  .btn.btn-green { background: linear-gradient(135deg, #047857, #065f46); color: #fff; }
+  .btn.btn-green:hover { background: linear-gradient(135deg, #065f46, #064e3b); }
+  [data-theme="dark"] .copy-status { color: #6ee7b7; }
+  [data-theme="dark"] .code-card-header strong { color: #93c5fd; }
+  @media (max-width: 640px) {
+    .code-card-header { align-items: flex-start; flex-direction: column; }
+    .code-card pre { font-size: 0.78rem; }
+    .lesson-table { font-size: 0.84rem; }
+    .diagram-wrap { padding: 0.5rem; }
+    .diagram-wrap svg { min-width: 760px; }
+  }
+</style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main id="main-content" tabindex="-1">
+<div class="page-header">
+  <div class="page-header-inner">
+    <span class="page-header-icon">📱</span>
+    <div>
+      <h1 class="th-only">บทที่ 12: ควบคุมอุปกรณ์ผ่านแพลตฟอร์ม Blynk IoT</h1>
+      <h1 class="en-only">Chapter 12: Cloud Control with Blynk IoT</h1>
+      <p class="th-only">บูรณาการ ESP32 เซนเซอร์ รีเลย์ เครือข่าย 2.4 GHz และแดชบอร์ดคลาวด์ในโครงงาน IoT</p>
+      <p class="en-only">Integrate ESP32, sensors, relay control, 2.4 GHz networking and a cloud dashboard in a complete IoT project.</p>
+    </div>
+  </div>
+</div>
+<div class="container">
+  <div class="section lesson-intro"><div class="card">
+    <p>บทสุดท้ายนี้นำความรู้จากทั้งรายวิชามาประกอบเป็นระบบ IoT แบบครบวงจร: เซนเซอร์วัดสภาพแวดล้อม → ESP32 ประมวลผล → Wi-Fi ส่งข้อมูลไป Blynk Cloud → โทรศัพท์แสดงผล/ส่งคำสั่ง → ESP32 ควบคุมวงจรขับโหลด บทเรียนครอบคลุมการเตรียม Template และ Datastream, การผูก Virtual Pin กับโค้ด, การทดสอบการสื่อสารสองทาง, การแจ้งเตือน และการดูแล Token/ความปลอดภัยของอุปกรณ์จริง</p>
+  </div></div>
+
+  <section class="section" aria-labelledby="ch12-objectives">
+    <h2 class="section-title" id="ch12-objectives"><span class="th-only">ส่วนที่ 1: จุดประสงค์การเรียนรู้</span><span class="en-only">Part 1: Learning Objectives</span></h2>
+    <div class="card"><p>เมื่อเรียนจบบทนี้ ผู้เรียนสามารถ:</p>
+      <ol class="objective-list">
+        <li>อธิบายลำดับการทำงานระหว่าง ESP32, เซนเซอร์/รีเลย์, เราเตอร์ 2.4 GHz, Blynk Cloud และแอปผู้ใช้ได้</li>
+        <li>สร้าง Template/Device, กำหนด Datastream แบบ Virtual Pin และเชื่อม widget ให้ตรงกับชนิดข้อมูลและช่วงค่าได้</li>
+        <li>ติดตั้งไลบรารีและเขียนโปรแกรม Arduino IDE สำหรับควบคุม relay ด้วยแอปและส่งค่า DHT/LDR ขึ้นแดชบอร์ดได้</li>
+        <li>ทดสอบการเชื่อมต่อและแจ้งเตือน พร้อมวิเคราะห์ข้อผิดพลาดจากพิน โค้ด เครือข่าย และการตั้งค่า Cloud ได้</li>
+        <li>ปกป้อง Auth Token/Wi-Fi credentials, จำกัดการควบคุมโหลด และเลือกแนวทางบำรุงรักษา/ต่อยอดโครงงานได้</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch12-theory">
+    <h2 class="section-title" id="ch12-theory"><span class="th-only">ส่วนที่ 2: บทนำและหลักการทางทฤษฎี</span><span class="en-only">Part 2: Introduction and Theory</span></h2>
+    <div class="card">
+      <h3>12.1 องค์ประกอบของระบบ IoT แบบ Cloud Dashboard</h3>
+      <ol class="objective-list">
+        <li><strong>Physical layer:</strong> เซนเซอร์แปลงอุณหภูมิ/ความชื้น/แสงเป็นสัญญาณ; relay module หรือ driver รับคำสั่งควบคุมโหลดแรงดันต่ำ</li>
+        <li><strong>Edge device:</strong> ESP32 อ่านสัญญาณ ตรวจความสมเหตุสมผล และทำงานตามกติกาที่กำหนด พร้อมเชื่อม Wi-Fi คลื่น 2.4 GHz</li>
+        <li><strong>Network/Cloud:</strong> เราเตอร์เชื่อม ESP32 กับอินเทอร์เน็ต จากนั้น Blynk Cloud จัดการการส่งข้อมูล Datastream และ event โดยไม่ต้องเขียนเซิร์ฟเวอร์เอง</li>
+        <li><strong>User interface:</strong> Blynk web/mobile dashboard แสดงค่าจาก Virtual Pin และส่งค่าควบคุมกลับมายัง ESP32</li>
+        <li><strong>Operations:</strong> ตรวจสถานะ online, ช่วงค่าที่ถูกต้อง, เวลาอัปเดต, การแจ้งเตือน, สิทธิ์ผู้ใช้ และพฤติกรรมเมื่อเครือข่ายขาด</li>
+      </ol>
+      <h3>12.2 เตรียม Blynk.Console และออกแบบ Datastream</h3>
+      <ol class="objective-list">
+        <li>เข้าสู่ Blynk.Console ด้วยบัญชีผู้ใช้ของผู้เรียนหรือบัญชีห้องทดลอง และสร้าง Template ใหม่ เลือก Hardware เป็น ESP32 และ Connection type เป็น WiFi</li>
+        <li>กำหนด Datastream แบบ Virtual Pin ให้ชนิดข้อมูล/หน่วย/ช่วงตรงกับงาน ตัวอย่างในบท: V0 เป็นปุ่ม relay (Integer 0–1), V1 อุณหภูมิ °C (Double), V2 ความชื้น %RH (Double), V3 ค่าแสง ADC raw (Integer 0–4095)</li>
+        <li>สร้าง Device จาก Template แล้วอ่าน Template ID, Device Name และ Auth Token จากส่วนข้อมูลอุปกรณ์ นำไปใส่ในโค้ดเฉพาะเครื่อง ห้ามส่งค่าเหล่านี้ในภาพหน้าจอหรือ repository สาธารณะ</li>
+        <li>สร้าง Dashboard แล้วผูกปุ่ม Button กับ V0 (โหมด Switch, ค่า 0/1) และ widget Gauge/Value Display กับ V1–V3 กำหนดหน่วยและช่วงแสดงผลให้ตรง</li>
+        <li>หากใช้ Event ให้สร้าง event code เช่น <code>temperature_alert</code> ใน Blynk.Console และเปิดการแจ้งเตือนตามแผน/สิทธิ์บัญชี จากนั้นใช้ code เดียวกันในโปรแกรม</li>
+      </ol>
+      <h3>12.3 Virtual Pin, การส่งค่า และรอบเวลา</h3>
+      <p>Virtual Pin ไม่ใช่ขา GPIO จริง แต่เป็นช่องข้อมูลเชิงตรรกะระหว่างโปรแกรมใน ESP32 กับ Datastream บน Blynk `Blynk.virtualWrite(V1, temperatureC)` ส่งค่าจากบอร์ดขึ้น Cloud; ส่วน <code>BLYNK_WRITE(V0)</code> เป็น callback ที่ถูกเรียกเมื่อมีค่าจาก widget ส่งกลับมา ควรแมปแต่ละช่องให้ชัดและใช้ชนิดข้อมูลเดียวกันทั้งสองฝั่ง</p>
+      <p>การอ่าน DHT ถี่เกินข้อกำหนดทำให้ได้ค่าผิดหรือรบกวนระบบ ควรใช้ <code>BlynkTimer</code> ตั้งช่วง เช่น 2 วินาทีสำหรับ DHT22 แล้วแยกงานอ่านเซนเซอร์ออกจาก <code>loop()</code> ที่เรียก <code>Blynk.run()</code> อย่างต่อเนื่อง ไม่ควรใช้ <code>delay()</code> ยาวในงานที่ต้องตอบสนอง Cloud</p>
+      <div class="formula-box"><div class="formula">sensor → validate → Virtual Pin → Datastream → widget</div><p>ทิศทางคำสั่งควบคุมจะย้อนกลับ: widget → Datastream → <code>BLYNK_WRITE(V0)</code> → ตรวจค่า → GPIO/driver → actuator</p></div>
+      <h3>12.4 ความเชื่อถือได้และการทำงานเมื่อ Cloud ขาด</h3>
+      <p>อินเทอร์เน็ตอาจหลุดหรือบริการ Cloud หยุดชั่วคราว อุปกรณ์จึงไม่ควรพึ่ง Cloud เป็น safety controller เพียงทางเดียว ให้ตั้งสถานะ output ปลอดภัยเมื่อเริ่มเครื่อง กำหนด timeout/พฤติกรรมเมื่อเชื่อมต่อไม่ได้ จำกัดค่าคำสั่ง และพิจารณาให้ระบบควบคุมภายในยังทำงานตามเงื่อนไขที่ปลอดภัย การใช้ Cloud dashboard ไม่เท่ากับระบบควบคุมอุตสาหกรรมหรือระบบแจ้งเหตุฉุกเฉินที่รับประกันการส่งถึง</p>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 980 360" role="img" aria-labelledby="ch12-arch-title ch12-arch-desc">
+          <title id="ch12-arch-title">สถาปัตยกรรมระบบ Smart Room ด้วย Blynk IoT</title>
+          <desc id="ch12-arch-desc">DHT22 และ LDR ส่งข้อมูลเข้าขา ESP32, relay ควบคุมโหลด DC แรงดันต่ำ, ESP32 เชื่อมผ่านเราเตอร์ Wi-Fi 2.4 GHz ไป Blynk Cloud และแอปมือถือส่งคำสั่งกลับ</desc>
+          <defs><marker id="ch12-arrow-a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L0 6L9 3z" fill="#334155"/></marker></defs>
+          <rect x="1" y="1" width="978" height="358" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <g font-family="sans-serif" text-anchor="middle" fill="#0f172a">
+            <rect x="26" y="72" width="190" height="110" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><text x="121" y="105" font-size="17" font-weight="700">เซนเซอร์</text><text x="121" y="133" font-size="14">DHT22 · LDR</text><text x="121" y="158" font-size="12">อุณหภูมิ / RH / แสง</text>
+            <rect x="26" y="210" width="190" height="96" rx="14" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/><text x="121" y="245" font-size="17" font-weight="700">โหลด DC ต่ำ</text><text x="121" y="273" font-size="14">ไฟแสดงผล / พัดลมเล็ก</text><text x="121" y="294" font-size="12">ผ่าน Relay module</text>
+            <rect x="270" y="107" width="190" height="150" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="365" y="143" font-size="18" font-weight="700">ESP32 30-Pin</text><text x="365" y="174" font-size="13">อ่าน / ตรวจค่า</text><text x="365" y="199" font-size="13">GPIO26 → Relay</text><text x="365" y="225" font-size="13">Virtual Pin / Blynk</text>
+            <rect x="514" y="107" width="170" height="150" rx="14" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><text x="599" y="144" font-size="18" font-weight="700">เราเตอร์</text><text x="599" y="176" font-size="14">Wi-Fi 2.4 GHz</text><text x="599" y="204" font-size="13">LAN / Internet</text><text x="599" y="231" font-size="12">กำหนด SSID ปลอดภัย</text>
+            <rect x="734" y="69" width="210" height="110" rx="14" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/><text x="839" y="103" font-size="18" font-weight="700">Blynk Cloud</text><text x="839" y="132" font-size="13">Template / Datastream</text><text x="839" y="157" font-size="12">เก็บ/ส่งค่าตามสิทธิ์</text>
+            <rect x="734" y="211" width="210" height="95" rx="14" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/><text x="839" y="247" font-size="17" font-weight="700">Web / Mobile App</text><text x="839" y="275" font-size="13">Dashboard / Event</text><text x="839" y="295" font-size="12">ดูค่า · สั่งงาน</text>
+          </g>
+          <g fill="none" stroke="#334155" stroke-width="3" marker-end="url(#ch12-arrow-a)"><path d="M216 125H268"/><path d="M216 257H268"/><path d="M460 182H512"/><path d="M684 151L732 125"/><path d="M839 180V209"/></g>
+          <path d="M734 261H688V227H462" fill="none" stroke="#c2410c" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#ch12-arrow-a)"/>
+          <g font-family="sans-serif" font-size="12" font-weight="700" fill="#334155"><text x="225" y="115">GPIO / ADC</text><text x="224" y="248">driver</text><text x="466" y="171">Wi-Fi</text><text x="687" y="119">telemetry</text><text x="689" y="251" fill="#9a3412">command</text><text x="851" y="199">แจ้งเตือน</text></g>
+          <text x="27" y="337" font-family="sans-serif" font-size="13" fill="#334155">ข้อมูลขึ้น Cloud และคำสั่งกลับผ่าน Blynk; GPIO ควบคุมเฉพาะวงจรขับ ไม่จ่ายกำลังให้โหลดโดยตรง</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 12.1 สถาปัตยกรรมครบวงจร: Sensor → ESP32 → Wi-Fi Router → Blynk Cloud ↔ Mobile Dashboard → Relay/โหลด DC</figcaption>
+      </figure>
+      <div class="warn-box"><strong>เครือข่ายและความลับของ Token:</strong> ESP32 รุ่นในบทเชื่อม Wi-Fi ได้เฉพาะ 2.4 GHz ไม่รองรับเครือข่ายที่มีแต่ 5 GHz ตัวอย่างใช้ <code>YOUR_WIFI_SSID</code>, <code>YOUR_WIFI_PASSWORD</code>, <code>YOUR_BLYNK_TEMPLATE_ID</code> และ <code>YOUR_BLYNK_AUTH_TOKEN</code> เท่านั้น ห้ามนำ Auth Token, API Key หรือรหัสผ่านจริงใส่ในไฟล์ที่แชร์/อัปโหลด GitHub สาธารณะ หาก Token รั่วให้ revoke/regenerate ใน Console และเปลี่ยนค่าในอุปกรณ์ทุกตัว</div>
+      <div class="info-box"><strong>แนวทางความปลอดภัย:</strong> ใช้บัญชีที่มีรหัสผ่านไม่ซ้ำ เปิด MFA หากบริการรองรับ จำกัดผู้ที่เห็น/ควบคุม Device กำหนด Datastream และช่วงค่าที่จำเป็น ตั้ง relay OFF เมื่อเริ่มระบบ/Cloud หลุด และทดลองเฉพาะโหลด DC แรงดันต่ำ การเชื่อมต่อกับ Cloud ควรใช้ transport security ที่แพลตฟอร์มจัดให้และไม่ควรดัดแปลงให้ปิดการตรวจสอบใบรับรอง</div>
+      <div class="info-box"><strong>แก้ปัญหาเบื้องต้น:</strong> อุปกรณ์ Offline ให้ตรวจไฟ/สาย USB, SSID 2.4 GHz, รหัสผ่าน, สัญญาณและ DHCP; เชื่อม Wi-Fi ได้แต่ Blynk Offline ให้ตรวจ Template ID/ชื่อ, Auth Token, เวลาในระบบ, firewall/DNS และสถานะบริการ; ขึ้น Online แต่ widget ว่างให้ตรวจ Virtual Pin, Datastream type/range และ widget assignment; relay ไม่ทำงานให้ตรวจ GPIO26, active LOW/HIGH, ไฟเลี้ยงและ GND ร่วม; DHT อ่านผิดให้ตรวจรุ่น/ขา DATA, pull-up และรอบอ่าน</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch12-pinout">
+    <h2 class="section-title" id="ch12-pinout"><span class="th-only">ส่วนที่ 3: ตารางสรุปข้อมูลและขาเชื่อมต่อ (Pinout)</span><span class="en-only">Part 3: ESP32 Specifications and Pinout</span></h2>
+    <div class="card">
+      <h3>12.1 ตารางกำหนด Datastream และ widget</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>Virtual Pin</th><th>ทิศทาง</th><th>ชนิด/ช่วงข้อมูล</th><th>Widget/การใช้งาน</th></tr></thead>
+        <tbody>
+          <tr><td>V0</td><td>Cloud → ESP32</td><td>Integer 0–1</td><td>Button แบบ Switch; 1=เปิด Relay, 0=ปิด</td></tr>
+          <tr><td>V1</td><td>ESP32 → Cloud</td><td>Double; อุณหภูมิ °C (ตัวอย่าง 0–60)</td><td>Gauge/Value Display; หน่วย °C</td></tr>
+          <tr><td>V2</td><td>ESP32 → Cloud</td><td>Double; ความชื้น 0–100 %RH</td><td>Gauge/Value Display; หน่วย %</td></tr>
+          <tr><td>V3</td><td>ESP32 → Cloud</td><td>Integer 0–4095 (ค่า ADC ดิบ)</td><td>Value Display/Chart; ไม่ใช่ค่า lux ที่คาลิเบรต</td></tr>
+          <tr><td>Event: temperature_alert</td><td>ESP32 → Cloud</td><td>event code และรายละเอียดข้อความ</td><td>สร้าง Event code เดียวกันใน Console และเปิด notification ตามต้องการ</td></tr>
+        </tbody>
+      </table></div>
+      <h3>12.2 ผังขา ESP32 DevKit V1 (30-Pin) ที่ใช้ในโครงงาน</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>ขาบอร์ด</th><th>สัญญาณ/หน้าที่</th><th>จุดต่ออุปกรณ์</th><th>ข้อควรตรวจ</th></tr></thead>
+        <tbody>
+          <tr><td>GPIO4 (D4)</td><td>Digital DATA ของ DHT22</td><td>DHT DATA → GPIO4</td><td>ใช้ DHT22 type ในโค้ด; pull-up 4.7–10 kΩ ไป 3V3 เมื่อโมดูลไม่มี</td></tr>
+          <tr><td>GPIO34 (D34)</td><td>ADC1 input-only</td><td>จุดแบ่งแรงดัน LDR → GPIO34</td><td>ห้ามใช้เป็น output; สัญญาณต้องอยู่ในช่วง ADC ไม่เกิน 3.3 V</td></tr>
+          <tr><td>GPIO26 (D26)</td><td>Digital Output</td><td>Relay module IN → GPIO26</td><td>ตรวจ active level และรับสัญญาณ 3.3 V ได้; ห้ามต่อโหลดตรง GPIO</td></tr>
+          <tr><td>3V3</td><td>ไฟเลี้ยง logic/sensor</td><td>DHT22 VCC และตัวแบ่งแรงดัน LDR</td><td>ไม่ใช่ขาจ่ายกำลังให้ Relay/โหลด</td></tr>
+          <tr><td>5V / VIN หรือ supply ภายนอก</td><td>ไฟเลี้ยงตามข้อกำหนดโมดูล Relay</td><td>Relay VCC เฉพาะเมื่อรุ่นรองรับ</td><td>ตรวจผังโมดูลก่อน; อย่าป้อน 5 V เข้า GPIO</td></tr>
+          <tr><td>GND</td><td>จุดอ้างอิงวงจร</td><td>ESP32, DHT, Relay และ supply ตามระบบ</td><td>ต่อ ground ร่วมด้าน logic เมื่อไม่ใช้ isolation; แยกทางเดินกระแสโหลด</td></tr>
+        </tbody>
+      </table></div>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 980 445" role="img" aria-labelledby="ch12-wire-title ch12-wire-desc">
+          <title id="ch12-wire-title">ผังต่อ ESP32 กับ DHT22, LDR และ Relay</title>
+          <desc id="ch12-wire-desc">DHT22 ต่อ GPIO4 และไฟ 3V3; LDR divider ต่อ GPIO34; Relay IN ต่อ GPIO26 และไฟตามโมดูล; ทุกจุดอ้างอิง logic ต่อกราวด์ร่วม โดยโหลด DC ใช้ไฟแยกและหน้าสัมผัส relay</desc>
+          <rect x="1" y="1" width="978" height="443" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="28" y="37" font-family="sans-serif" font-size="20" font-weight="700" fill="#0f172a">ESP32 DevKit V1 30-Pin — Smart Room Blynk</text>
+          <rect x="34" y="73" width="250" height="320" rx="16" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/>
+          <text x="159" y="107" font-family="sans-serif" font-size="20" text-anchor="middle" font-weight="700" fill="#0f172a">ESP32</text>
+          <g font-family="sans-serif" font-size="14" font-weight="700" fill="#0f172a"><text x="56" y="151">3V3</text><text x="56" y="198">GND</text><text x="56" y="245">GPIO34 / ADC</text><text x="56" y="292">GPIO4 / DHT DATA</text><text x="56" y="339">GPIO26 / Relay IN</text><text x="56" y="378">Wi-Fi 2.4 GHz</text></g>
+          <g fill="#fff" stroke="#1d4ed8" stroke-width="2"><circle cx="266" cy="146" r="7"/><circle cx="266" cy="193" r="7"/><circle cx="266" cy="240" r="7"/><circle cx="266" cy="287" r="7"/><circle cx="266" cy="334" r="7"/></g>
+          <g font-family="sans-serif" text-anchor="middle" fill="#0f172a">
+            <rect x="660" y="70" width="270" height="92" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><text x="795" y="101" font-size="17" font-weight="700">DHT22</text><text x="795" y="128" font-size="13">DATA ← GPIO4 · VCC ← 3V3</text><text x="795" y="149" font-size="12">GND ร่วม · pull-up ตามโมดูล</text>
+            <rect x="660" y="183" width="270" height="105" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><text x="795" y="215" font-size="17" font-weight="700">LDR divider</text><text x="795" y="241" font-size="13">3V3 → LDR → ● → R 10kΩ → GND</text><text x="795" y="266" font-size="13">จุด ● → GPIO34 (ADC)</text>
+            <rect x="660" y="311" width="270" height="104" rx="12" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/><text x="795" y="342" font-size="17" font-weight="700">Relay module</text><text x="795" y="369" font-size="13">IN ← GPIO26 · VCC ตามรุ่น</text><text x="795" y="393" font-size="12">COM/NO → โหลด DC + supply แยก</text>
+          </g>
+          <g fill="none" stroke-width="3">
+            <path d="M273 146H615V117H658" stroke="#dc2626"/><path d="M273 287H620V134H658" stroke="#16a34a"/>
+            <path d="M273 240H635V253H658" stroke="#2563eb"/><path d="M273 334H625V367H658" stroke="#7c3aed"/>
+            <path d="M273 193H630V155H658M630 193V280H658M630 300V408H658" stroke="#334155" stroke-dasharray="6 5"/>
+          </g>
+          <g font-family="sans-serif" font-size="12" font-weight="700" fill="#334155"><text x="475" y="108">3V3</text><text x="468" y="246">ADC raw</text><text x="482" y="355">control signal</text><text x="558" y="184">GND reference</text><text x="45" y="425">ปิดไฟก่อนต่อสาย · ไม่ต่อโหลดกำลังเข้าขา GPIO · Relay ต้องรับ 3.3 V logic ได้</text></g>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 12.2 ผังวงจรสอดคล้องกับตัวอย่าง: DHT DATA→GPIO4, LDR divider→GPIO34, Relay IN→GPIO26; แยกไฟเลี้ยงโหลดและต่อ GND ตามข้อกำหนดโมดูล</figcaption>
+      </figure>
+      <h3>12.3 ตารางวิเคราะห์ปัญหาหน้างาน</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>อาการ</th><th>สาเหตุที่เป็นไปได้</th><th>วิธีตรวจและแก้ไข</th></tr></thead>
+        <tbody>
+          <tr><td>ESP32 ต่อ Wi-Fi ไม่ได้</td><td>SSID 5 GHz อย่างเดียว, รหัสผิด, สัญญาณอ่อน, captive portal</td><td>เลือก SSID 2.4 GHz, ตรวจตัวพิมพ์/รหัส, ทดสอบใกล้ AP และใช้เครือข่ายที่ไม่มีหน้า login แทรก</td></tr>
+          <tr><td>Blynk device Offline</td><td>Template ID/Auth Token ไม่ตรง, DNS/เวลา/Firewall หรืออินเทอร์เน็ตไม่มี</td><td>ตรวจค่าที่คัดลอกจาก Device/Template, ตรวจ Serial log, DNS/พอร์ต และสถานะบริการ; สร้าง Token ใหม่หากสงสัยว่ารั่ว</td></tr>
+          <tr><td>Widget แสดง N/A หรือค่าค้าง</td><td>Virtual Pin/Datastream ไม่ตรง, timer ไม่ทำงาน, ชนิด/ช่วงข้อมูลผิด</td><td>เทียบ V1–V3 ใน Console กับ <code>virtualWrite()</code>, ตรวจ <code>BlynkTimer.run()</code>, หน่วยและช่วง Datastream</td></tr>
+          <tr><td>ปุ่มทำงานกลับทาง</td><td>Button เป็น Push แทน Switch หรือ Relay active LOW</td><td>ตั้ง widget เป็น Switch ค่า 0/1 และกลับ <code>RELAY_ON_LEVEL</code> ให้ตรง datasheet; ทดสอบโดยไม่ต่อโหลด</td></tr>
+          <tr><td>DHT ไม่มีค่า/อ่านผิด</td><td>เลือก DHT11/DHT22 ผิด, สาย DATA/pull-up ผิด, อ่านถี่เกิน, supply ไม่พอ</td><td>ตั้งชนิดให้ตรงรุ่น, ตรวจ GPIO4/3V3/GND, เพิ่ม pull-up ตามคู่มือ และเว้นช่วงอ่านอย่างน้อย 2 วินาที</td></tr>
+          <tr><td>Relay รีเซ็ตบอร์ด/ร้อน</td><td>โหลดกระชาก, ไฟเลี้ยงร่วมไม่พอ, ไม่มี protection หรือ GND เดินผิดทาง</td><td>ถอดโหลด, ใช้ supply/driver แยกตามพิกัด, ตรวจ isolation/flyback/สายไฟ แล้วทดลองกับโหลด DC ต่ำ</td></tr>
+          <tr><td>แจ้งเตือนไม่เข้าโทรศัพท์</td><td>Event code ไม่ตรงหรือไม่ได้เปิด event/notification, ถูกจำกัดโดยการตั้งค่าบัญชี</td><td>เทียบ event code ตัวสะกดตรงกัน, เปิด event ใน Console, ทดสอบบัญชี/อุปกรณ์และตรวจสิทธิ์/การแจ้งเตือนของแอป</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch12-examples">
+    <h2 class="section-title" id="ch12-examples"><span class="th-only">ส่วนที่ 4: ตัวอย่างการเขียนโปรแกรม (Arduino IDE)</span><span class="en-only">Part 4: Arduino IDE Programming Examples</span></h2>
+    <div class="card">
+      <h3>ติดตั้งไลบรารีและเตรียม Blynk Template</h3>
+      <ol class="objective-list">
+        <li>Arduino IDE → <strong>Tools → Board → Boards Manager…</strong> ค้นหา <strong>esp32 by Espressif Systems</strong> และติดตั้ง core หากยังไม่มี; เลือกบอร์ด ESP32 Dev Module และพอร์ต COM</li>
+        <li>Arduino IDE → <strong>Library Manager</strong> ค้นหา <strong>Blynk</strong> by Volodymyr Shymanskyy แล้วติดตั้งไลบรารีหลัก</li>
+        <li>สำหรับตัวอย่างที่ 12.2 ค้นหา <strong>DHT sensor library by Adafruit</strong> และติดตั้ง <strong>Adafruit Unified Sensor</strong> เมื่อ IDE แจ้ง dependency</li>
+        <li>ใน Blynk.Console สร้าง Template/Device ตามส่วน 12.2; จด ID/Token ไว้ในเครื่องส่วนตัวและกรอกลงช่อง placeholder ของ sketch ก่อนคอมไพล์</li>
+        <li>สร้าง Datastream V0 (Integer 0–1), V1 (Double °C), V2 (Double %RH), V3 (Integer 0–4095) และตั้ง widget/event ให้ตรงกัน</li>
+      </ol>
+      <h3>ตัวอย่าง 12.1: ปุ่ม Blynk ควบคุม Relay สำหรับโหลด DC ต่ำ</h3>
+      <p>ปุ่ม Switch บน Dashboard ส่งค่า 1/0 ผ่าน Virtual Pin V0; relay module IN ต่อ GPIO26 ตัวอย่างกำหนด Relay active LOW เป็นค่าเริ่มต้น ให้ปรับตามโมดูลที่ใช้จริงและอย่าต่อไฟบ้าน/โหลดกำลังในใบงาน</p>
+      <div class="code-card"><div class="code-card-header"><strong>ตัวอย่าง 12.1 — Blynk remote relay switch</strong><button class="copy-btn" type="button" onclick="copyCode('ch12-code1', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div><pre><code id="ch12-code1">#define BLYNK_TEMPLATE_ID "YOUR_BLYNK_TEMPLATE_ID" // แทนด้วย Template ID จาก Console
+#define BLYNK_TEMPLATE_NAME "ESP32 Relay Control" // ตั้งชื่อ Template ที่แสดงใน Blynk
+#define BLYNK_AUTH_TOKEN "YOUR_BLYNK_AUTH_TOKEN" // ใช้ Auth Token ของ Device เป็นความลับ
+      #include &lt;WiFi.h&gt; // เรียก Wi-Fi ของ ESP32 Arduino core
+#include &lt;BlynkSimpleEsp32.h&gt; // เรียก Blynk client สำหรับ ESP32
+
+char wifiSsid[] = "YOUR_WIFI_SSID"; // ใส่ SSID เครือข่าย 2.4 GHz
+char wifiPassword[] = "YOUR_WIFI_PASSWORD"; // ใส่รหัส Wi-Fi ส่วนตัว
+const uint8_t RELAY_PIN = 26; // กำหนดขา IN ของ Relay module
+const uint8_t RELAY_ON_LEVEL = LOW; // ตัวอย่าง module active LOW; ตรวจรุ่นจริง
+bool relayIsOn = false; // เก็บสถานะที่โปรแกรมสั่งล่าสุด
+
+void setRelay(bool turnOn) { // สร้างฟังก์ชันรวมการตั้งสถานะ Relay
+  const uint8_t outputLevel = turnOn ? RELAY_ON_LEVEL : !RELAY_ON_LEVEL; // เลือกระดับสั่งเปิด/ปิด
+  digitalWrite(RELAY_PIN, outputLevel); // ส่งสัญญาณควบคุมไปยังโมดูล
+  relayIsOn = turnOn; // เก็บสถานะเพื่อไม่พิมพ์/เขียนซ้ำโดยไม่จำเป็น
+  Serial.println(turnOn ? "Relay ON" : "Relay OFF"); // แสดงสถานะใน Serial Monitor
+}
+
+BLYNK_WRITE(V0) { // callback เมื่อ widget Virtual Pin V0 ส่งค่าเข้าบอร์ด
+  const int command = param.asInt(); // อ่านค่า Integer 0 หรือ 1 จาก Switch
+  if (command == 1) { // ตรวจคำสั่งเปิดอย่างชัดเจน
+    setRelay(true); // เปิด Relay ตาม active level ของโมดูล
+  } else if (command == 0) { // ตรวจคำสั่งปิดอย่างชัดเจน
+    setRelay(false); // ปิด Relay
+  } else { // ปฏิเสธค่าที่อยู่นอกช่วงที่ออกแบบ
+    Serial.println("Rejected invalid relay command"); // แจ้งค่าผิดพลาดแทนการสั่งงาน
+  }
+}
+
+void setup() {
+  Serial.begin(115200); // เปิด Serial Monitor สำหรับตรวจสถานะ
+  digitalWrite(RELAY_PIN, !RELAY_ON_LEVEL); // เตรียมระดับ OFF ก่อนเปิดขาเป็น output
+  pinMode(RELAY_PIN, OUTPUT); // ตั้ง GPIO26 เป็นเอาต์พุตควบคุม Relay
+  setRelay(false); // ยืนยันสถานะเริ่มต้นเป็น OFF
+  Blynk.begin(BLYNK_AUTH_TOKEN, wifiSsid, wifiPassword); // เชื่อม Wi-Fi และลงทะเบียนกับ Blynk Cloud
+}
+
+void loop() {
+  Blynk.run(); // ดูแลการเชื่อมต่อและเรียก callback เมื่อมีคำสั่ง
+  if (!Blynk.connected() &amp;&amp; relayIsOn) setRelay(false); // กำหนด Relay OFF เมื่อ Cloud ขาดการเชื่อมต่อ
+}</code></pre><div class="copy-status" aria-live="polite"></div></div>
+      <h4>อธิบายโค้ดทีละบรรทัด/กลุ่มคำสั่ง</h4>
+      <ol class="line-notes">
+        <li>สาม macro แรกใช้เชื่อม sketch กับ Template/Device; Template ID และ Auth Token ต้องแทน placeholder ด้วยค่าจาก Console โดยไม่เผยแพร่</li>
+        <li><code>BlynkSimpleEsp32.h</code> มี client สำหรับเชื่อม ESP32 กับ Blynk; ชื่อ Wi-Fi และรหัสผ่านต้องเป็นเครือข่าย 2.4 GHz</li>
+        <li><code>RELAY_PIN</code> ตรงกับ GPIO26 ใน Pinout; <code>RELAY_ON_LEVEL</code> กำหนด polarity ของโมดูล ไม่ใช่ค่าตายตัวสำหรับทุกบอร์ด Relay</li>
+        <li><code>setRelay()</code> แปลงสถานะเชิงตรรกะให้เป็นระดับไฟฟ้าแล้วเขียน GPIO; การพิมพ์ Serial ช่วยวิเคราะห์การทดสอบ</li>
+        <li><code>BLYNK_WRITE(V0)</code> ถูกเรียกเมื่อ Blynk ส่งค่าจาก widget; <code>param.asInt()</code> อ่านชนิด Integer และยอมรับเฉพาะ 0/1</li>
+        <li><code>setup()</code> ตั้ง Relay OFF ก่อนเปิด output เพื่อลดการเปิดโหลดโดยไม่ตั้งใจ จากนั้นเริ่ม Wi-Fi และ Blynk ด้วย <code>Blynk.begin()</code></li>
+        <li><code>Blynk.run()</code> ต้องถูกเรียกต่อเนื่อง; หาก Cloud หลุด โค้ดสั่ง Relay OFF เป็นตัวอย่าง fail-safe เบื้องต้น</li>
+      </ol>
+      <h3>ตัวอย่าง 12.2: ส่ง DHT22/LDR ขึ้น Dashboard และแจ้งเตือนอุณหภูมิ</h3>
+      <p>ตัวอย่างประยุกต์ส่งอุณหภูมิไป V1, ความชื้นไป V2, ค่าแสงดิบไป V3 ทุก 2 วินาที และแจ้ง event เมื่ออุณหภูมิสูงถึงเกณฑ์ โดยพยายาม reconnect แบบไม่บล็อกการอ่านเซนเซอร์ ตั้ง Datastream/สร้าง event code <code>temperature_alert</code> ใน Console ให้ตรงก่อนใช้งาน</p>
+      <div class="code-card"><div class="code-card-header"><strong>ตัวอย่าง 12.2 — Blynk sensor dashboard and alert</strong><button class="copy-btn" type="button" onclick="copyCode('ch12-code2', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div><pre><code id="ch12-code2">#define BLYNK_TEMPLATE_ID "YOUR_BLYNK_TEMPLATE_ID" // แทนด้วย Template ID จาก Console
+#define BLYNK_TEMPLATE_NAME "ESP32 Sensor Station" // กำหนดชื่อ Template สำหรับอุปกรณ์
+#define BLYNK_AUTH_TOKEN "YOUR_BLYNK_AUTH_TOKEN" // เก็บ Auth Token เป็นความลับ
+#include &lt;WiFi.h&gt; // ใช้ Wi-Fi ของ ESP32 Arduino core
+#include &lt;BlynkSimpleEsp32.h&gt; // เชื่อมต่อ Blynk IoT
+#include &lt;DHT.h&gt; // ใช้ไลบรารีอ่าน DHT22
+#include &lt;stdio.h&gt; // ใช้ snprintf จัดรูปแบบข้อความแจ้งเตือน
+
+const char* WIFI_SSID = "YOUR_WIFI_SSID"; // SSID ของ Wi-Fi 2.4 GHz
+const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD"; // รหัสผ่าน Wi-Fi ส่วนตัว
+const int DHT_PIN = 4; // DATA ของ DHT22 ต่อ GPIO4
+const int LIGHT_PIN = 34; // จุดแบ่งแรงดัน LDR ต่อ ADC GPIO34
+#define DHT_TYPE DHT22 // ระบุชนิดให้ตรงกับอุปกรณ์จริง
+const float TEMP_ALERT_C = 30.0; // เกณฑ์แจ้งเตือนตัวอย่าง 30 องศาเซลเซียส
+const unsigned long ALERT_COOLDOWN_MS = 60000; // จำกัด event ซ้ำอย่างน้อย 60 วินาที
+DHT dht(DHT_PIN, DHT_TYPE); // สร้างออบเจ็กต์อ่าน DHT22
+BlynkTimer timer; // จัดการงานตามเวลาโดยไม่ใช้ delay ยาว
+unsigned long lastWiFiAttempt = 0; // เวลาที่เริ่มเชื่อม Wi-Fi ครั้งล่าสุด
+unsigned long lastBlynkAttempt = 0; // เวลาที่เริ่มเชื่อม Blynk ครั้งล่าสุด
+unsigned long lastAlert = 0; // เวลาส่ง event ล่าสุด
+bool alertSent = false; // ระบุว่าแจ้งครั้งแรกไปแล้วหรือยัง
+const unsigned long RETRY_INTERVAL_MS = 10000; // เว้น 10 วินาทีก่อน retry
+
+void sampleAndPublish() { // ฟังก์ชันอ่านเซนเซอร์และส่งขึ้น Dashboard
+  const float humidity = dht.readHumidity(); // อ่านความชื้นสัมพัทธ์
+  const float temperatureC = dht.readTemperature(); // อ่านอุณหภูมิองศาเซลเซียส
+  const int lightRaw = analogRead(LIGHT_PIN); // อ่าน ADC ดิบ 0 ถึง 4095 โดยประมาณ
+  if (isnan(humidity) || isnan(temperatureC)) { // ตรวจข้อมูล DHT ว่าอ่านสำเร็จหรือไม่
+    Serial.println("DHT read failed; publish skipped"); // แจ้งปัญหาโดยไม่ส่งค่าที่ผิด
+    return; // ข้ามรอบนี้และรอรอบถัดไป
+  }
+  Serial.print("Temp C: "); // พิมพ์ป้ายกำกับอุณหภูมิ
+  Serial.print(temperatureC, 1); // แสดงทศนิยมหนึ่งตำแหน่ง
+  Serial.print(", RH %: "); // พิมพ์ป้ายกำกับความชื้น
+  Serial.print(humidity, 1); // แสดงความชื้นทศนิยมหนึ่งตำแหน่ง
+  Serial.print(", Light raw: "); // พิมพ์ป้ายกำกับ ADC
+  Serial.println(lightRaw); // แสดงค่า ADC ดิบ
+  if (!Blynk.connected()) return; // อ่าน/รายงานใน Serial ได้ แต่ข้าม Cloud เมื่อ offline
+  Blynk.virtualWrite(V1, temperatureC); // ส่งอุณหภูมิไป Datastream V1
+  Blynk.virtualWrite(V2, humidity); // ส่งความชื้นไป Datastream V2
+  Blynk.virtualWrite(V3, lightRaw); // ส่งค่า ADC แสงไป Datastream V3
+  if (temperatureC &gt;= TEMP_ALERT_C &amp;&amp; (!alertSent || millis() - lastAlert &gt;= ALERT_COOLDOWN_MS)) { // แจ้งครั้งแรกทันทีและจำกัด event ซ้ำ
+    char description[48]; // เตรียม buffer สำหรับรายละเอียด event
+    snprintf(description, sizeof(description), "Temperature is %.1f C", temperatureC); // จัดรูปแบบค่าอุณหภูมิ
+    Blynk.logEvent("temperature_alert", description); // ส่ง event code ที่ต้องสร้างไว้ใน Console
+    lastAlert = millis(); // บันทึกเวลาเพื่อป้องกันการแจ้งถี่เกิน
+    alertSent = true; // ระบุว่าส่ง event ครั้งแรกแล้ว
+  }
+}
+
+void maintainConnections() { // ดูแลการเชื่อมต่อโดยไม่รอค้างในลูปยาว
+  if (WiFi.status() != WL_CONNECTED) { // ตรวจสถานะ Wi-Fi ก่อนเชื่อม Cloud
+    if (millis() - lastWiFiAttempt &gt;= RETRY_INTERVAL_MS) { // ตรวจว่าถึงรอบลองใหม่หรือยัง
+      lastWiFiAttempt = millis(); // บันทึกเวลา retry
+      WiFi.begin(WIFI_SSID, WIFI_PASSWORD); // เริ่มเชื่อมต่อ Access Point อีกครั้ง
+      Serial.println("Retrying 2.4 GHz Wi-Fi"); // แจ้งสถานะการเชื่อมต่อ
+    }
+    return; // ยังไม่มีเครือข่ายจึงยังไม่เริ่ม Blynk
+  }
+  if (!Blynk.connected() &amp;&amp; millis() - lastBlynkAttempt &gt;= RETRY_INTERVAL_MS) { // ตรวจ Cloud และช่วง retry
+    lastBlynkAttempt = millis(); // บันทึกเวลาเริ่มเชื่อมต่อ
+    if (!Blynk.connect(1000)) Serial.println("Blynk reconnect failed; retry scheduled"); // จำกัดเวลาลองเชื่อม
+  }
+}
+
+void setup() {
+  Serial.begin(115200); // เริ่ม Serial Monitor
+  analogReadResolution(12); // ตั้ง ADC เป็น 12-bit (0–4095)
+  dht.begin(); // เริ่มต้น DHT22
+  WiFi.mode(WIFI_STA); // กำหนด ESP32 เป็น Wi-Fi station
+  WiFi.setAutoReconnect(true); // เปิดการ reconnect ของ Wi-Fi เมื่อหลุด
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD); // เริ่มเชื่อม Wi-Fi โดยไม่รอค้าง
+  lastWiFiAttempt = millis(); // บันทึกเวลาเริ่มต้นป้องกัน retry ซ้อนทันที
+  Blynk.config(BLYNK_AUTH_TOKEN); // กำหนด token โดยไม่รอ Cloud แบบ blocking
+  timer.setInterval(2000L, sampleAndPublish); // อ่าน DHT ทุก 2 วินาที
+}
+
+void loop() {
+  maintainConnections(); // ตรวจและพยายามเชื่อม Wi-Fi/Blynk ใหม่
+  if (Blynk.connected()) Blynk.run(); // ประมวลผล Blynk เฉพาะเมื่อออนไลน์
+  timer.run(); // เรียกงานเซนเซอร์ตามช่วงเวลาที่กำหนด
+}</code></pre><div class="copy-status" aria-live="polite"></div></div>
+      <h4>อธิบายโค้ดทีละบรรทัด/กลุ่มคำสั่ง</h4>
+      <ol class="line-notes">
+        <li>macro ของ Blynk ต้องประกาศก่อน include; ชื่อ Template คงที่ได้ ส่วน Template ID/Auth Token และ Wi-Fi เป็น placeholder ที่ต้องแทนจากบัญชี/เครือข่ายของตน</li>
+        <li><code>DHT_PIN</code> ตรง GPIO4, <code>LIGHT_PIN</code> ตรง GPIO34 และ <code>DHT_TYPE</code> ระบุรุ่น DHT22 ให้ตรงวงจร</li>
+        <li><code>TEMP_ALERT_C</code> เป็นเกณฑ์ตัวอย่าง; <code>ALERT_COOLDOWN_MS</code> จำกัดการส่ง event ซ้ำเพื่อไม่ให้แจ้งเตือนถี่</li>
+        <li><code>sampleAndPublish()</code> อ่าน DHT และ ADC, รายงานใน Serial และตรวจ NaN ก่อนใช้ค่าต่อ</li>
+        <li>เมื่อ Blynk offline จะไม่ส่ง virtualWrite/logEvent; เมื่อ online จะส่งข้อมูลไป V1, V2, V3 ให้ widget ที่ผูกไว้</li>
+        <li><code>Blynk.logEvent()</code> ใช้ event code ที่ตรงกับ Console และข้อความอธิบาย; เวลาส่งล่าสุดเก็บไว้ใน <code>lastAlert</code></li>
+        <li><code>maintainConnections()</code> ตรวจ Wi-Fi ก่อน Blynk และลองใหม่ทุก 10 วินาที; <code>Blynk.connect(1000)</code> จำกัดช่วงรอการเชื่อมต่อ</li>
+        <li><code>setup()</code> ตั้ง ADC, เริ่ม DHT/Wi-Fi และกำหนด timer 2 วินาที; <code>loop()</code> ดูแล connection, <code>Blynk.run()</code> และ timer โดยไม่หน่วงค้างยาว</li>
+      </ol>
+      <div class="warn-box"><strong>การใช้จริง:</strong> Blynk Auth Token ระบุตัวตนอุปกรณ์ต่อ Cloud; ผู้ที่มี Token อาจเข้าถึง/ควบคุม Device ได้ ใช้ placeholder ในโค้ดที่แชร์ แยกไฟล์ตั้งค่าที่เป็นความลับออกจาก Git และหมุน Token ใหม่ทันทีเมื่อเผยแพร่ผิดพลาด อย่าตั้งชื่อ SSID/password/token จริงไว้ในตัวอย่างสาธารณะ</div>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 960 470" role="img" aria-labelledby="ch12-flow-title ch12-flow-desc">
+          <title id="ch12-flow-title">ผังงานการเริ่มระบบ อ่านค่า ส่ง Blynk และแจ้งเตือน</title>
+          <desc id="ch12-flow-desc">เปิดเครื่องตั้ง GPIO relay off เริ่ม DHT ADC และ timer เชื่อม Wi-Fi 2.4 GHz ตรวจ Blynk อ่านค่า DHT LDR ตรวจค่าผิดพลาด ส่ง virtual pins เมื่อออนไลน์และส่ง event เมื่อเกินเกณฑ์ จากนั้นวนซ้ำ</desc>
+          <defs><marker id="ch12-arrow-f" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L0 6L9 3z" fill="#334155"/></marker></defs>
+          <rect x="1" y="1" width="958" height="468" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <g font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a" stroke="#1d4ed8" stroke-width="2">
+            <rect x="360" y="18" width="240" height="46" rx="23" fill="#dbeafe"/><text x="480" y="47" stroke="none">เปิดเครื่อง / setup()</text>
+            <rect x="300" y="80" width="360" height="58" rx="10" fill="#dcfce7"/><text x="480" y="104" stroke="none">กำหนด Relay OFF · เริ่ม DHT/ADC</text><text x="480" y="126" stroke="none">ตั้ง timer · เริ่ม Wi-Fi/Blynk config</text>
+            <rect x="320" y="156" width="320" height="56" rx="10" fill="#fef3c7"/><text x="480" y="190" stroke="none">maintainConnections()</text>
+            <rect x="345" y="230" width="270" height="54" rx="10" fill="#e0f2fe"/><text x="480" y="264" stroke="none">timer ครบเวลา? อ่าน DHT + LDR</text>
+            <path d="M480 302L555 338L480 374L405 338Z" fill="#fef3c7"/><text x="480" y="342" font-size="13" stroke="none">ค่าถูกต้อง?</text>
+            <rect x="45" y="311" width="245" height="58" rx="10" fill="#fee2e2"/><text x="167" y="335" font-size="12" stroke="none">ไม่ถูกต้อง</text><text x="167" y="356" font-size="12" stroke="none">รายงาน error / ข้ามรอบ</text>
+            <rect x="650" y="302" width="260" height="62" rx="10" fill="#ede9fe"/><text x="780" y="327" font-size="13" stroke="none">Cloud online?</text><text x="780" y="350" font-size="12" stroke="none">ส่ง V1/V2/V3 เมื่อเชื่อมต่อ</text>
+            <path d="M780 382L850 414L780 446L710 414Z" fill="#fef3c7"/><text x="780" y="418" font-size="12" stroke="none">Temp ≥ เกณฑ์?</text>
+            <rect x="500" y="396" width="175" height="48" rx="10" fill="#ffedd5"/><text x="587" y="416" font-size="12" stroke="none">ส่ง Event</text><text x="587" y="435" font-size="11" stroke="none">เมื่อพ้น cooldown</text>
+          </g>
+          <g fill="none" stroke="#334155" stroke-width="3" marker-end="url(#ch12-arrow-f)"><path d="M480 64V78"/><path d="M480 138V154"/><path d="M480 212V228"/><path d="M480 284V300"/><path d="M405 338H292"/><path d="M555 338H648"/><path d="M780 364V380"/><path d="M710 414H677"/><path d="M500 420H420V257H318"/><path d="M850 414H925V184H642"/></g>
+          <g font-family="sans-serif" font-size="12" font-weight="700" fill="#334155"><text x="326" y="326">ผิด</text><text x="570" y="326">ถูกต้อง</text><text x="705" y="399">ถึงเกณฑ์</text><text x="853" y="399">ยังไม่ถึง</text><text x="900" y="170">วนรอบ</text></g>
+          <text x="45" y="430" font-family="sans-serif" font-size="12" fill="#334155">คำสั่ง widget V0 วิ่งผ่าน BLYNK_WRITE(V0) → ตรวจ 0/1 → ควบคุม Relay; Cloud หลุดต้องคงสถานะปลอดภัย</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 12.3 ผังงานตั้งแต่เปิดเครื่อง เชื่อมต่อ อ่าน/ตรวจค่า ส่ง Datastream จนถึงแจ้ง Event; คำสั่ง V0 ใช้ callback แยก</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch12-lab">
+    <h2 class="section-title" id="ch12-lab"><span class="th-only">ส่วนที่ 5: ใบงานฝึกปฏิบัติ (Lab Practice)</span><span class="en-only">Part 5: Laboratory Practice</span></h2>
+    <div class="card">
+      <h3>ใบงาน 12.1: Smart Room Monitor &amp; Remote Relay</h3>
+      <p><strong>โจทย์บูรณาการ:</strong> สร้างสถานีตรวจวัดขนาดเล็กให้แสดงอุณหภูมิ ความชื้น และระดับแสงบน Blynk Dashboard รับคำสั่ง ON/OFF กลับมาควบคุม Relay สำหรับโหลด DC แรงดันต่ำ และทดสอบแจ้งเตือนเมื่ออุณหภูมิถึงค่าที่กำหนด</p>
+      <h4>รายการอุปกรณ์</h4>
+      <ul class="content-list">
+        <li>ESP32 DevKit V1 (30-Pin), USB data, breadboard, jumper และมัลติมิเตอร์</li>
+        <li>DHT22 module (หรือ DHT11 โดยแก้ชนิดเซนเซอร์ในโค้ด), LDR และตัวต้านทาน 10 kΩ สำหรับวงจรแบ่งแรงดัน</li>
+        <li>Relay module 1 ช่องที่รับสัญญาณ 3.3 V ได้, แหล่งจ่ายตามสเปก และโหลดทดลอง DC ต่ำ เช่น LED พร้อมตัวต้านทาน/พัดลม DC ขนาดเล็ก</li>
+        <li>Access point ที่เปิด SSID 2.4 GHz, โทรศัพท์/คอมพิวเตอร์สำหรับ Blynk.Console และ Blynk App</li>
+        <li>คอมพิวเตอร์ติดตั้ง Arduino IDE, ESP32 board core และไลบรารี Blynk/DHT ตามรายการ</li>
+      </ul>
+      <h4>ขั้นตอนสร้าง Cloud และประกอบวงจร</h4>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content">ถอด USB และปิดแหล่งจ่ายทั้งหมดก่อนต่อวงจร ตรวจผังขาบอร์ด 30-Pin จริง แล้วประกอบ DHT22 ที่ GPIO4, LDR divider จุดกลางไป GPIO34 และ Relay IN ที่ GPIO26 ตามรูป 12.2</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content">ต่อ DHT22 VCC→3V3, GND→GND; ต่อ LDR แบบ 3V3→LDR→จุดวัด→R 10 kΩ→GND; ต่อ Relay VCC ตาม datasheet, GND และ IN→GPIO26 อย่าต่อโหลดเข้าขา GPIO</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content">ใช้หน้าสัมผัส COM/NO ของ Relay ต่ออนุกรมกับโหลด DC แรงดันต่ำและแหล่งจ่ายของโหลด ตรวจพิกัด Relay/ขั้ว/การแยกวงจร หากไม่แน่ใจให้ทำใบงานเฉพาะเซนเซอร์ก่อนโดยไม่ต่อโหลด</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content">สร้าง Template ESP32 + WiFi ใน Blynk.Console สร้าง Datastream V0–V3 ตามตาราง เปิด Device Info เพื่อคัดลอก Template ID และ Auth Token เก็บไว้ในไฟล์ท้องถิ่นที่ไม่แชร์</div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content">สร้างปุ่ม Switch ผูกกับ V0; เพิ่ม Value Display/Gauge สำหรับ V1, V2, V3 และกำหนดหน่วย/ช่วงถูกต้อง ถ้าทดลองแจ้งเตือนให้สร้าง Event code <code>temperature_alert</code> ตรงกับโค้ด</div></div>
+        <div class="step"><div class="step-num">6</div><div class="step-content">ติดตั้ง ESP32 core, Blynk library, Adafruit DHT และ Unified Sensor ผ่าน Boards Manager/Library Manager; คัดลอก sketch ตัวอย่าง 12.2 แล้วใส่ค่า placeholder จริงเฉพาะในสำเนาส่วนตัวก่อน compile</div></div>
+        <div class="step"><div class="step-num">7</div><div class="step-content">เลือกบอร์ด/COM ตรวจว่า Wi-Fi ใช้ 2.4 GHz แล้วอัปโหลด เปิด Serial Monitor 115200 baud รอ Device online สังเกตค่าอุณหภูมิ/ความชื้น/ADC และเปรียบเทียบกับเครื่องมือวัด/การเปลี่ยนแสง</div></div>
+        <div class="step"><div class="step-num">8</div><div class="step-content">ทดสอบ widget V0 กับตัวอย่าง 12.1 โดยยังไม่ต่อโหลดจริงก่อน ตรวจ polarity Relay จากไฟ LED/เสียงคลิก แล้วทดสอบโหลด DC ต่ำภายใต้การดูแล สังเกตว่า Relay OFF เมื่อ Cloud หลุด</div></div>
+        <div class="step"><div class="step-num">9</div><div class="step-content">เพิ่มอุณหภูมิอย่างปลอดภัยโดยใช้ลมหายใจใกล้เซนเซอร์ (ไม่ให้เกิดหยดน้ำ) ทดสอบ event/cooldown; ปิด AP ชั่วคราวเพื่อสังเกตสถานะ Offline, reconnect และพฤติกรรม fail-safe จากนั้นคืนค่าและปิดแหล่งจ่าย</div></div>
+        <div class="step"><div class="step-num">10</div><div class="step-content">ลบ Token ออกจากไฟล์/ภาพที่ต้องส่งงาน ใช้ placeholder ในไฟล์ที่แชร์ และหมุน Token ใหม่หากเคยเผยแพร่จริง ทบทวนการจัดการข้อมูลและข้อจำกัดของ Cloud ก่อนสรุปผล</div></div>
+      </div>
+      <div class="info-box lab-actions">
+        <span>Lab 3D มีบอร์ด ESP32, DHT11/DHT22, LDR และ Relay ให้ฝึกวางอุปกรณ์/ลากสายตาม Pinout ของบทนี้ ตัวจำลองไม่ได้เชื่อมต่อ Wi-Fi/Blynk Cloud จริงและไม่ยืนยันแรงดัน กระแสหรือ isolation จึงใช้ฝึกตำแหน่งสายเท่านั้นก่อนประกอบวงจรจริง</span>
+        <a class="btn" href="lab-3d.html">🧪 <span class="th-only">เปิดห้องทดลอง 3D</span><span class="en-only">Open 3D Lab</span></a>
+      </div>
+      <h4>ตารางบันทึกผลการทดลอง</h4>
+      <div class="lesson-table-wrap"><table class="record-table">
+        <thead><tr><th>การทดสอบ</th><th>เงื่อนไข/Datastream</th><th>ผลที่สังเกตหรือค่าที่บันทึก</th><th>วิเคราะห์/ปรับปรุง</th></tr></thead>
+        <tbody>
+          <tr><td>สถานะ Device</td><td>Wi-Fi 2.4 GHz / Blynk</td><td>Online / Offline ______</td><td>เวลาเชื่อมต่อ ______ วินาที</td></tr>
+          <tr><td>อุณหภูมิและความชื้น</td><td>V1 °C / V2 %RH</td><td>________ °C / ________ %RH</td><td>เทียบเครื่องมือ ______</td></tr>
+          <tr><td>ระดับแสง</td><td>V3 ADC 0–4095</td><td>สว่าง ______ / มืด ______</td><td>ค่าที่เพิ่ม/ลดและเหตุผล ______</td></tr>
+          <tr><td>ปุ่ม Relay</td><td>V0 = 0/1; GPIO26</td><td>สั่ง OFF/ON: ______</td><td>Active level ______; โหลด DC ______</td></tr>
+          <tr><td>Event แจ้งเตือน</td><td>temperature_alert; เกณฑ์ ______ °C</td><td>ได้รับ/ไม่ได้รับ ______</td><td>Cooldown/การตั้งค่า ______</td></tr>
+          <tr><td>Wi-Fi/Cloud ขาด</td><td>ตัด AP หรือ Internet ชั่วคราว</td><td>Relay state ______; reconnect ______</td><td>พฤติกรรมปลอดภัย/ข้อจำกัด ______</td></tr>
+          <tr><td>ตรวจความลับ</td><td>ไฟล์ส่งงาน/Repository</td><td>ใช้ placeholder / พบข้อมูลจริง</td><td>Token ถูกลบ/หมุนใหม่: ______</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch12-review">
+    <h2 class="section-title" id="ch12-review"><span class="th-only">ส่วนที่ 6: สรุปสาระสำคัญ คำถามทบทวน และเส้นทางต่อยอด</span><span class="en-only">Part 6: Summary, Review and Next Steps</span></h2>
+    <div class="card">
+      <h3>สรุปสาระสำคัญ / Key points</h3>
+      <ul class="content-list">
+        <li>ระบบ Cloud IoT เชื่อมอุปกรณ์จริง ESP32 เครือข่าย Wi-Fi 2.4 GHz Blynk Cloud และ Dashboard เข้าด้วยกัน</li>
+        <li>Template/Device/Datastream ต้องกำหนดก่อนเขียนโค้ด; Virtual Pin เป็นช่องข้อมูลเชิงตรรกะ ไม่ใช่ GPIO จริง</li>
+        <li><code>Blynk.virtualWrite()</code> ส่งข้อมูลจากอุปกรณ์ขึ้น Cloud ส่วน <code>BLYNK_WRITE()</code> รับคำสั่งจาก widget</li>
+        <li>ใช้ timer อ่านเซนเซอร์ตามรอบ ตรวจความผิดพลาด และตั้ง event/code/ช่วงค่าให้สอดคล้องกับ Datastream</li>
+        <li>เริ่มเอาต์พุตในสถานะปลอดภัย ใช้ Relay/driver ที่เหมาะสม แยกไฟโหลด และทดสอบกับ DC แรงดันต่ำก่อน</li>
+        <li>Token และรหัส Wi-Fi เป็นข้อมูลลับ ใช้ placeholder ในโค้ดที่แชร์ ไม่ commit ลง repository สาธารณะ และหมุน Token เมื่อสงสัยว่ารั่ว</li>
+      </ul>
+      <h3>คำถามทบทวน / Review questions</h3>
+      <ol class="objective-list">
+        <li>จงเรียงเส้นทางข้อมูลจาก DHT22 จนถึง Dashboard และอธิบายว่าคำสั่งจากปุ่ม V0 กลับไปยัง ESP32 ผ่านส่วนใด?</li>
+        <li>Virtual Pin ต่างจาก GPIO จริงอย่างไร และ V0, V1–V3 ในใบงานใช้รับ/ส่งข้อมูลชนิดใด?</li>
+        <li>เหตุใดจึงควรอ่าน DHT ด้วย timer และตรวจ NaN ก่อนส่งข้อมูลขึ้น Blynk?</li>
+        <li>หาก Device Online แต่ widget ไม่แสดงค่า ควรไล่ตรวจจุดใดบ้าง?</li>
+        <li>มีวิธีใดป้องกัน Auth Token/Wi-Fi password รั่วไหล และควรทำอย่างไรเมื่อ Token ถูกเผยแพร่?</li>
+      </ol>
+      <button class="btn btn-green" type="button" aria-expanded="false" aria-controls="ch12-answers" onclick="toggleAnswers('ch12-answers', this)"><span class="th-only">ดูแนวคำตอบ</span><span class="en-only">Show suggested answers</span></button>
+      <div class="answer-panel" id="ch12-answers"><ol>
+        <li>DHT22→GPIO/ESP32→Wi-Fi Router 2.4 GHz→Blynk Cloud Datastream→Dashboard; ปุ่มส่งค่าผ่าน Datastream V0 กลับ Cloud/ESP32 และเรียก <code>BLYNK_WRITE(V0)</code> เพื่อควบคุม Relay</li>
+        <li>Virtual Pin คือช่องข้อมูล Cloud ไม่ใช่ขาอิเล็กทรอนิกส์; V0 รับ Integer 0/1 ควบคุม Relay, V1 อุณหภูมิ, V2 ความชื้น และ V3 ค่า ADC แสงจาก ESP32</li>
+        <li>DHT มีอัตราการอ่านจำกัด การอ่านถี่/บล็อก loop ทำให้ข้อมูลผิดและระบบ Cloud ตอบสนองช้า; NaN แสดงว่าการอ่านล้มเหลว ไม่ควรนำไปเผยแพร่หรือใช้ตัดสินใจ</li>
+        <li>ตรวจ Virtual Pin/Datastream mapping, widget assignment, data type/range, timer callback, Blynk.run(), Serial log และค่าเซนเซอร์ก่อน</li>
+        <li>ใช้ placeholder ในไฟล์ที่แชร์ เก็บ credential แยก จำกัดสิทธิ์และการเข้าถึง; เมื่อ Token รั่วให้ revoke/regenerate ใน Console และอัปเดตอุปกรณ์ที่เกี่ยวข้อง</li>
+      </ol></div>
+      <div class="info-box">
+        <h3>เส้นทางต่อยอดหลังเรียนครบทั้ง 12 บท</h3>
+        <p>เลือกทำโครงงานที่แก้ปัญหาจริง เริ่มจากกำหนดโจทย์และเกณฑ์ความสำเร็จ วาด block diagram/วงจร สร้างต้นแบบปลอดภัย ทดสอบและบันทึกข้อมูล ก่อนปรับปรุงความทนทานและความปลอดภัย</p>
+        <ul class="content-list">
+          <li>สำรวจแนวคิด Smart Home, Smart Farm และระบบแจ้งเตือนจาก <a href="projects.html">หน้า Projects</a> แล้วเลือกโครงงานที่ทำได้ด้วยอุปกรณ์ในห้องปฏิบัติการ</li>
+          <li>ทบทวนตัวแปร เงื่อนไข ฟังก์ชัน และการจัดการข้อมูลด้วย <a href="c-programming.html">บทเรียนพื้นฐานภาษา C</a> ก่อนขยายโปรแกรมหลายไฟล์</li>
+          <li>ย้อนทบทวนการต่อเซนเซอร์/ขับโหลดจากบท 10–11 และเครือข่าย/แดชบอร์ดจากบทนี้; เขียนรายการข้อกำหนดทดสอบและบันทึกผลทุกครั้ง</li>
+          <li>ก่อนนำไปติดตั้งจริง ประเมินความเสี่ยงไฟฟ้า ความเป็นส่วนตัว การเข้าถึงเครือข่าย การสำรองข้อมูล และแผนการทำงานเมื่อ Internet/Cloud ใช้งานไม่ได้</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <div class="page-nav">
+    <a href="ch11-actuators.html">← <span class="th-only">บทที่ 11: การสั่งการและควบคุม Actuators</span><span class="en-only">Chapter 11: Controlling Actuators</span></a>
+    <a href="projects.html" class="next"><span class="th-only">ต่อยอด: รวมไอเดียโปรเจกต์ IoT</span><span class="en-only">Next: IoT Project Ideas</span> →</a>
+  </div>
+</div>
+</main>
+<footer><strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong><strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong></footer>
+<script>
+const CURRENT_PAGE = 'ch12';
+function toggleAnswers(panelId, button) {
+  const panel = document.getElementById(panelId);
+  const isOpen = button.getAttribute('aria-expanded') === 'true';
+  panel.style.display = isOpen ? 'none' : 'block';
+  button.setAttribute('aria-expanded', String(!isOpen));
+}
+function copyCode(codeId, button) {
+  const code = document.getElementById(codeId).textContent;
+  const status = button.closest('.code-card').querySelector('.copy-status');
+  function report(copied) {
+    status.textContent = copied ? 'คัดลอกโค้ดแล้ว / Code copied.' : 'คัดลอกไม่สำเร็จ กรุณาเลือกและคัดลอกด้วยตนเอง / Copy failed; please copy manually.';
+  }
+  function fallbackCopy(text) {
+    const temporary = document.createElement('textarea');
+    temporary.value = text;
+    temporary.setAttribute('readonly', '');
+    temporary.style.position = 'fixed';
+    temporary.style.opacity = '0';
+    document.body.appendChild(temporary);
+    temporary.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } finally { temporary.remove(); }
+    return copied;
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(code).then(() => report(true)).catch(() => report(fallbackCopy(code)));
+  } else {
+    report(fallbackCopy(code));
+  }
+}
+</script>
+<script src="js/nav.js"></script>
+</body>
+</html>

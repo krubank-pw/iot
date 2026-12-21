@@ -10,395 +10,354 @@
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <style>
-  .diagram-wrap {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 1.25rem;
-    margin: 1.25rem 0;
-    overflow-x: auto;
-    text-align: center;
-  }
-  .diagram-caption {
-    font-size: 0.88rem;
-    color: var(--text-light);
-    margin-top: 0.75rem;
-    font-weight: 500;
-  }
-  .badge-pill {
-    display: inline-block;
-    padding: 0.2rem 0.65rem;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    background: #fff7ed;
-    color: #ea580c;
-    border: 1px solid #fdba74;
-    margin-bottom: 0.4rem;
-  }
-  [data-theme="dark"] .badge-pill {
-    background: #27170c;
-    color: #fb923c;
-    border-color: #9a3412;
+  .lesson-table-wrap { overflow-x: auto; margin: 1rem 0 1.25rem; border-radius: 10px; }
+  .lesson-table { min-width: 680px; }
+  .lesson-table td, .lesson-table th { vertical-align: top; }
+  .diagram-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; margin: 1.25rem 0; overflow-x: auto; text-align: center; }
+  .diagram-caption { font-size: 0.88rem; color: var(--text-light); margin-top: 0.75rem; font-weight: 500; }
+  .layer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; margin: 1rem 0; }
+  .layer-card { padding: 1rem; border: 1px solid var(--border); border-top: 4px solid var(--accent); border-radius: 12px; background: var(--bg); }
+  .layer-card h3 { margin-bottom: 0.4rem; }
+  .code-card { overflow: hidden; border: 1px solid var(--border); border-radius: 14px; margin: 1.25rem 0; background: var(--card); box-shadow: var(--shadow); }
+  .code-card-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .code-card-header strong { color: var(--primary-dark); }
+  .copy-btn { background: #f97316; color: #fff; border: 0; border-radius: 8px; padding: 0.45rem 0.8rem; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .copy-btn:hover { background: #ea580c; }
+  .copy-status { min-height: 1.5rem; padding: 0 1rem; color: var(--secondary); font-size: 0.84rem; }
+  .code-card pre { margin: 0; padding: 1rem 1.15rem; overflow-x: auto; background: #0f172a; color: #e2e8f0; font: 0.88rem/1.65 Consolas, "Courier New", monospace; tab-size: 2; }
+  .code-card code { font: inherit; }
+  .line-notes, .objective-list { margin: 0.5rem 0 1.25rem 1.4rem; }
+  .line-notes li, .objective-list li { margin: 0.42rem 0; }
+  .answer-panel { display: none; margin-top: 0.85rem; padding: 1rem 1.2rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
+  .answer-panel ol { margin-left: 1.2rem; }
+  @media (max-width: 640px) {
+    .code-card-header { align-items: flex-start; flex-direction: column; }
+    .code-card pre { font-size: 0.78rem; }
+    .lesson-table { font-size: 0.84rem; }
   }
 </style>
 </head>
 <body>
 <div id="nav-placeholder"></div>
 <main id="main-content" tabindex="-1">
-
 <div class="page-header">
   <div class="page-header-inner">
     <span class="page-header-icon">🌐</span>
     <div>
       <h1 class="th-only">บทที่ 01: รู้จักกับ IoT (Internet of Things)</h1>
-      <h1 class="en-only">Chapter 01: Introduction to IoT (Internet of Things)</h1>
-      <p class="th-only">ความหมาย สถาปัตยกรรมเครือข่าย NB-IoT การประยุกต์ใช้งาน และทักษะพื้นฐานสำหรับนักพัฒนา</p>
-      <p class="en-only">Concepts, Network Architecture, NB-IoT, Real-world Applications &amp; Developer Skills</p>
+      <h1 class="en-only">Chapter 01: Introduction to IoT</h1>
+      <p class="th-only">ความหมาย วิวัฒนาการ สถาปัตยกรรมสี่ชั้น โปรโตคอลสื่อสาร และกรณีศึกษาการประยุกต์ใช้</p>
+      <p class="en-only">Definitions, evolution, four-layer architecture, communication protocols, and applications</p>
     </div>
   </div>
 </div>
 
 <div class="container">
-
-  <!-- หัวข้อ 1.1 -->
-  <div class="section">
-    <h2 class="section-title">
-      <span class="th-only">1.1 IoT (Internet of Things) คืออะไร?</span>
-      <span class="en-only">1.1 What is IoT (Internet of Things)?</span>
-    </h2>
+  <section class="section" aria-labelledby="ch1-objectives">
+    <h2 class="section-title" id="ch1-objectives"><span class="th-only">ส่วนที่ 1: จุดประสงค์การเรียนรู้</span><span class="en-only">Part 1: Learning Objectives</span></h2>
     <div class="card">
-      <p class="th-only">
-        <strong>Internet of Things (IoT)</strong> หรือ <strong>"อินเทอร์เน็ตของสรรพสิ่ง"</strong> หมายถึง แนวคิดของการนำอุปกรณ์อิเล็กทรอนิกส์ เครื่องใช้ไฟฟ้า เซนเซอร์ และเครื่องจักรต่าง ๆ รอบตัว มาฝังชิปประมวลผลขนาดเล็ก (Microcontroller) และเชื่อมต่อเข้ากับเครือข่ายอินเทอร์เน็ต ทำให้อุปกรณ์เหล่านั้นสามารถ <strong>ตรวจวัดข้อมูล (Sense)</strong>, <strong>ส่งข้อมูลแลกเปลี่ยนกัน (Communicate)</strong> และ <strong>สั่งงานควบคุมอัตโนมัติ (Actuate)</strong> ผ่านสมาร์ตโฟนหรือระบบคลาวด์ได้จากทุกที่ทั่วโลก
-      </p>
-      <p class="en-only">
-        <strong>Internet of Things (IoT)</strong> refers to embedding microcontrollers, sensors, and network connectivity into everyday objects, appliances, and industrial machines. This allows physical devices to <strong>sense data</strong>, <strong>communicate over the internet</strong>, and <strong>automate actions</strong> remotely via smartphones or cloud platforms.
-      </p>
-
-      <div class="diagram-wrap">
-        <svg width="780" height="220" viewBox="0 0 780 220" style="max-width:100%; height:auto;" role="img" aria-label="4-Layer IoT Architecture Diagram">
-          <defs>
-            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f97316"/>
-            </marker>
-          </defs>
-          <!-- Layer 1 -->
-          <rect x="15" y="25" width="165" height="165" rx="14" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2"/>
-          <text x="97" y="55" fill="#93c5fd" font-size="12" font-weight="700" text-anchor="middle">LAYER 1</text>
-          <text x="97" y="78" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">อุปกรณ์และเซนเซอร์</text>
-          <text x="97" y="96" fill="#e2e8f0" font-size="11" text-anchor="middle">(Perception Layer)</text>
-          <rect x="30" y="112" width="135" height="26" rx="6" fill="rgba(255,255,255,0.12)"/>
-          <text x="97" y="129" fill="#fff" font-size="11" text-anchor="middle">🌡️ DHT22 / Soil / PIR</text>
-          <rect x="30" y="145" width="135" height="26" rx="6" fill="rgba(255,255,255,0.12)"/>
-          <text x="97" y="162" fill="#fff" font-size="11" text-anchor="middle">🧠 บอร์ด ESP32 / MCU</text>
-
-          <!-- Arrow 1->2 -->
-          <line x1="184" y1="108" x2="212" y2="108" stroke="#f97316" stroke-width="3" marker-end="url(#arrow)"/>
-
-          <!-- Layer 2 -->
-          <rect x="218" y="25" width="165" height="165" rx="14" fill="#0f766e" stroke="#2dd4bf" stroke-width="2"/>
-          <text x="300" y="55" fill="#99f6e4" font-size="12" font-weight="700" text-anchor="middle">LAYER 2</text>
-          <text x="300" y="78" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">ระบบเครือข่าย</text>
-          <text x="300" y="96" fill="#e2e8f0" font-size="11" text-anchor="middle">(Network Layer)</text>
-          <rect x="233" y="112" width="135" height="26" rx="6" fill="rgba(255,255,255,0.12)"/>
-          <text x="300" y="129" fill="#fff" font-size="11" text-anchor="middle">📶 Wi-Fi / BLE / LoRa</text>
-          <rect x="233" y="145" width="135" height="26" rx="6" fill="rgba(255,255,255,0.12)"/>
-          <text x="300" y="162" fill="#fff" font-size="11" text-anchor="middle">📡 5G / NB-IoT / Router</text>
-
-          <!-- Arrow 2->3 -->
-          <line x1="387" y1="108" x2="415" y2="108" stroke="#f97316" stroke-width="3" marker-end="url(#arrow)"/>
-
-          <!-- Layer 3 -->
-          <rect x="421" y="25" width="165" height="165" rx="14" fill="#312e81" stroke="#818cf8" stroke-width="2"/>
-          <text x="503" y="55" fill="#c7d2fe" font-size="12" font-weight="700" text-anchor="middle">LAYER 3</text>
-          <text x="503" y="78" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">คลาวด์และฐานข้อมูล</text>
-          <text x="503" y="96" fill="#e2e8f0" font-size="11" text-anchor="middle">(Cloud / Processing)</text>
-          <rect x="436" y="112" width="135" height="26" rx="6" fill="rgba(255,255,255,0.12)"/>
-          <text x="503" y="129" fill="#fff" font-size="11" text-anchor="middle">☁️ Blynk / MQTT Broker</text>
-          <rect x="436" y="145" width="135" height="26" rx="6" fill="rgba(255,255,255,0.12)"/>
-          <text x="503" y="162" fill="#fff" font-size="11" text-anchor="middle">🗄️ เก็บสถิติและเงื่อนไข</text>
-
-          <!-- Arrow 3->4 -->
-          <line x1="590" y1="108" x2="618" y2="108" stroke="#f97316" stroke-width="3" marker-end="url(#arrow)"/>
-
-          <!-- Layer 4 -->
-          <rect x="624" y="25" width="142" height="165" rx="14" fill="#9a3412" stroke="#fb923c" stroke-width="2"/>
-          <text x="695" y="55" fill="#fed7aa" font-size="12" font-weight="700" text-anchor="middle">LAYER 4</text>
-          <text x="695" y="78" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">แอปพลิเคชัน</text>
-          <text x="695" y="96" fill="#e2e8f0" font-size="11" text-anchor="middle">(Application Layer)</text>
-          <rect x="636" y="112" width="118" height="26" rx="6" fill="rgba(255,255,255,0.12)"/>
-          <text x="695" y="129" fill="#fff" font-size="11" text-anchor="middle">📱 แอปมือถือ / Web</text>
-          <rect x="636" y="145" width="118" height="26" rx="6" fill="rgba(255,255,255,0.12)"/>
-          <text x="695" y="162" fill="#fff" font-size="11" text-anchor="middle">🔔 แจ้งเตือน &amp; สั่งเปิด-ปิด</text>
-        </svg>
-        <div class="diagram-caption">
-          <span class="th-only">ภาพที่ 1.1 สถาปัตยกรรมการทำงานของระบบ IoT ทั้ง 4 ชั้น ตั้งแต่การรับค่าเซนเซอร์จนถึงการแสดงผลบนแอปพลิเคชัน</span>
-          <span class="en-only">Figure 1.1 The 4-layer IoT architecture from physical sensors to user applications</span>
-        </div>
-      </div>
-
-      <div class="info-box">
-        <span class="th-only">💡 <strong>ความแตกต่างระหว่างระบบอัตโนมัติทั่วไป กับ IoT:</strong> ระบบอัตโนมัติแบบเดิม (เช่น โคมไฟเปิดเองเมื่อมืดด้วย LDR) ทำงานจบในตัวเองเฉพาะจุด แต่เมื่อเพิ่มโมดูลเชื่อมต่ออินเทอร์เน็ตเข้าไปเป็น <strong>IoT</strong> ระบบจะสามารถรายงานสถานะไฟติด-ดับ เก็บประวัติการใช้พลังงาน และให้เจ้าของบ้านสั่งเปิด-ปิดผ่านมือถือจากต่างจังหวัดได้</span>
-        <span class="en-only">💡 <strong>Standalone Automation vs. IoT:</strong> Traditional automation (like a dusk-to-dawn LDR lamp) works locally in isolation. Adding internet connectivity turns it into <strong>IoT</strong>—enabling status reporting, energy logging, and remote smartphone control from anywhere.</span>
-      </div>
+      <p class="th-only">เมื่อเรียนจบบทนี้ ผู้เรียนสามารถ:</p><p class="en-only">By the end of this chapter, learners can:</p>
+      <ol class="objective-list">
+        <li>อธิบายความหมาย องค์ประกอบ และวิวัฒนาการของ Internet of Things ได้</li>
+        <li>แจกแจงหน้าที่ของสถาปัตยกรรม IoT 4 ชั้น ได้แก่ Perception, Network, Edge/Processing และ Application ได้</li>
+        <li>เปรียบเทียบ Wi-Fi, Bluetooth Low Energy, MQTT และ HTTP ตามรูปแบบการสื่อสาร ระยะใช้งาน และความเหมาะสมได้</li>
+        <li>วิเคราะห์กรณีใช้งาน IoT ในโรงงานอุตสาหกรรมและบ้านอัจฉริยะ ตั้งแต่การรับข้อมูลถึงการตอบสนองได้</li>
+        <li>เขียนโปรแกรมสาธิตการอ่านค่าและส่งข้อความสถานะจาก ESP32 ผ่าน Serial ได้</li>
+      </ol>
     </div>
-  </div>
+  </section>
 
-  <!-- หัวข้อ 1.2 -->
-  <div class="section">
-    <h2 class="section-title">
-      <span class="th-only">1.2 ทำไมการเชื่อมต่อกับอินเทอร์เน็ตจึงมีความสำคัญ?</span>
-      <span class="en-only">1.2 Why is Internet Connectivity Crucial?</span>
-    </h2>
-    <div class="grid-2">
-      <div class="card">
-        <h3>📡 <span class="th-only">1. ควบคุมและตรวจสอบได้ทุกที่ทุกเวลา</span><span class="en-only">1. Remote Monitoring &amp; Control</span></h3>
-        <p class="th-only">ผู้ใช้งานไม่จำเป็นต้องเดินไปกดสวิตช์ที่หน้าตู้ควบคุม สามารถดูค่าอุณหภูมิ ความชื้น หรือสถานะเครื่องจักรแบบเรียลไทม์ผ่านหน้าจอสมาร์ตโฟนได้ทันที</p>
-        <p class="en-only">Users do not need to stand next to a control panel; live temperature, humidity, and machine states can be monitored and controlled anytime on a smartphone.</p>
-      </div>
-      <div class="card">
-        <h3>📊 <span class="th-only">2. บันทึกข้อมูลย้อนหลังเพื่อวิเคราะห์</span><span class="en-only">2. Cloud Data Logging &amp; Analytics</span></h3>
-        <p class="th-only">ข้อมูลจากเซนเซอร์ที่ถูกส่งขึ้น Cloud จะถูกจัดเก็บเป็นกราฟสถิติ ช่วยให้วิเคราะห์แนวโน้ม เช่น ช่วงเวลาที่ไฟตก หรือช่วงที่ดินแห้งเร็วผิดปกติ</p>
-        <p class="en-only">Sensor readings uploaded to the cloud are stored as historical charts, helping identify trends such as voltage drops or rapid soil moisture loss.</p>
-      </div>
-      <div class="card">
-        <h3>🔔 <span class="th-only">3. แจ้งเตือนเหตุผิดปกติอัตโนมัติ</span><span class="en-only">3. Instant Automated Alerts</span></h3>
-        <p class="th-only">เมื่อเกิดเหตุฉุกเฉิน เช่น ตรวจพบควันไฟ น้ำรั่ว หรืออุณหภูมิห้องเซิร์ฟเวอร์สูงเกินกำหนด ระบบจะส่งข้อความแจ้งเตือนเข้าแอปหรือบอททันที</p>
-        <p class="en-only">When anomalies occur—such as smoke detection, water leaks, or overheating—the system immediately pushes alerts to mobile apps or chat bots.</p>
-      </div>
-      <div class="card">
-        <h3>🤝 <span class="th-only">4. เชื่อมโยงอุปกรณ์หลายตัวทำงานร่วมกัน</span><span class="en-only">4. Multi-Device Interoperability</span></h3>
-        <p class="th-only">อุปกรณ์ต่างชนิดสามารถส่งเงื่อนไขหากันผ่านเครือข่าย เช่น เมื่อเซนเซอร์ประตูเปิด ระบบจะสั่งเปิดไฟทางเดินและเปิดแอร์ให้อัตโนมัติ</p>
-        <p class="en-only">Different devices coordinate over the network—for example, unlocking a smart door triggers hallway lights and air conditioning automatically.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- หัวข้อ 1.3 และ 1.4 -->
-  <div class="section">
-    <h2 class="section-title">
-      <span class="th-only">1.3 การเชื่อมต่อกับระบบเครือข่าย และเทคโนโลยี 5G (NB-IoT)</span>
-      <span class="en-only">1.3 Network Connectivity &amp; 5G (NB-IoT) Technology</span>
-    </h2>
+  <section class="section" aria-labelledby="ch1-theory">
+    <h2 class="section-title" id="ch1-theory"><span class="th-only">ส่วนที่ 2: บทนำและหลักการทางทฤษฎี</span><span class="en-only">Part 2: Introduction and Theory</span></h2>
     <div class="card">
-      <p class="th-only">
-        การเลือกเทคโนโลยีสื่อสารสำหรับงาน IoT ต้องพิจารณาปัจจัยหลัก 3 อย่างร่วมกัน คือ <strong>ระยะทางรับ-ส่งข้อมูล</strong>, <strong>ปริมาณข้อมูล (Bandwidth)</strong> และ <strong>อัตราการกินพลังงานแบตเตอรี่</strong>
-      </p>
-      <p class="en-only">
-        Choosing a wireless technology for IoT requires balancing three factors: <strong>transmission range</strong>, <strong>data bandwidth</strong>, and <strong>battery power consumption</strong>.
-      </p>
+      <h3>1.1 ความหมายและองค์ประกอบของ IoT</h3>
+      <p><strong>Internet of Things (IoT)</strong> หรืออินเทอร์เน็ตของสรรพสิ่ง คือแนวคิดการเชื่อมโยงวัตถุหรือเครื่องจักรที่มีตัวตนในโลกจริงเข้ากับระบบดิจิทัล เพื่อให้อุปกรณ์ตรวจวัดสถานะ แลกเปลี่ยนข้อมูล ประมวลผล และดำเนินการตอบสนองได้ โดยอาจทำงานอัตโนมัติหรือมีมนุษย์กำกับ</p>
+      <p>ระบบ IoT ที่ใช้งานได้จริงประกอบด้วยอุปกรณ์ปลายทาง (เซนเซอร์/ตัวกระทำ), เครือข่าย, ซอฟต์แวร์ประมวลผลและจัดเก็บข้อมูล, ส่วนติดต่อผู้ใช้ ตลอดจนการจัดการตัวตน ความปลอดภัย และการบำรุงรักษาอุปกรณ์ การเชื่อมต่ออินเทอร์เน็ตเพียงอย่างเดียวจึงยังไม่ทำให้ระบบมีประโยชน์ หากข้อมูลไม่ถูกนำไปใช้ตัดสินใจหรือปรับปรุงงาน</p>
 
-      <div class="diagram-wrap">
-        <svg width="760" height="250" viewBox="0 0 760 250" style="max-width:100%; height:auto;" role="img" aria-label="Wireless Range Comparison">
-          <!-- Axis -->
-          <line x1="60" y1="205" x2="720" y2="205" stroke="#64748b" stroke-width="2"/>
-          <line x1="60" y1="30" x2="60" y2="205" stroke="#64748b" stroke-width="2"/>
-          <text x="390" y="238" fill="#64748b" font-size="13" font-weight="700" text-anchor="middle">ระยะทางการรับ-ส่งข้อมูล (Transmission Range)</text>
-          <text x="22" y="120" fill="#64748b" font-size="13" font-weight="700" text-anchor="middle" transform="rotate(-90 22 120)">ความเร็วข้อมูล</text>
-
-          <!-- BLE -->
-          <rect x="90" y="135" width="125" height="68" rx="10" fill="#0284c7" opacity="0.9"/>
-          <text x="152" y="163" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">Bluetooth / BLE</text>
-          <text x="152" y="182" fill="#e0f2fe" font-size="11" text-anchor="middle">10 – 100 เมตร</text>
-          <text x="152" y="196" fill="#bae6fd" font-size="10" text-anchor="middle">ประหยัดไฟมาก</text>
-
-          <!-- Wi-Fi -->
-          <rect x="240" y="55" width="140" height="148" rx="10" fill="#1e3a8a" opacity="0.92"/>
-          <text x="310" y="95" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">Wi-Fi (2.4 GHz)</text>
-          <text x="310" y="116" fill="#bfdbfe" font-size="11" text-anchor="middle">30 – 100 เมตร</text>
-          <text x="310" y="136" fill="#93c5fd" font-size="11" text-anchor="middle">ความเร็วสูง (ส่งภาพ/วิดีโอ)</text>
-          <text x="310" y="156" fill="#fed7aa" font-size="10" text-anchor="middle">ใช้กับบอร์ด ESP32 / ESP8266</text>
-
-          <!-- LoRa -->
-          <rect x="405" y="148" width="135" height="55" rx="10" fill="#0f766e" opacity="0.92"/>
-          <text x="472" y="172" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">LoRa / LoRaWAN</text>
-          <text x="472" y="190" fill="#ccfbf1" font-size="11" text-anchor="middle">2 – 15 กม. (ข้อมูลน้อย)</text>
-
-          <!-- NB-IoT / 5G -->
-          <rect x="565" y="95" width="145" height="108" rx="10" fill="#ea580c" opacity="0.94"/>
-          <text x="637" y="128" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">5G / NB-IoT</text>
-          <text x="637" y="148" fill="#ffedd5" font-size="11" text-anchor="middle">ครอบคลุมทั่วประเทศ</text>
-          <text x="637" y="166" fill="#fed7aa" font-size="11" text-anchor="middle">ผ่านเสาสัญญาณมือถือ</text>
-          <text x="637" y="185" fill="#fff" font-size="10" text-anchor="middle">ไม่ง้อเราเตอร์ Wi-Fi</text>
-        </svg>
-        <div class="diagram-caption">
-          <span class="th-only">ภาพที่ 1.2 เปรียบเทียบระยะทางและความเร็วของเทคโนโลยีเครือข่ายไร้สายที่ใช้ในงาน IoT</span>
-          <span class="en-only">Figure 1.2 Comparison of range and data rate across wireless IoT technologies</span>
-        </div>
-      </div>
-
-      <h3 style="margin-top:1.25rem;">
-        <span class="th-only">เจาะลึกเทคโนโลยี 5G และ NB-IoT (Narrowband IoT)</span>
-        <span class="en-only">Deep Dive: 5G &amp; NB-IoT (Narrowband IoT)</span>
-      </h3>
-      <p class="th-only">
-        <strong>NB-IoT</strong> เป็นมาตรฐานการสื่อสารไร้สายที่พัฒนาขึ้นบนโครงข่ายโทรศัพท์เคลื่อนที่ (4G/5G) เพื่ออุปกรณ์ IoT โดยเฉพาะ จุดเด่นสำคัญคือ:
-      </p>
-      <p class="en-only">
-        <strong>NB-IoT</strong> is a cellular LPWAN standard built on 4G/5G networks specifically for IoT devices. Key advantages include:
-      </p>
-      <ul class="content-list">
-        <li><span class="th-only"><strong>ไม่ต้องพึ่งพาเราเตอร์ Wi-Fi:</strong> ใส่ซิมการ์ด NB-IoT แล้วส่งข้อมูลผ่านเสาสัญญาณเครือข่ายมือถือได้ทันที เหมาะกับพื้นที่กลางแจ้ง ไร่นา หรือเสาไฟฟ้า</span><span class="en-only"><strong>No Wi-Fi Router Needed:</strong> Uses a cellular SIM card to transmit directly via mobile towers—ideal for farms, outdoor poles, and remote sites.</span></li>
-        <li><span class="th-only"><strong>ประหยัดพลังงานสูงสุด:</strong> อุปกรณ์สามารถเข้าสู่โหมดหลับลึก (Deep Sleep) และตื่นมาส่งค่าเซนเซอร์วันละไม่กี่ครั้ง ทำให้แบตเตอรี่ 1 ชุดใช้งานได้นานหลายปี</span><span class="en-only"><strong>Ultra-Low Power:</strong> Supports Deep Sleep modes, allowing battery-powered sensors to operate for years.</span></li>
-        <li><span class="th-only"><strong>ทะลุทะลวงสิ่งกีดขวางได้ดี:</strong> ใช้ย่านความถี่ต่ำ (เช่น 900 MHz) ทำให้สัญญาณเข้าถึงพื้นที่อับสัญญาณ เช่น ชั้นใต้ดินหรือท่อระบายน้ำได้ดีกว่าสัญญาณมือถือทั่วไป</span><span class="en-only"><strong>Deep Indoor Penetration:</strong> Operates on sub-GHz bands to reach basements, underground meters, and dense structures.</span></li>
-      </ul>
-
-      <div style="overflow-x:auto; margin-top:1.25rem;">
-        <table>
-          <thead>
-            <tr>
-              <th><span class="th-only">เทคโนโลยี</span><span class="en-only">Technology</span></th>
-              <th><span class="th-only">ระยะทาง</span><span class="en-only">Range</span></th>
-              <th><span class="th-only">การใช้พลังงาน</span><span class="en-only">Power Usage</span></th>
-              <th><span class="th-only">ตัวอย่างงานที่เหมาะสม</span><span class="en-only">Best Use Cases</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Wi-Fi (2.4 GHz)</strong></td>
-              <td>30 – 100 เมตร</td>
-              <td><span class="th-only">ปานกลาง–สูง</span><span class="en-only">Medium–High</span></td>
-              <td><span class="th-only">Smart Home, ระบบในอาคารที่มีเราเตอร์</span><span class="en-only">Smart Home, indoor devices with router</span></td>
-            </tr>
-            <tr>
-              <td><strong>Bluetooth / BLE</strong></td>
-              <td>10 – 100 เมตร</td>
-              <td><span class="th-only">ต่ำมาก</span><span class="en-only">Very Low</span></td>
-              <td><span class="th-only">อุปกรณ์สวมใส่, รีโมตระยะใกล้</span><span class="en-only">Wearables, short-range remotes</span></td>
-            </tr>
-            <tr>
-              <td><strong>LoRa / LoRaWAN</strong></td>
-              <td>2 – 15 กม.</td>
-              <td><span class="th-only">ต่ำมาก</span><span class="en-only">Very Low</span></td>
-              <td><span class="th-only">ฟาร์มขนาดใหญ่, สถานีตรวจวัดอากาศ</span><span class="en-only">Large farms, weather stations</span></td>
-            </tr>
-            <tr>
-              <td><strong>NB-IoT / 5G</strong></td>
-              <td><span class="th-only">ทั่วพื้นที่สัญญาณมือถือ</span><span class="en-only">Cellular coverage</span></td>
-              <td><span class="th-only">ต่ำ (โหมดประหยัดไฟ)</span><span class="en-only">Low (PSM/eDRX)</span></td>
-              <td><span class="th-only">มิเตอร์น้ำ-ไฟอัจฉริยะ, ติดตามยานพาหนะ</span><span class="en-only">Smart utility meters, asset tracking</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- หัวข้อ 1.5 -->
-  <div class="section">
-    <h2 class="section-title">
-      <span class="th-only">1.5 การประยุกต์ใช้งาน IoT ในด้านต่าง ๆ</span>
-      <span class="en-only">1.5 Real-World Applications of IoT</span>
-    </h2>
-    <div class="grid-3">
-      <div class="card">
-        <span class="badge-pill">Smart Home</span>
-        <h3>🏠 <span class="th-only">บ้านอัจฉริยะ</span><span class="en-only">Smart Home</span></h3>
-        <p class="th-only">สั่งเปิด-ปิดไฟและเครื่องปรับอากาศผ่านมือถือ ปลั๊กไฟตั้งเวลา กลอนประตูดิจิทัล และกล้องวงจรปิดแจ้งเตือนผู้บุกรุก</p>
-        <p class="en-only">Remote lighting and AC control, smart plugs, digital door locks, and motion-alert security cameras.</p>
-      </div>
-      <div class="card">
-        <span class="badge-pill">Smart Farm</span>
-        <h3>🌱 <span class="th-only">เกษตรอัจฉริยะ</span><span class="en-only">Smart Farm</span></h3>
-        <p class="th-only">วัดความชื้นในดินและอุณหภูมิโรงเรือน สั่งเปิดโซลินอยด์วาล์วรดน้ำหรือพ่นหมอกอัตโนมัติ ช่วยลดการใช้น้ำและแรงงาน</p>
-        <p class="en-only">Soil moisture and greenhouse monitoring with automated irrigation valves and misting systems.</p>
-      </div>
-      <div class="card">
-        <span class="badge-pill">Smart Industry</span>
-        <h3>🏭 <span class="th-only">อุตสาหกรรม 4.0</span><span class="en-only">Smart Industry</span></h3>
-        <p class="th-only">ตรวจจับความสั่นสะเทือนและอุณหภูมิมอเตอร์เพื่อซ่อมบำรุงเชิงพยากรณ์ (Predictive Maintenance) ลดปัญหาเครื่องจักรหยุดกะทันหัน</p>
-        <p class="en-only">Motor vibration and thermal monitoring for predictive maintenance to prevent unexpected downtime.</p>
-      </div>
-      <div class="card">
-        <span class="badge-pill">Smart Healthcare</span>
-        <h3>🏥 <span class="th-only">การแพทย์และสุขภาพ</span><span class="en-only">Smart Healthcare</span></h3>
-        <p class="th-only">นาฬิกาวัดอัตราการเต้นหัวใจและออกซิเจนในเลือด ระบบแจ้งเตือนการล้มของผู้สูงอายุ และเครื่องติดตามการรับประทานยา</p>
-        <p class="en-only">Heart-rate and SpO2 wearables, elderly fall detection alerts, and connected medical monitors.</p>
-      </div>
-      <div class="card">
-        <span class="badge-pill">Smart City</span>
-        <h3>🌆 <span class="th-only">เมืองอัจฉริยะ</span><span class="en-only">Smart City</span></h3>
-        <p class="th-only">ไฟถนนเปิด-ปิดอัตโนมัติตามปริมาณรถ สถานีวัดฝุ่น PM2.5 แบบเรียลไทม์ ระบบจัดการที่จอดรถ และถังขยะแจ้งเตือนเมื่อเต็ม</p>
-        <p class="en-only">Adaptive street lighting, real-time PM2.5 air quality stations, smart parking, and fill-level waste bins.</p>
-      </div>
-      <div class="card">
-        <span class="badge-pill">Smart Energy</span>
-        <h3>⚡ <span class="th-only">การจัดการพลังงาน</span><span class="en-only">Smart Energy</span></h3>
-        <p class="th-only">มิเตอร์วัดกำลังไฟฟ้าและกระแสไฟแบบดิจิทัล แจ้งเตือนเมื่อมีการใช้ไฟเกินพิกัด และวิเคราะห์ค่าไฟรายวัน</p>
-        <p class="en-only">Digital power meters monitoring voltage, current, overload alerts, and daily energy consumption.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- หัวข้อ 1.6 และ 1.7 -->
-  <div class="section">
-    <h2 class="section-title">
-      <span class="th-only">1.6 จะพัฒนา IoT ต้องมีความรู้และทักษะอะไรบ้าง?</span>
-      <span class="en-only">1.6 Essential Skills for IoT Developers</span>
-    </h2>
-    <div class="card">
+      <h3>1.2 วิวัฒนาการของ IoT</h3>
       <div class="steps">
-        <div class="step">
-          <div class="step-num">1</div>
-          <div class="step-content">
-            <strong><span class="th-only">พื้นฐานไฟฟ้าและอิเล็กทรอนิกส์ (Electronics &amp; Circuits):</span><span class="en-only">Basic Electricity &amp; Electronics:</span></strong>
-            <span class="th-only">เข้าใจแรงดัน กระแส กฎของโอห์ม การต่อตัวต้านทาน Pull-up/Pull-down การอ่านวงจรเซนเซอร์ และการใช้รีเลย์ควบคุมโหลดไฟบ้านอย่างปลอดภัย</span>
-            <span class="en-only">Understanding voltage, current, Ohm's law, pull-up/pull-down resistors, sensor wiring, and safe relay switching for AC loads.</span>
-          </div>
+        <div class="step"><div class="step-num">1</div><div class="step-content"><strong>ระบบฝังตัวเฉพาะงาน:</strong> ไมโครคอนโทรลเลอร์ควบคุมอุปกรณ์ภายในเครื่อง ทำงานตามโปรแกรมและอินพุตในพื้นที่ โดยยังไม่เชื่อมข้อมูลออกภายนอก</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><strong>การเชื่อมต่อระหว่างเครื่อง (M2M):</strong> อุปกรณ์ส่งสถานะหรือคำสั่งผ่านสายสัญญาณหรือเครือข่ายเฉพาะ ทำให้ตรวจสอบและควบคุมจากจุดอื่นได้</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><strong>อินเทอร์เน็ตและคลาวด์:</strong> เครือข่าย IP, Wi-Fi, มือถือ และบริการคลาวด์ทำให้ระบบจัดเก็บข้อมูลระยะยาว เชื่อมอุปกรณ์หลายพื้นที่ และเปิดบริการผ่านเว็บ/มือถือ</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Edge, AI และระบบอัตโนมัติ:</strong> อุปกรณ์ปลายทางและ Edge Gateway ประมวลผลใกล้แหล่งข้อมูล ลดเวลาตอบสนองและปริมาณข้อมูลที่ส่งขึ้นคลาวด์ พร้อมใช้การวิเคราะห์เพื่อคาดการณ์และปรับกระบวนการ</div></div>
+      </div>
+      <p>วิวัฒนาการไม่ได้หมายความว่าทุกระบบต้องใช้ AI หรือคลาวด์เสมอไป ระบบที่เหมาะสมเลือกสถาปัตยกรรมตามความหน่วง ความน่าเชื่อถือ ความเป็นส่วนตัว ต้นทุน พลังงาน และเงื่อนไขการทำงานจริง</p>
+
+      <h3>1.3 สถาปัตยกรรมระบบ IoT 4 ชั้น</h3>
+      <p>แบบจำลอง 4 ชั้นช่วยแยกหน้าที่และติดตามการไหลของข้อมูลจากสิ่งที่วัดได้ไปสู่การตัดสินใจ ชั้นต่าง ๆ อาจถูกรวมไว้ในอุปกรณ์เดียวหรือกระจายอยู่หลายเครื่องก็ได้</p>
+      <div class="layer-grid">
+        <div class="layer-card"><h3>ชั้นที่ 1: Perception</h3><p><strong>รับรู้โลกจริง</strong>ด้วยเซนเซอร์ เช่น อุณหภูมิ ความชื้น แสง ตำแหน่ง หรือกระแสไฟ และควบคุมตัวกระทำ เช่น LED มอเตอร์ วาล์ว และรีเลย์ รวมถึงแปลงสัญญาณด้วย ADC</p></div>
+        <div class="layer-card"><h3>ชั้นที่ 2: Network</h3><p><strong>ขนส่งข้อมูลและคำสั่ง</strong>ผ่าน Wi-Fi, BLE, Ethernet, Cellular หรือเครือข่าย LPWAN และโปรโตคอลระดับแอปพลิเคชัน เช่น MQTT/HTTP โดยต้องพิจารณาความครอบคลุมและความปลอดภัย</p></div>
+        <div class="layer-card"><h3>ชั้นที่ 3: Edge / Processing</h3><p><strong>ประมวลผลและจัดการข้อมูล</strong>ที่อุปกรณ์ Edge, Gateway หรือ Cloud เช่น กรองสัญญาณ ตรวจค่าเกินขีดจำกัด เก็บฐานข้อมูล วิเคราะห์แนวโน้ม และจัดการอุปกรณ์</p></div>
+        <div class="layer-card"><h3>ชั้นที่ 4: Application</h3><p><strong>ให้บริการแก่ผู้ใช้หรือระบบธุรกิจ</strong>ผ่าน Dashboard, Mobile App, API, รายงาน และการแจ้งเตือน พร้อมส่งคำสั่งกลับไปควบคุมอุปกรณ์เมื่อได้รับอนุญาต</p></div>
+      </div>
+      <div class="info-box"><strong>ตัวอย่างการไหลของข้อมูล:</strong> เซนเซอร์วัดอุณหภูมิ (Perception) → ESP32 ส่งผ่าน Wi-Fi/MQTT (Network) → Gateway ตรวจค่าและบันทึกฐานข้อมูล (Edge/Processing) → Dashboard แสดงกราฟและแจ้งเตือน (Application) → ผู้ใช้ส่งคำสั่งเปิดพัดลมกลับไปยังอุปกรณ์</div>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 960 420" role="img" aria-labelledby="ch1-arch-title ch1-arch-desc" style="width:100%;height:auto">
+          <title id="ch1-arch-title">สถาปัตยกรรมระบบ IoT สี่ชั้น</title>
+          <desc id="ch1-arch-desc">ข้อมูลจากชั้น Sensor และ Device ผ่าน Network ไป Cloud และ Platform ก่อนแสดงผลใน Application พร้อมเส้นทางคำสั่งย้อนกลับไปยังอุปกรณ์</desc>
+          <defs><marker id="ch1-arch-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L0 6L9 3z" fill="#334155"/></marker></defs>
+          <rect x="1" y="1" width="958" height="418" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="34" y="39" font-family="sans-serif" font-size="21" font-weight="700" fill="#0f172a">การไหลของข้อมูลและคำสั่งในระบบ IoT</text>
+          <g font-family="sans-serif" text-anchor="middle" fill="#0f172a">
+            <rect x="40" y="91" width="190" height="198" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="135" y="124" font-size="18" font-weight="700">1 · Sensor / Device</text><text x="135" y="160" font-size="14">เซนเซอร์วัดค่า</text><text x="135" y="185" font-size="14">ESP32 / MCU</text><text x="135" y="210" font-size="14">Actuator / Relay</text><text x="135" y="255" font-size="12">รับรู้และตอบสนองโลกจริง</text>
+            <rect x="275" y="91" width="190" height="198" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+            <text x="370" y="124" font-size="18" font-weight="700">2 · Network</text><text x="370" y="160" font-size="14">Wi-Fi / Ethernet</text><text x="370" y="185" font-size="14">MQTT / HTTPS</text><text x="370" y="210" font-size="14">Gateway / Router</text><text x="370" y="255" font-size="12">ส่งข้อมูลอย่างปลอดภัย</text>
+            <rect x="510" y="91" width="190" height="198" rx="14" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+            <text x="605" y="124" font-size="18" font-weight="700">3 · Cloud / Platform</text><text x="605" y="160" font-size="14">รับและจัดเก็บข้อมูล</text><text x="605" y="185" font-size="14">ประมวลผล / วิเคราะห์</text><text x="605" y="210" font-size="14">กฎและการแจ้งเตือน</text><text x="605" y="255" font-size="12">จัดการบริการและอุปกรณ์</text>
+            <rect x="745" y="91" width="175" height="198" rx="14" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+            <text x="832" y="124" font-size="18" font-weight="700">4 · Application</text><text x="832" y="160" font-size="14">Web / Mobile App</text><text x="832" y="185" font-size="14">Dashboard / API</text><text x="832" y="210" font-size="14">ผู้ใช้ตัดสินใจ</text><text x="832" y="255" font-size="12">ดูผลและสั่งงาน</text>
+          </g>
+          <g fill="none" stroke="#334155" stroke-width="3" marker-end="url(#ch1-arch-arrow)"><path d="M230 169H272"/><path d="M465 169H507"/><path d="M700 169H742"/></g>
+          <g font-family="sans-serif" font-size="12" font-weight="700" fill="#334155"><text x="237" y="155">ข้อมูล</text><text x="472" y="155">IP / Message</text><text x="706" y="155">บริการ</text></g>
+          <path d="M832 316V360H135V294" fill="none" stroke="#c2410c" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#ch1-arch-arrow)"/>
+          <text x="480" y="350" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#9a3412">คำสั่งควบคุมย้อนกลับ: Application → Cloud → Network → Device / Actuator</text>
+          <text x="40" y="398" font-family="sans-serif" font-size="12" fill="#334155">แต่ละชั้นอาจอยู่ในอุปกรณ์เดียวหรือแยกหลายระบบตามข้อกำหนดของงาน</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 1.1 แผนภาพสถาปัตยกรรมระบบ IoT 4 ชั้น ตั้งแต่ Sensor/Device ถึง Application และเส้นทางคำสั่งย้อนกลับ</figcaption>
+      </figure>
+
+      <h3>1.4 กรณีศึกษาการประยุกต์ใช้</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h3>บ้านอัจฉริยะ: ตรวจจับน้ำรั่วและปิดวาล์ว</h3>
+          <ol class="objective-list">
+            <li>เซนเซอร์ตรวจน้ำใต้เครื่องซักผ้าส่งสถานะเมื่อพบความชื้น</li>
+            <li>ESP32 กรองการเปลี่ยนแปลงชั่วคราวและส่งเหตุการณ์ผ่าน Wi-Fi ด้วย MQTT/HTTPS</li>
+            <li>Gateway/Cloud บันทึกเวลาและส่งการแจ้งเตือนให้ผู้ใช้</li>
+            <li>ผู้ใช้หรือกฎอัตโนมัติสั่งวาล์วปิด พร้อมรายงานผลยืนยันกลับ</li>
+          </ol>
+          <p><strong>ข้อพิจารณา:</strong> คำสั่งปิดวาล์วควรทำงานภายในบ้านได้แม้อินเทอร์เน็ตขัดข้อง และต้องมีการยืนยันสถานะจริง ไม่ควรถือว่าการส่งคำสั่งสำเร็จเท่ากับวาล์วปิดแล้ว</p>
         </div>
-        <div class="step">
-          <div class="step-num">2</div>
-          <div class="step-content">
-            <strong><span class="th-only">การเขียนโปรแกรมไมโครคอนโทรลเลอร์ (Embedded C/C++):</span><span class="en-only">Microcontroller Programming (Embedded C/C++):</span></strong>
-            <span class="th-only">เขียนคำสั่งควบคุมขา GPIO อ่านค่าสัญญาณ Digital/Analog การใช้เงื่อนไข `if-else` ลูปการทำงาน และการเรียกใช้ไลบรารีของเซนเซอร์</span>
-            <span class="en-only">Writing C/C++ code to control GPIO pins, read digital/analog signals, implement logic conditions, and integrate sensor libraries.</span>
-          </div>
-        </div>
-        <div class="step">
-          <div class="step-num">3</div>
-          <div class="step-content">
-            <strong><span class="th-only">การเชื่อมต่อเครือข่ายและโปรโตคอล (Networking &amp; Protocols):</span><span class="en-only">Networking &amp; Communication Protocols:</span></strong>
-            <span class="th-only">เข้าใจการเชื่อมต่อ Wi-Fi, IP Address และการสื่อสารระหว่างอุปกรณ์ เช่น UART, I2C, SPI รวมถึงโปรโตคอลคลาวด์อย่าง HTTP และ MQTT</span>
-            <span class="en-only">Configuring Wi-Fi, IP addressing, bus protocols (UART, I2C, SPI), and cloud messaging protocols like HTTP and MQTT.</span>
-          </div>
-        </div>
-        <div class="step">
-          <div class="step-num">4</div>
-          <div class="step-content">
-            <strong><span class="th-only">แพลตฟอร์มคลาวด์และส่วนติดต่อผู้ใช้ (Cloud &amp; Dashboard):</span><span class="en-only">Cloud Platforms &amp; Dashboards:</span></strong>
-            <span class="th-only">ออกแบบหน้าปัดควบคุม (Dashboard) บนแพลตฟอร์มอย่าง Blynk IoT เพื่อสร้างปุ่มกด เกจวัดค่า และระบบแจ้งเตือนบนสมาร์ตโฟน</span>
-            <span class="en-only">Building interactive dashboards on platforms like Blynk IoT with virtual buttons, gauges, and mobile push notifications.</span>
-          </div>
+        <div class="card">
+          <h3>อุตสาหกรรม: เฝ้าระวังมอเตอร์และซ่อมบำรุงเชิงพยากรณ์</h3>
+          <ol class="objective-list">
+            <li>เซนเซอร์สั่นสะเทือน/อุณหภูมิที่ติดตั้งกับมอเตอร์เก็บข้อมูลตามรอบเวลา</li>
+            <li>Edge Gateway กรองสัญญาณ คำนวณ RMS/แนวโน้ม และแจ้งเตือนเมื่อค่าเบี่ยงเบน</li>
+            <li>ระบบส่งข้อมูลสรุปไปยังฐานข้อมูลและ Dashboard ผ่านเครือข่ายที่แบ่งส่วน</li>
+            <li>ช่างตรวจแนวโน้มและวางแผนบำรุงรักษาก่อนเกิดการหยุดเครื่อง</li>
+          </ol>
+          <p><strong>ข้อพิจารณา:</strong> แยกเครือข่าย OT ออกจากเครือข่ายสำนักงาน ควบคุมสิทธิ์การสั่งงาน และอย่าให้การตัดสินใจด้านความปลอดภัยพึ่ง Cloud เพียงจุดเดียว</p>
         </div>
       </div>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 960 380" role="img" aria-labelledby="ch1-app-title ch1-app-desc" style="width:100%;height:auto">
+          <title id="ch1-app-title">ตัวอย่างการประยุกต์ใช้งาน IoT ในชีวิตประจำวันและอุตสาหกรรม</title>
+          <desc id="ch1-app-desc">แผนภาพจับคู่ตัวอย่างบ้าน สุขภาพ เกษตร อุตสาหกรรม โลจิสติกส์ และพลังงานกับเซนเซอร์ เครือข่าย การวิเคราะห์ และการตอบสนอง</desc>
+          <rect x="1" y="1" width="958" height="378" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="30" y="39" font-family="sans-serif" font-size="21" font-weight="700" fill="#0f172a">จากข้อมูลหน้างานสู่การตัดสินใจและการควบคุม</text>
+          <g font-family="sans-serif" text-anchor="middle" fill="#0f172a">
+            <rect x="32" y="70" width="284" height="112" rx="13" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><text x="174" y="101" font-size="17" font-weight="700">บ้านและอาคาร</text><text x="174" y="130" font-size="14">ตรวจน้ำรั่ว / ควัน / พลังงาน</text><text x="174" y="156" font-size="13">แจ้งเตือน · ปิดวาล์ว · คุมไฟ</text>
+            <rect x="338" y="70" width="284" height="112" rx="13" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="480" y="101" font-size="17" font-weight="700">สุขภาพและชีวิตประจำวัน</text><text x="480" y="130" font-size="14">อุปกรณ์สวมใส่ / ตำแหน่ง</text><text x="480" y="156" font-size="13">ติดตามแนวโน้ม · แจ้งผู้ดูแล</text>
+            <rect x="644" y="70" width="284" height="112" rx="13" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><text x="786" y="101" font-size="17" font-weight="700">เกษตรอัจฉริยะ</text><text x="786" y="130" font-size="14">ความชื้นดิน / อุณหภูมิ</text><text x="786" y="156" font-size="13">วิเคราะห์ · สั่งปั๊มน้ำ</text>
+            <rect x="32" y="207" width="284" height="112" rx="13" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/><text x="174" y="238" font-size="17" font-weight="700">โรงงานอุตสาหกรรม</text><text x="174" y="267" font-size="14">สั่นสะเทือน / กระแสมอเตอร์</text><text x="174" y="293" font-size="13">คาดการณ์บำรุงรักษา</text>
+            <rect x="338" y="207" width="284" height="112" rx="13" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/><text x="480" y="238" font-size="17" font-weight="700">ขนส่งและโลจิสติกส์</text><text x="480" y="267" font-size="14">GPS / อุณหภูมิสินค้า</text><text x="480" y="293" font-size="13">ติดตามเส้นทาง · คุมโซ่ความเย็น</text>
+            <rect x="644" y="207" width="284" height="112" rx="13" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/><text x="786" y="238" font-size="17" font-weight="700">พลังงานและสาธารณูปโภค</text><text x="786" y="267" font-size="14">มิเตอร์ / แรงดัน / การใช้ไฟ</text><text x="786" y="293" font-size="13">วิเคราะห์โหลด · แจ้งความผิดปกติ</text>
+          </g>
+          <g fill="none" stroke="#334155" stroke-width="2.5"><path d="M174 182V196"/><path d="M480 182V196"/><path d="M786 182V196"/></g>
+          <rect x="141" y="330" width="678" height="32" rx="16" fill="#1e3a8a"/>
+          <text x="480" y="351" font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">เซนเซอร์ → เครือข่าย → วิเคราะห์ข้อมูล → Dashboard / แจ้งเตือน / สั่งงาน</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 1.2 แผนผังตัวอย่าง IoT ในบ้าน สุขภาพ เกษตร โรงงาน โลจิสติกส์ และระบบพลังงาน</figcaption>
+      </figure>
+    </div>
+  </section>
 
-      <div class="formula-box">
-        <div class="formula">
-          <span class="th-only">📌 หัวใจสำคัญในบทถัดไป (1.7 บอร์ดสำหรับการพัฒนา IoT):</span>
-          <span class="en-only">📌 Next Up (1.7 IoT Development Boards):</span>
-        </div>
-        <p style="margin-top:0.4rem;">
-          <span class="th-only">สมองกลหลักที่ทำหน้าที่อ่านค่าเซนเซอร์และเชื่อมต่อ Wi-Fi คือ <strong>บอร์ดไมโครคอนโทรลเลอร์ (MCU)</strong> โดยเฉพาะตระกูล <strong>ESP32 และ ESP8266</strong> ซึ่งเราจะเจาะลึกความแตกต่างและโครงสร้างขาในบทที่ 02 ครับ</span>
-          <span class="en-only">The brain reading sensors and connecting to Wi-Fi is the <strong>Microcontroller (MCU)</strong>—especially the <strong>ESP32 and ESP8266</strong> families, which we explore in detail in Chapter 02.</span>
-        </p>
+  <section class="section" aria-labelledby="ch1-protocols">
+    <h2 class="section-title" id="ch1-protocols"><span class="th-only">ส่วนที่ 3: ตารางเปรียบเทียบโปรโตคอลสื่อสาร</span><span class="en-only">Part 3: Communication Protocol Comparison</span></h2>
+    <div class="card">
+      <p>เทคโนโลยีเชื่อมต่อและโปรโตคอลทำหน้าที่คนละระดับ: Wi-Fi/Bluetooth จัดการการเชื่อมต่อไร้สาย ส่วน MQTT/HTTP กำหนดรูปแบบแลกเปลี่ยนข้อมูลระหว่างโปรแกรม โดย MQTT และ HTTP มักทำงานบน TCP/IP</p>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>เทคโนโลยี/โปรโตคอล</th><th>ชั้น/รูปแบบการทำงาน</th><th>จุดเด่น</th><th>ข้อจำกัดและตัวอย่าง</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Wi-Fi</strong></td><td>การเชื่อมต่อเครือข่าย IP ผ่าน Access Point</td><td>แบนด์วิดท์สูง ใช้เครือข่ายภายในบ้าน/องค์กรได้</td><td>ใช้พลังงานมากกว่า BLE; เหมาะกับกล้องและอุปกรณ์ที่มีไฟเลี้ยงต่อเนื่อง</td></tr>
+          <tr><td><strong>Bluetooth Low Energy (BLE)</strong></td><td>ลิงก์ไร้สายระยะใกล้แบบอุปกรณ์ต่ออุปกรณ์/advertising</td><td>ประหยัดพลังงาน เหมาะกับแบตเตอรี่และมือถือ</td><td>อัตราข้อมูลและระยะใช้งานขึ้นกับอุปกรณ์/สภาพแวดล้อม; เหมาะกับ wearable และตั้งค่าอุปกรณ์</td></tr>
+          <tr><td><strong>MQTT</strong></td><td>Application protocol แบบ Publish/Subscribe ผ่าน Broker และ Topic</td><td>ส่วนหัวเล็ก รองรับ QoS และกระจายข้อมูลหลายผู้รับ</td><td>ต้องจัดการ Broker, topic permission และการเชื่อมต่อ; เหมาะกับ telemetry/คำสั่ง</td></tr>
+          <tr><td><strong>HTTP/HTTPS</strong></td><td>Application protocol แบบ Request/Response เช่น client เรียก API</td><td>เข้ากับเว็บและ REST API ได้กว้าง เครื่องมือสนับสนุนมาก</td><td>header ซ้ำอาจมี overhead; HTTPS ใช้ TLS เพื่อปกป้องช่องทางสื่อสาร</td></tr>
+        </tbody>
+      </table></div>
+      <div class="info-box"><strong>QoS ของ MQTT:</strong> QoS 0 ส่งแบบไม่ยืนยัน, QoS 1 รับประกันอย่างน้อยหนึ่งครั้ง (ผู้รับอาจเห็นข้อความซ้ำ), QoS 2 ส่งให้ถึงเพียงครั้งเดียวโดยมีการแลกเปลี่ยนข้อความเพิ่ม ควรเลือกตามความสำคัญและต้นทุนของข้อมูล</div>
+      <p><strong>แนวทางเลือก:</strong> พิจารณาพลังงาน, ปริมาณข้อมูล, ระยะทาง, ความหน่วง, ความพร้อมของเครือข่าย และความปลอดภัยร่วมกัน เช่น เซนเซอร์แบตเตอรี่ส่งค่าผ่าน BLE ไป Gateway แล้ว Gateway ใช้ MQTT ส่งข้อมูลขึ้นระบบกลาง</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch1-example">
+    <h2 class="section-title" id="ch1-example"><span class="th-only">ส่วนที่ 4: ตัวอย่างโค้ดสาธิตแนวคิด IoT</span><span class="en-only">Part 4: Introductory IoT Code Example</span></h2>
+    <div class="card">
+      <p>ก่อนเชื่อมต่อเครือข่าย ให้ทดสอบการอ่านข้อมูลและการรายงานสถานะในพื้นที่ก่อน ตัวอย่างนี้จำลองค่าจากเซนเซอร์ด้วย <code>analogRead()</code> และส่งข้อมูลแบบบรรทัดที่อ่านง่ายผ่าน Serial</p>
+      <div class="code-card">
+        <div class="code-card-header"><strong>ตัวอย่าง 1.1 — Sensor telemetry ผ่าน Serial</strong><button class="copy-btn" type="button" onclick="copyCode('ch1-code1', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div>
+        <pre><code id="ch1-code1">#define SENSOR_PIN 34
+const unsigned long reportInterval = 1000;
+unsigned long lastReport = 0;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(SENSOR_PIN, INPUT);
+}
+
+void loop() {
+  unsigned long now = millis();
+  if (now - lastReport &gt;= reportInterval) {
+    lastReport = now;
+    int rawValue = analogRead(SENSOR_PIN);
+    Serial.print("sensor_raw=");
+    Serial.println(rawValue);
+  }
+}</code></pre>
+        <div class="copy-status" aria-live="polite"></div>
+      </div>
+      <h4>อธิบายโค้ดทีละบรรทัด</h4>
+      <ol class="line-notes">
+        <li><code>SENSOR_PIN 34</code> เลือก GPIO34 ซึ่งเป็น ADC1 input-only บน ESP32 รุ่นดั้งเดิม; ต้องมีแรงดันอินพุตอยู่ในช่วงที่ปลอดภัย</li>
+        <li><code>reportInterval</code> กำหนดช่วงเวลารายงาน 1,000 ms</li>
+        <li><code>setup()</code> เริ่ม Serial ที่ 115200 baud และกำหนดขาอินพุต</li>
+        <li><code>millis()</code> ตรวจเวลาที่ผ่านไปโดยไม่หยุดลูปด้วย delay</li>
+        <li><code>analogRead()</code> อ่านค่าดิบจาก ADC; ความละเอียด/การปรับเทียบขึ้นกับ core และการตั้งค่า</li>
+        <li><code>Serial.print/println</code> ส่ง key และค่าตัวเลขในรูปแบบที่มนุษย์อ่านและเครื่องมือกราฟอ่านได้</li>
+      </ol>
+      <div class="warn-box">ตัวอย่างนี้อ่านค่าอินพุตลอยได้ แต่ผลจะไม่น่าเชื่อถือจนกว่าจะต่อเอาต์พุตเซนเซอร์หรือวงจรแบ่งแรงดันเข้ากับ GPIO34 และ GND อย่างถูกต้อง ห้ามป้อนสัญญาณเกิน 3.3 V</div>
+
+      <h3>ตัวอย่างประยุกต์: เชื่อมต่อ Wi-Fi และเรียก HTTP API</h3>
+      <p>ตัวอย่างนี้แสดงลำดับการเชื่อมต่อ Wi-Fi และเรียก endpoint สาธิต (placeholder) เพื่ออธิบาย request/response ควรใช้ HTTPS, จำกัดเวลารอ และจัดเก็บรหัสผ่านในที่ปลอดภัยเมื่อพัฒนาใช้งานจริง</p>
+      <div class="code-card">
+        <div class="code-card-header"><strong>ตัวอย่าง 1.2 — ESP32 Wi-Fi/HTTP GET (Arduino-ESP32)</strong><button class="copy-btn" type="button" onclick="copyCode('ch1-code2', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div>
+        <pre><code id="ch1-code2">#include &lt;WiFi.h&gt;
+#include &lt;HTTPClient.h&gt;
+
+const char *ssid = "YOUR_WIFI_NAME";
+const char *password = "YOUR_WIFI_PASSWORD";
+const char *endpoint = "https://example.com/";
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nWi-Fi connected");
+
+  HTTPClient http;
+  if (http.begin(endpoint)) {
+    int statusCode = http.GET();
+    Serial.printf("HTTP status: %d\n", statusCode);
+    if (statusCode &gt; 0) {
+      Serial.println(http.getString());
+    }
+    http.end();
+  } else {
+    Serial.println("Could not start HTTP client");
+  }
+}
+
+void loop() {
+  delay(10000);
+}</code></pre>
+        <div class="copy-status" aria-live="polite"></div>
+      </div>
+      <ol class="line-notes">
+        <li><code>WiFi.h</code> และ <code>HTTPClient.h</code> เป็นไลบรารีของ Arduino-ESP32 สำหรับเครือข่ายและ HTTP</li>
+        <li>แทนค่า SSID/รหัสผ่านด้วยข้อมูลเครือข่ายที่อนุญาต ห้ามเผยแพร่ credential ใน repository สาธารณะ</li>
+        <li><code>WiFi.begin()</code> เริ่มเชื่อมต่อ Access Point; วนตรวจสถานะจนเชื่อมต่อสำเร็จ</li>
+        <li><code>http.begin()</code> เตรียม client สำหรับ endpoint และ <code>GET()</code> ส่ง HTTP GET</li>
+        <li>รหัสสถานะ HTTP ใช้ตรวจผล response; ค่าบวกไม่ได้แปลว่าข้อมูลธุรกิจถูกต้องเสมอ</li>
+        <li><code>http.end()</code> ปิดทรัพยากรของ HTTP client</li>
+      </ol>
+      <div class="warn-box"><strong>การใช้งานจริง:</strong> เพิ่ม timeout/retry ที่เหมาะสม ตรวจ certificate สำหรับ HTTPS และไม่ทำให้การควบคุมอุปกรณ์ค้างรอเครือข่ายโดยไม่จำเป็น โค้ดนี้เป็นตัวอย่างการเรียนรู้ ไม่ได้จัดการทุกกรณีของระบบ production</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch1-safety">
+    <h2 class="section-title" id="ch1-safety"><span class="th-only">ส่วนที่ 5: ความปลอดภัยและข้อควรพิจารณา</span><span class="en-only">Part 5: Security and Design Considerations</span></h2>
+    <div class="card">
+      <ul class="content-list">
+        <li><strong>การยืนยันตัวตน:</strong> ใช้บัญชี/กุญแจที่ไม่ซ้ำกันต่ออุปกรณ์ เปลี่ยนรหัสเริ่มต้น และเพิกถอน credential เมื่อเลิกใช้งาน</li>
+        <li><strong>การปกป้องข้อมูล:</strong> ใช้ TLS เมื่อส่งข้อมูลผ่านเครือข่ายที่ไม่น่าเชื่อถือ จำกัดข้อมูลส่วนบุคคลและกำหนดอายุการเก็บ</li>
+        <li><strong>การอัปเดต:</strong> มีวิธีอัปเดต firmware อย่างตรวจสอบแหล่งที่มาได้ และวางแผนรับมือเมื่ออัปเดตไม่สำเร็จ</li>
+        <li><strong>ความทนทาน:</strong> ออกแบบให้ตรวจพบการขาดเครือข่าย เก็บข้อมูลชั่วคราว และคืนสภาพได้หลังไฟดับ</li>
+        <li><strong>ความปลอดภัยทางกายภาพ:</strong> ออกแบบวงจรขับโหลดและการแยกไฟให้เหมาะสม โดยเฉพาะงานแรงดันไฟบ้านควรใช้โมดูลที่ได้มาตรฐานและผู้มีความรู้รับผิดชอบ</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch1-review">
+    <h2 class="section-title" id="ch1-review"><span class="th-only">ส่วนที่ 6: สรุปสาระสำคัญและคำถามทบทวน</span><span class="en-only">Part 6: Summary and Review Questions</span></h2>
+    <div class="card">
+      <h3>สรุปสาระสำคัญ</h3>
+      <ul class="content-list">
+        <li>IoT เชื่อมอุปกรณ์ทางกายภาพกับระบบดิจิทัล เพื่อรับข้อมูล สื่อสาร ประมวลผล และสร้างการตอบสนองที่มีประโยชน์</li>
+        <li>สถาปัตยกรรม 4 ชั้นแบ่งงานเป็น Perception, Network, Edge/Processing และ Application</li>
+        <li>Wi-Fi/BLE เป็นเทคโนโลยีเชื่อมต่อ ส่วน MQTT/HTTP เป็นโปรโตคอลแลกเปลี่ยนข้อมูลระดับแอปพลิเคชัน</li>
+        <li>MQTT ใช้ publish/subscribe ผ่าน broker; HTTP ใช้ request/response และ HTTPS เพิ่ม TLS สำหรับช่องทางสื่อสาร</li>
+        <li>การเลือกเทคโนโลยีต้องสมดุลพลังงาน ระยะทาง ปริมาณข้อมูล ความหน่วง ความปลอดภัย และค่าใช้จ่าย</li>
+        <li>ระบบอุตสาหกรรม/สมาร์ทโฮมต้องคำนึงถึงการทำงานเมื่อเครือข่ายล้มเหลวและความปลอดภัยตั้งแต่การออกแบบ</li>
+      </ul>
+      <h3>คำถามทบทวน</h3>
+      <ol class="objective-list">
+        <li>อธิบายองค์ประกอบหลักที่ทำให้ระบบหนึ่งเป็น IoT มากกว่าระบบควบคุมอัตโนมัติแบบแยกเดี่ยว</li>
+        <li>จงจับคู่ Perception, Network, Edge/Processing และ Application กับตัวอย่างงานวัดอุณหภูมิและควบคุมพัดลม</li>
+        <li>เปรียบเทียบ MQTT กับ HTTP ในด้านรูปแบบสื่อสารและกรณีใช้งาน</li>
+        <li>เหตุใดอุปกรณ์สวมใส่ที่ใช้แบตเตอรี่จึงมักเลือก BLE แทน Wi-Fi?</li>
+        <li>ยกตัวอย่างมาตรการอย่างน้อยสองข้อที่ช่วยลดความเสี่ยงด้านความปลอดภัยของระบบ IoT</li>
+      </ol>
+      <button class="btn btn-green" type="button" aria-expanded="false" aria-controls="ch1-answers" onclick="toggleAnswers('ch1-answers', this)"><span class="th-only">ดูแนวคำตอบ</span><span class="en-only">Show suggested answers</span></button>
+      <div class="answer-panel" id="ch1-answers">
+        <ol>
+          <li>IoT เชื่อมอุปกรณ์กับเครือข่าย/บริการข้อมูล ทำให้สื่อสาร ติดตาม วิเคราะห์ หรือควบคุมจากระบบอื่นได้ ไม่ได้ทำงานเฉพาะวงจรภายใน</li>
+          <li>เซนเซอร์อยู่ Perception; เครือข่ายส่งข้อมูลอยู่ Network; gateway ตรวจ threshold อยู่ Edge/Processing; dashboard/แจ้งเตือนอยู่ Application และคำสั่งพัดลมย้อนกลับไปยัง actuator</li>
+          <li>MQTT ใช้ publish/subscribe ผ่าน broker เหมาะกับ telemetry หลายผู้รับ; HTTP ใช้ request/response เหมาะกับ REST API และการเชื่อมระบบเว็บ</li>
+          <li>BLE ออกแบบให้สื่อสารระยะใกล้โดยใช้พลังงานต่ำกว่า Wi-Fi จึงช่วยยืดอายุแบตเตอรี่</li>
+          <li>ตัวอย่าง: ใช้ TLS, credential ไม่ซ้ำ/เปลี่ยนรหัสเริ่มต้น, จำกัดสิทธิ์ broker, อัปเดต firmware ที่ตรวจสอบแหล่งที่มาได้ และแบ่งเครือข่าย OT</li>
+        </ol>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- ปุ่มนำทาง -->
   <div class="page-nav">
     <a href="index.html">← <span class="th-only">กลับหน้าสารบัญหลัก</span><span class="en-only">Back to Contents</span></a>
     <a href="ch02-iot-boards.html" class="next"><span class="th-only">บทที่ 02: บอร์ดสำหรับการพัฒนา IoT</span><span class="en-only">Chapter 02: IoT Development Boards</span> →</a>
   </div>
-
 </div>
 </main>
+<footer><strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong><strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong></footer>
+<script>
+const CURRENT_PAGE = 'ch01';
 
-<footer>
-  <strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong>
-  <strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong>
-</footer>
-<script>const CURRENT_PAGE='ch01';</script>
+function toggleAnswers(panelId, button) {
+  const panel = document.getElementById(panelId);
+  const isOpen = button.getAttribute('aria-expanded') === 'true';
+  panel.style.display = isOpen ? 'none' : 'block';
+  button.setAttribute('aria-expanded', String(!isOpen));
+}
+
+function copyCode(codeId, button) {
+  const code = document.getElementById(codeId).textContent;
+  const status = button.closest('.code-card').querySelector('.copy-status');
+  const report = copied => {
+    status.textContent = copied ? 'คัดลอกโค้ดแล้ว / Code copied.' : 'คัดลอกไม่สำเร็จ กรุณาเลือกและคัดลอกด้วยตนเอง / Copy failed; please copy manually.';
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(code).then(() => report(true)).catch(() => report(fallbackCopy(code)));
+  } else {
+    report(fallbackCopy(code));
+  }
+}
+
+function fallbackCopy(text) {
+  const temporary = document.createElement('textarea');
+  temporary.value = text;
+  temporary.setAttribute('readonly', '');
+  temporary.style.position = 'fixed';
+  temporary.style.opacity = '0';
+  document.body.appendChild(temporary);
+  temporary.select();
+  let copied = false;
+  try { copied = document.execCommand('copy'); } finally { temporary.remove(); }
+  return copied;
+}
+</script>
 <script src="js/nav.js"></script>
 </body>
 </html>

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="th" data-title-th="บทที่ 08: การรับส่งข้อมูลระหว่างอุปกรณ์ | สื่อการเรียนการสอน IoT" data-title-en="Chapter 08: Device Communication | IoT Teaching Materials">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 08: การรับส่งข้อมูลระหว่างอุปกรณ์</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔗</text></svg>">
+<script>!function(){var l=localStorage.getItem('lang');if(l==='en')document.documentElement.lang='en'}()</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .lesson-intro { max-width: 1000px; }
+  .objective-list { margin: 0.6rem 0 0 1.35rem; }
+  .objective-list li, .line-notes li { margin: 0.42rem 0; }
+  .lesson-table-wrap { overflow-x: auto; margin: 1rem 0 1.25rem; border-radius: 10px; }
+  .lesson-table { min-width: 700px; }
+  .lesson-table td, .lesson-table th { vertical-align: top; }
+  .code-card { overflow: hidden; border: 1px solid var(--border); border-radius: 14px; margin: 1.25rem 0; background: var(--card); box-shadow: var(--shadow); }
+  .code-card-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .code-card-header strong { color: var(--primary-dark); }
+  .copy-btn { background: #c2410c; color: #fff; border: 0; border-radius: 8px; padding: 0.45rem 0.8rem; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .copy-btn:hover { background: #9a3412; }
+  .copy-status { min-height: 1.5rem; padding: 0 1rem; color: #047857; font-size: 0.84rem; }
+  .code-card pre { margin: 0; padding: 1rem 1.15rem; overflow-x: auto; background: #0f172a; color: #e2e8f0; font: 0.88rem/1.65 Consolas, "Courier New", monospace; tab-size: 2; }
+  .code-card code { font: inherit; }
+  .line-notes { margin: 0.5rem 0 1.25rem 1.4rem; }
+  .record-table { min-width: 720px; }
+  .answer-panel { display: none; margin-top: 0.85rem; padding: 1rem 1.2rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
+  .answer-panel ol { margin-left: 1.2rem; }
+  .lab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+  .lab-actions .btn { margin-top: 0.25rem; }
+  .chapter-note { color: var(--text-light); font-size: 0.88rem; }
+  .diagram-wrap { margin: 1.2rem 0; padding: 1rem; overflow-x: auto; text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+  .diagram-wrap svg { display: block; width: 100%; height: auto; max-width: 1000px; margin: 0 auto; }
+  .diagram-caption { margin-top: 0.7rem; color: var(--text-light); font-size: 0.9rem; }
+  .btn.btn-green { background: linear-gradient(135deg, #047857, #065f46); color: #fff; }
+  .btn.btn-green:hover { background: linear-gradient(135deg, #065f46, #064e3b); }
+  [data-theme="dark"] .copy-status { color: #6ee7b7; }
+  [data-theme="dark"] .code-card-header strong { color: #93c5fd; }
+  @media (max-width: 640px) {
+    .code-card-header { align-items: flex-start; flex-direction: column; }
+    .code-card pre { font-size: 0.78rem; }
+    .lesson-table { font-size: 0.84rem; }
+    .diagram-wrap { padding: 0.5rem; }
+    .diagram-wrap svg { min-width: 760px; }
+  }
+</style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main id="main-content" tabindex="-1">
+<div class="page-header">
+  <div class="page-header-inner">
+    <span class="page-header-icon">🔗</span>
+    <div>
+      <h1 class="th-only">บทที่ 08: การรับส่งข้อมูลระหว่างอุปกรณ์</h1>
+      <h1 class="en-only">Chapter 08: Device Communication</h1>
+      <p class="th-only">ทำความเข้าใจ UART, SPI, I²C และสื่อสารกับจอ OLED ผ่านบัส I²C</p>
+      <p class="en-only">Understand UART, SPI and I²C, then communicate with an OLED over I²C.</p>
+    </div>
+  </div>
+</div>
+<div class="container">
+  <div class="section lesson-intro"><div class="card">
+    <p>ไมโครคอนโทรลเลอร์มักสื่อสารกับเซนเซอร์ จอแสดงผล และโมดูลอื่นผ่านบัสอนุกรม แต่ละมาตรฐานกำหนดวิธีจัดเวลา สายสัญญาณ และการระบุอุปกรณ์ต่างกัน บทนี้เริ่มจากการแยกคุณสมบัติ UART, SPI และ I²C จากนั้นฝึกตรวจหา I²C address และส่งข้อความ/กราฟิกไปยังจอ OLED SSD1306</p>
+  </div></div>
+
+  <section class="section" aria-labelledby="ch8-objectives">
+    <h2 class="section-title" id="ch8-objectives"><span class="th-only">ส่วนที่ 1: จุดประสงค์การเรียนรู้</span><span class="en-only">Part 1: Learning Objectives</span></h2>
+    <div class="card"><p>เมื่อเรียนจบบทนี้ ผู้เรียนสามารถ:</p>
+      <ol class="objective-list">
+        <li>เปรียบเทียบการสื่อสาร UART, SPI และ I²C ในด้านจำนวนสาย การกำหนดเวลา และรูปแบบการเลือกอุปกรณ์ได้</li>
+        <li>ต่อบัส I²C ของ ESP32 30-Pin โดยใช้ GPIO21 (SDA), GPIO22 (SCL), 3V3 และ GND ได้ถูกต้อง</li>
+        <li>เขียนโปรแกรม I²C scanner เพื่อค้นหา address ของอุปกรณ์และเลือก address ให้ไลบรารีจอได้</li>
+        <li>เริ่มต้นจอ OLED SSD1306 และแสดงข้อความ/กราฟิกด้วย Arduino IDE ได้</li>
+        <li>อธิบายความสำคัญของ pull-up, กราวด์ร่วม, ระดับแรงดัน และการตรวจสอบสัญญาณเมื่อบัสไม่ทำงานได้</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch8-theory">
+    <h2 class="section-title" id="ch8-theory"><span class="th-only">ส่วนที่ 2: บทนำและหลักการทางทฤษฎี</span><span class="en-only">Part 2: Introduction and Theory</span></h2>
+    <div class="card">
+      <h3>8.1 ภาพรวมการสื่อสารอนุกรม</h3>
+      <p>การสื่อสารอนุกรมส่งข้อมูลทีละบิตผ่านสายสัญญาณ ทำให้ใช้ขาน้อยกว่าการส่งข้อมูลแบบขนาน ก่อนต่อวงจรต้องทราบชนิดบัส แรงดันลอจิก และผังขาของโมดูลเสมอ คำว่า TX/RX หรือ SDA/SCL ระบุบทบาทของสัญญาณ ไม่ได้ยืนยันว่าโมดูลทุกตัวใช้แรงดันเท่ากัน</p>
+      <h3>8.2 UART: รับส่งข้อมูลแบบอะซิงโครนัส</h3>
+      <p>UART (Universal Asynchronous Receiver/Transmitter) ส่งข้อมูลแบบไม่ใช้สัญญาณนาฬิกาแยก ผู้ส่งและผู้รับจึงต้องตั้ง baud rate และรูปแบบเฟรมให้ตรงกัน เช่น 9600 baud, 8 data bits, no parity, 1 stop bit (8N1) การเชื่อมสองอุปกรณ์ทั่วไปไขว้ TX ของฝั่งหนึ่งไป RX ของอีกฝั่ง และต่อ GND ร่วม หากทดลอง loopback บนบอร์ดเดียว ให้ต่อ TX2 GPIO17 เข้ากับ RX2 GPIO16 โดยตรงเพื่อทดสอบการส่งกลับเข้า UART2</p>
+      <p>เฟรม UART มี start bit, data bits, parity (ถ้าเปิดใช้) และ stop bit ข้อมูลใน Serial Monitor ผ่าน USB-to-UART ของบอร์ดมักเป็น UART0; UART2 แยกจากพอร์ต USB และใช้ขาที่กำหนดเองด้วย <code>Serial2.begin(baud, config, rxPin, txPin)</code></p>
+      <h3>8.3 SPI: บัสซิงโครนัสความเร็วสูง</h3>
+      <p>SPI (Serial Peripheral Interface) ใช้สัญญาณ SCK (clock), MOSI (controller ส่งข้อมูล), MISO (อุปกรณ์ส่งกลับ) และ CS/SS สำหรับเลือกอุปกรณ์ สัญญาณ MOSI/MISO แยกกันจึงรับส่งได้สองทิศทางพร้อมกัน (full-duplex) เมื่อมีอุปกรณ์หลายตัว มักใช้ CS แยกสำหรับแต่ละตัว และทุกอุปกรณ์ต้องใช้ SCK/MOSI/MISO ร่วมตามการออกแบบ ข้อดีคือเรียบง่ายและเร็ว; ข้อแลกเปลี่ยนคือใช้สายและขา CS เพิ่ม ไม่มี address แบบ I²C</p>
+      <h3>8.4 I²C: สองสาย หลายอุปกรณ์</h3>
+      <p>I²C (Inter-Integrated Circuit) ใช้ SDA ส่งข้อมูลและ SCL เป็นสัญญาณนาฬิกา อุปกรณ์บนบัสมี address (โดยทั่วไป 7 บิต) ตัวควบคุมเริ่มด้วย START, ส่ง address และบิตอ่าน/เขียน, ตรวจ ACK/NACK, รับหรือส่งข้อมูล แล้วจบด้วย STOP สาย SDA/SCL เป็น open-drain/open-collector จึงต้องมีตัวต้านทาน pull-up ไปยังแรงดันลอจิกของบัส บอร์ดหรือโมดูล OLED หลายรุ่นติดตั้ง pull-up มาแล้ว หากมีหลายโมดูล อย่าต่อ pull-up ซ้ำจนค่ารวมต่ำเกินไป</p>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 960 300" role="img" aria-labelledby="i2c-time-title i2c-time-desc">
+          <title id="i2c-time-title">ลำดับการสื่อสาร I²C</title>
+          <desc id="i2c-time-desc">ไดอะแกรมแสดง START, address และ R/W, ACK, data, ACK และ STOP ตามลำดับ</desc>
+          <rect x="1" y="1" width="958" height="298" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="34" y="42" font-size="21" font-weight="700" fill="#0f172a">I²C transaction (ตัวอย่างการเขียน 1 byte)</text>
+          <text x="34" y="104" font-size="18" font-weight="700" fill="#1e3a8a">SCL</text>
+          <path d="M110 100 H185 V74 H215 V100 H245 V74 H275 V100 H305 V74 H335 V100 H365 V74 H395 V100 H425 V74 H455 V100 H485 V74 H515 V100 H545 V74 H575 V100 H605 V74 H635 V100 H665 V74 H695 V100 H725 V74 H755 V100 H785 V74 H815 V100 H845" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>
+          <text x="34" y="183" font-size="18" font-weight="700" fill="#166534">SDA</text>
+          <path d="M110 160 H185 V205 H215 V160 H245 V205 H305 V160 H335 V205 H365 V160 H395 V205 H425 V160 H455 V205 H485 V160 H515 V205 H545 V160 H575 V205 H605 V160 H635 V205 H665 V160 H695 V205 H725 V160 H755 V205 H785 V160 H815 V205 H845" fill="none" stroke="#16a34a" stroke-width="4" stroke-linejoin="round"/>
+          <g font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">
+            <text x="145" y="245">START</text><text x="290" y="245">7-bit address</text><text x="430" y="245">R/W</text>
+            <text x="505" y="245">ACK</text><text x="610" y="245">Data (8 bits)</text><text x="765" y="245">ACK</text><text x="850" y="245">STOP</text>
+          </g>
+          <g stroke="#475569" stroke-width="1.5" stroke-dasharray="4 4"><path d="M185 115 V220"/><path d="M455 115 V220"/><path d="M545 115 V220"/><path d="M785 115 V220"/><path d="M845 115 V220"/></g>
+          <text x="110" y="278" font-size="13" fill="#334155">ข้อมูล SDA เปลี่ยนเมื่อ SCL ต่ำ; START/STOP เป็นเงื่อนไขพิเศษขณะ SCL สูง</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 8.1 ลำดับบิตและเงื่อนไขพื้นฐานของการส่งข้อมูลบนบัส I²C</figcaption>
+      </figure>
+      <h3>8.5 การค้นหา address และข้อผิดพลาดที่พบบ่อย</h3>
+      <p>I²C scanner ส่งคำขอเริ่มต้นไปยัง address ที่อนุญาตทีละค่าแล้วตรวจผล ACK อุปกรณ์ที่ตอบ ACK จะถูกรายงานเป็น address ที่พบ วิธีนี้ช่วยแยกความผิดพลาดด้านสาย/ไฟเลี้ยงออกจากการตั้ง address ผิด แต่การพบ address ไม่ได้ยืนยันว่าตั้งไลบรารีหรือชนิดจอถูกต้องเสมอ OLED SSD1306 มักใช้ 0x3C หรือ 0x3D; ให้ใช้ค่าที่ scanner พบจริง</p>
+      <div class="warn-box"><strong>ตรวจสอบก่อนจ่ายไฟ:</strong> ESP32 ใช้ลอจิก 3.3 V ไม่ทน 5 V ที่ GPIO ตรวจแรงดัน pull-up ของบอร์ด I²C และอย่าต่อ SDA/SCL ที่ถูกดึงขึ้น 5 V เข้าบอร์ดโดยตรง เลือก VCC 3V3 กับโมดูล OLED ที่รองรับ และต่อ GND ร่วมทุกครั้ง</div>
+      <div class="info-box"><strong>ลำดับไล่ปัญหา I²C:</strong> (1) ตรวจ VCC/GND (2) ตรวจ SDA=GPIO21 และ SCL=GPIO22 (3) ตรวจ pull-up และแรงดันบัส (4) รัน scanner (5) ใช้ address ที่พบ (6) ตรวจชนิดไดรเวอร์ OLED และไลบรารี</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch8-pinout">
+    <h2 class="section-title" id="ch8-pinout"><span class="th-only">ส่วนที่ 3: ตารางสรุปข้อมูลและขาเชื่อมต่อ (Pinout)</span><span class="en-only">Part 3: ESP32 Specifications and Pinout</span></h2>
+    <div class="card">
+      <h3>8.6 เปรียบเทียบบัสสื่อสาร</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>บัส</th><th>สัญญาณหลัก</th><th>การกำหนดจังหวะ/อุปกรณ์</th><th>จุดเด่นและข้อจำกัด</th></tr></thead>
+        <tbody>
+          <tr><td>UART</td><td>TX, RX, GND</td><td>ไม่มี clock แยก; ต้องตั้ง baud/config ตรงกัน</td><td>ต่อสื่อสารสองอุปกรณ์ง่าย; โดยทั่วไป point-to-point; ต้องไขว้ TX/RX</td></tr>
+          <tr><td>SPI</td><td>SCK, MOSI, MISO, CS</td><td>มี clock; เลือกอุปกรณ์ด้วย CS</td><td>เร็วและ full-duplex; ใช้สาย/ขา CS มากขึ้น</td></tr>
+          <tr><td>I²C</td><td>SDA, SCL, GND</td><td>มี clock; อุปกรณ์ตอบ address และ ACK/NACK</td><td>ใช้สองสายร่วมหลายอุปกรณ์; ต้องมี pull-up และ address ต้องไม่ชนกัน</td></tr>
+        </tbody>
+      </table></div>
+      <h3>8.7 Pinout สำหรับ ESP32 DevKit V1 (30-Pin) ที่ใช้ในบทนี้</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>ป้ายขา</th><th>GPIO/หน้าที่</th><th>ใช้งานในบท</th><th>ข้อควรระวัง</th></tr></thead>
+        <tbody>
+          <tr><td>D21</td><td>GPIO21; I²C SDA โดยทั่วไป</td><td>OLED SDA; <code>Wire.begin(21, 22)</code></td><td>ตรวจแรงดัน pull-up ของบัสว่าไม่เกิน 3.3 V</td></tr>
+          <tr><td>D22</td><td>GPIO22; I²C SCL โดยทั่วไป</td><td>OLED SCL; <code>Wire.begin(21, 22)</code></td><td>บัส I²C ใช้ open-drain และต้องมี pull-up</td></tr>
+          <tr><td>RX2</td><td>GPIO16; UART2 RX</td><td>รับ loopback จาก GPIO17</td><td>UART2 ต้องกำหนด RX/TX ให้ตรงกับโค้ด</td></tr>
+          <tr><td>TX2</td><td>GPIO17; UART2 TX</td><td>ส่ง loopback ไป GPIO16</td><td>ห้ามต่อเอาต์พุตสองตัวชนกัน</td></tr>
+          <tr><td>D18</td><td>GPIO18; SPI SCK โดยทั่วไป</td><td>อ้างอิงขา clock สำหรับ SPI</td><td>เปลี่ยนได้ตามการกำหนด SPI ของโปรแกรม</td></tr>
+          <tr><td>D19</td><td>GPIO19; SPI MISO โดยทั่วไป</td><td>รับข้อมูลจากอุปกรณ์ SPI</td><td>ไม่ใช่ขาที่ใช้ในวงจร OLED I²C</td></tr>
+          <tr><td>D23</td><td>GPIO23; SPI MOSI โดยทั่วไป</td><td>ส่งข้อมูลไปอุปกรณ์ SPI</td><td>ตรวจ CS และแรงดันของ peripheral</td></tr>
+          <tr><td>3V3 / GND</td><td>ไฟเลี้ยงและกราวด์ร่วม</td><td>จ่ายไฟ OLED และเป็น reference</td><td>ใช้ 3V3 เมื่อโมดูลรองรับ; ห้ามส่ง 5 V เข้าขา GPIO</td></tr>
+        </tbody>
+      </table></div>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 980 420" role="img" aria-labelledby="i2c-wire-title i2c-wire-desc">
+          <title id="i2c-wire-title">การต่อ ESP32 กับ OLED I²C และวงจร UART2 loopback</title>
+          <desc id="i2c-wire-desc">GPIO21 ต่อ SDA, GPIO22 ต่อ SCL, 3V3 ต่อ VCC, GND ต่อ GND; GPIO17 TX2 ต่อ jumper เข้ากับ GPIO16 RX2</desc>
+          <rect x="1" y="1" width="978" height="418" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="28" y="38" font-size="21" font-weight="700" fill="#0f172a">ESP32 DevKit V1 30-Pin → OLED I²C (SSD1306)</text>
+          <rect x="36" y="68" width="300" height="300" rx="16" fill="#dbeafe" stroke="#1e3a8a" stroke-width="3"/>
+          <text x="186" y="103" font-size="21" font-weight="700" text-anchor="middle" fill="#0f172a">ESP32</text>
+          <g font-size="15" font-weight="700" fill="#0f172a">
+            <text x="59" y="145">3V3</text><text x="59" y="190">GND</text><text x="59" y="235">GPIO21 / SDA</text>
+            <text x="59" y="280">GPIO22 / SCL</text><text x="59" y="325">GPIO17 / TX2</text><text x="59" y="352">GPIO16 / RX2</text>
+          </g>
+          <g fill="#1e3a8a"><circle cx="310" cy="140" r="6"/><circle cx="310" cy="185" r="6"/><circle cx="310" cy="230" r="6"/><circle cx="310" cy="275" r="6"/><circle cx="310" cy="320" r="6"/><circle cx="310" cy="347" r="6"/></g>
+          <rect x="625" y="95" width="270" height="190" rx="14" fill="#dcfce7" stroke="#166534" stroke-width="3"/>
+          <text x="760" y="132" font-size="21" font-weight="700" text-anchor="middle" fill="#0f172a">OLED SSD1306</text>
+          <g font-size="16" font-weight="700" fill="#0f172a"><text x="665" y="174">VCC</text><text x="665" y="205">GND</text><text x="665" y="236">SDA</text><text x="665" y="267">SCL</text></g>
+          <g fill="#166534"><circle cx="640" cy="169" r="5"/><circle cx="640" cy="200" r="5"/><circle cx="640" cy="231" r="5"/><circle cx="640" cy="262" r="5"/></g>
+          <path d="M316 140 H455 V169 H634" fill="none" stroke="#dc2626" stroke-width="4"/><text x="470" y="158" font-size="14" fill="#991b1b">3V3 → VCC</text>
+          <path d="M316 185 H485 V200 H634" fill="none" stroke="#334155" stroke-width="4"/><text x="495" y="194" font-size="14" fill="#0f172a">GND → GND</text>
+          <path d="M316 230 H530 V231 H634" fill="none" stroke="#16a34a" stroke-width="4"/><polygon points="626,225 638,231 626,237" fill="#16a34a"/><text x="405" y="221" font-size="14" fill="#166534">GPIO21 SDA ↔ SDA</text>
+          <path d="M316 275 H555 V262 H634" fill="none" stroke="#2563eb" stroke-width="4"/><polygon points="626,256 638,262 626,268" fill="#2563eb"/><text x="405" y="294" font-size="14" fill="#1e3a8a">GPIO22 SCL ↔ SCL</text>
+          <path d="M310 320 H365 V347 H310" fill="none" stroke="#9333ea" stroke-width="4"/><path d="M365 320 V347" fill="none" stroke="#9333ea" stroke-width="4"/>
+          <rect x="410" y="320" width="485" height="60" rx="12" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2"/>
+          <text x="652" y="345" font-size="16" font-weight="700" text-anchor="middle" fill="#0f172a">UART2 loopback test: jumper GPIO17 (TX2) → GPIO16 (RX2)</text>
+          <text x="652" y="367" font-size="14" text-anchor="middle" fill="#334155">ภาพแสดงการทดสอบบนบอร์ดเดียว ไม่ใช่การต่อ TX กับ TX</text>
+          <text x="36" y="401" font-size="13" fill="#334155">ใช้ VCC 3V3 กับ OLED ที่รองรับ 3.3 V; ตรวจ pull-up บนโมดูลและใช้กราวด์ร่วมเสมอ</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 8.2 ผังต่อสายตามตัวอย่าง: I²C ใช้ GPIO21/22 ส่วนการทดสอบ UART2 ใช้สาย jumper TX2 GPIO17 ไป RX2 GPIO16</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch8-examples">
+    <h2 class="section-title" id="ch8-examples"><span class="th-only">ส่วนที่ 4: ตัวอย่างการเขียนโปรแกรม (Arduino IDE)</span><span class="en-only">Part 4: Arduino IDE Programming Examples</span></h2>
+    <div class="card">
+      <h3>ตัวอย่าง 8.1: ทดสอบ UART2 แบบ loopback</h3>
+      <p>ต่อ jumper TX2 GPIO17 เข้ากับ RX2 GPIO16 และ GND ร่วมตามรูปที่ 8.2 โค้ดส่งข้อความเป็นระยะและพิมพ์ข้อมูลที่รับกลับผ่าน Serial Monitor (USB) ใช้ทดสอบ UART2 โดยไม่ต้องมีโมดูลภายนอก</p>
+      <div class="code-card"><div class="code-card-header"><strong>ตัวอย่าง 8.1 — UART2 loopback</strong><button class="copy-btn" type="button" onclick="copyCode('ch8-code1', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div><pre><code id="ch8-code1">const int UART2_RX_PIN = 16;
+const int UART2_TX_PIN = 17;
+unsigned long lastSend = 0;
+unsigned long sequenceNumber = 0;
+
+void setup() {
+  Serial.begin(115200);
+  Serial2.begin(9600, SERIAL_8N1, UART2_RX_PIN, UART2_TX_PIN);
+  Serial.println("UART2 loopback ready: connect GPIO17 to GPIO16");
+}
+
+void loop() {
+  if (millis() - lastSend &gt;= 1000) {
+    lastSend = millis();
+    Serial2.print("test-");
+    Serial2.println(sequenceNumber++);
+  }
+
+  while (Serial2.available() &gt; 0) {
+    Serial.write(Serial2.read());
+  }
+}</code></pre><div class="copy-status" aria-live="polite"></div></div>
+      <h4>อธิบายคำสั่งทีละส่วน</h4>
+      <ol class="line-notes">
+        <li>กำหนด UART2 RX เป็น GPIO16 และ TX เป็น GPIO17 ให้ตรงกับการต่อ jumper</li>
+        <li><code>Serial.begin(115200)</code> เปิด USB Serial Monitor; <code>Serial2.begin()</code> ตั้ง UART2 ที่ 9600 baud รูปแบบ 8N1</li>
+        <li><code>millis()</code> และ <code>lastSend</code> ทำให้ส่งข้อความทุก 1 วินาทีโดยไม่หยุดโปรแกรมด้วย delay</li>
+        <li><code>Serial2.print/println()</code> ส่ง byte ออก TX2 ซึ่ง jumper นำกลับเข้า RX2</li>
+        <li><code>Serial2.available()</code> ตรวจว่ามี byte รับเข้าหรือไม่ แล้ว <code>Serial.write()</code> ส่ง byte ดิบไป Serial Monitor</li>
+      </ol>
+      <h3>ตัวอย่าง 8.2: I²C scanner ค้นหา address</h3>
+      <p>ใช้ไลบรารี <code>Wire</code> ที่มากับ Arduino core ไม่ต้องติดตั้งไลบรารีภายนอก วงจรตามรูปที่ 8.2 ใช้ SDA=GPIO21 และ SCL=GPIO22</p>
+      <div class="code-card"><div class="code-card-header"><strong>ตัวอย่าง 8.2 — I²C address scanner</strong><button class="copy-btn" type="button" onclick="copyCode('ch8-code2', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div><pre><code id="ch8-code2">#include &lt;Wire.h&gt;
+
+const int I2C_SDA_PIN = 21;
+const int I2C_SCL_PIN = 22;
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
+  Serial.println("I2C scan started");
+}
+
+void loop() {
+  int found = 0;
+  for (uint8_t address = 1; address &lt; 127; address++) {
+    Wire.beginTransmission(address);
+    uint8_t error = Wire.endTransmission();
+    if (error == 0) {
+      Serial.print("Device at 0x");
+      if (address &lt; 16) Serial.print("0");
+      Serial.println(address, HEX);
+      found++;
+    }
+  }
+  if (found == 0) Serial.println("No I2C device found");
+  else Serial.println("Scan complete");
+  delay(3000);
+}</code></pre><div class="copy-status" aria-live="polite"></div></div>
+      <h4>อธิบายคำสั่งทีละส่วน</h4>
+      <ol class="line-notes">
+        <li><code>Wire.begin(21, 22)</code> เริ่ม I²C โดยกำหนด SDA และ SCL ตามวงจร; ESP32 สามารถกำหนดขาได้เมื่อเริ่ม Wire</li>
+        <li>วนตรวจ address 1–126 ซึ่งเป็นช่วง address 7-bit ที่นำมาใช้ทั่วไป</li>
+        <li><code>beginTransmission()</code> เริ่มคำขอไปยัง address และ <code>endTransmission()</code> คืนรหัสผลการส่ง</li>
+        <li>ค่า <code>error == 0</code> หมายถึงมี ACK จึงรายงาน address เป็นเลขฐานสิบหก</li>
+        <li>สแกนซ้ำทุก 3 วินาที ช่วยให้เห็นการเปลี่ยนแปลงเมื่อถอด/เสียบอุปกรณ์</li>
+      </ol>
+      <h3>ตัวอย่าง 8.3: แสดงข้อความและกราฟิกบน OLED SSD1306</h3>
+      <p>ติดตั้งไลบรารี <strong>Adafruit SSD1306</strong> และ <strong>Adafruit GFX Library</strong> ผ่าน Library Manager ก่อนอัปโหลด เลือก address ตามผล scanner (ค่าเริ่มต้นตัวอย่างคือ 0x3C) ใช้ OLED 128×64 ที่รองรับไฟเลี้ยง 3.3 V</p>
+      <div class="code-card"><div class="code-card-header"><strong>ตัวอย่าง 8.3 — OLED text and graphics</strong><button class="copy-btn" type="button" onclick="copyCode('ch8-code3', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div><pre><code id="ch8-code3">#include &lt;Wire.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+
+const int I2C_SDA_PIN = 21;
+const int I2C_SCL_PIN = 22;
+const uint8_t OLED_ADDRESS = 0x3C;
+const int SCREEN_WIDTH = 128;
+const int SCREEN_HEIGHT = 64;
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &amp;Wire, -1);
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
+  if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS)) {
+    Serial.println("SSD1306 initialization failed");
+    while (true) delay(1000);
+  }
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(1);
+  display.setCursor(0, 0);
+  display.println("ESP32 I2C OLED");
+  display.drawLine(0, 12, 127, 12, SSD1306_WHITE);
+  display.drawRect(4, 20, 44, 28, SSD1306_WHITE);
+  display.fillCircle(82, 34, 12, SSD1306_WHITE);
+  display.display();
+}
+
+void loop() {
+  static unsigned long count = 0;
+  display.fillRect(0, 54, 128, 10, SSD1306_BLACK);
+  display.setCursor(0, 54);
+  display.print("Count: ");
+  display.print(count++);
+  display.display();
+  delay(500);
+}</code></pre><div class="copy-status" aria-live="polite"></div></div>
+      <h4>อธิบายคำสั่งทีละส่วน</h4>
+      <ol class="line-notes">
+        <li>เรียกไลบรารี Wire, Adafruit GFX และไดรเวอร์ SSD1306; ประกาศ address, ขนาดจอ และวัตถุ display</li>
+        <li><code>Wire.begin()</code> ใช้ขาเดียวกับ scanner; <code>display.begin()</code> เริ่มจอที่ address ที่ตรวจพบ</li>
+        <li>หากเริ่มจอไม่สำเร็จให้แจ้งข้อผิดพลาดและหยุด แทนการทำงานต่อแบบเงียบ</li>
+        <li><code>clearDisplay()</code> ล้าง buffer; <code>setTextColor()</code>, <code>setTextSize()</code> และ <code>setCursor()</code> กำหนดรูปแบบข้อความ</li>
+        <li><code>drawLine()</code>, <code>drawRect()</code> และ <code>fillCircle()</code> วาดกราฟิกลง buffer; <code>display.display()</code> ส่ง buffer ไปยังจอจริง</li>
+        <li>ใน <code>loop()</code> ลบเฉพาะแถบตัวนับ เขียนค่าใหม่ และส่ง buffer ซ้ำทุกครึ่งวินาที</li>
+      </ol>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 900 560" role="img" aria-labelledby="i2c-flow-title i2c-flow-desc">
+          <title id="i2c-flow-title">ผังงาน I²C scanner</title>
+          <desc id="i2c-flow-desc">เริ่มต้น Serial และ I2C วนตรวจ address ถ้าได้รับ ACK แสดง address แล้วตรวจค่าถัดไป เมื่อครบแสดงผลและหน่วงเวลาก่อนเริ่มใหม่</desc>
+          <rect x="1" y="1" width="898" height="558" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <g font-family="sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a" stroke="#1e3a8a" stroke-width="2">
+            <rect x="340" y="18" width="220" height="46" rx="23" fill="#dbeafe"/><text x="450" y="47" stroke="none">เริ่มโปรแกรม</text>
+            <rect x="300" y="86" width="300" height="58" rx="10" fill="#e0f2fe"/><text x="450" y="111" stroke="none">Serial.begin(); Wire.begin(21, 22)</text><text x="450" y="133" stroke="none">เริ่มบัสครั้งเดียวใน setup()</text>
+            <rect x="320" y="166" width="260" height="55" rx="10" fill="#ede9fe"/><text x="450" y="190" stroke="none">เริ่มรอบสแกน</text><text x="450" y="211" stroke="none">found = 0; address = 1</text>
+            <rect x="320" y="246" width="260" height="58" rx="10" fill="#e0f2fe"/><text x="450" y="270" stroke="none">probe address</text><text x="450" y="292" stroke="none">begin / end Transmission</text>
+            <path d="M450 326 L535 370 L450 414 L365 370 Z" fill="#fef3c7"/><text x="450" y="374" stroke="none">ได้รับ ACK?</text>
+            <rect x="48" y="340" width="245" height="60" rx="10" fill="#dcfce7"/><text x="170" y="365" stroke="none">ใช่: แสดง address (HEX)</text><text x="170" y="386" stroke="none">found++</text>
+            <rect x="330" y="438" width="240" height="52" rx="10" fill="#ede9fe"/><text x="450" y="470" stroke="none">address++</text>
+            <path d="M450 500 L535 535 L450 555 L365 535 Z" fill="#fef3c7"/><text x="450" y="540" font-size="13" stroke="none">address &lt; 127 ?</text>
+            <rect x="650" y="492" width="220" height="56" rx="10" fill="#ffedd5"/><text x="760" y="515" font-size="13" stroke="none">ครบช่วง: แสดงผล</text><text x="760" y="536" font-size="13" stroke="none">รอ 3 วินาที / เริ่มรอบใหม่</text>
+          </g>
+          <g fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow8)">
+            <path d="M450 64 V84"/><path d="M450 144 V164"/><path d="M450 221 V244"/><path d="M450 304 V324"/>
+            <path d="M365 370 H295"/><path d="M170 400 V464 H328"/><path d="M450 414 V436"/>
+            <path d="M450 490 V498"/><path d="M365 535 H285 V275 H318"/><path d="M535 535 H648"/>
+            <path d="M760 492 H880 V193 H582"/>
+          </g>
+          <g font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a"><text x="305" y="357">ใช่</text><text x="465" y="429">ไม่พบก็ข้ามรายงาน</text><text x="292" y="525">ใช่: ตรวจ address ถัดไป</text><text x="570" y="525">ไม่ใช่</text></g>
+          <defs><marker id="arrow8" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 8.3 ผังงานโปรแกรม I²C scanner ตั้งแต่เริ่มบัส ตรวจ ACK และแสดง address ที่พบ</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch8-lab">
+    <h2 class="section-title" id="ch8-lab"><span class="th-only">ส่วนที่ 5: ใบงานฝึกปฏิบัติ (Lab Practice)</span><span class="en-only">Part 5: Laboratory Practice</span></h2>
+    <div class="card">
+      <h3>ใบงาน 8.1: ตรวจ I²C address และแสดงข้อมูลบน OLED</h3>
+      <p><strong>วัตถุประสงค์:</strong> ต่อ I²C ถูกขา ค้นหา address และแสดงข้อความ/รูปทรงบนจอ OLED</p>
+      <h4>อุปกรณ์</h4>
+      <ul class="content-list">
+        <li>ESP32 DevKit V1 (30-Pin), สาย USB data และคอมพิวเตอร์ที่ติดตั้ง Arduino IDE</li>
+        <li>OLED SSD1306 I²C 128×64 ที่รองรับ 3.3 V, สาย jumper และ breadboard</li>
+        <li>สาย jumper หนึ่งเส้นสำหรับ UART2 loopback (GPIO17 ต่อ GPIO16); ไม่ต้องใช้ในงาน OLED</li>
+      </ul>
+      <h4>ขั้นตอนต่อวงจรและทดลอง</h4>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content">ถอด USB ก่อนต่อวงจร ต่อ OLED VCC ไป 3V3, GND ไป GND, SDA ไป GPIO21 และ SCL ไป GPIO22 ตรวจว่าโมดูลรองรับ 3.3 V</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content">จ่ายไฟและอัปโหลดตัวอย่าง 8.2 เปิด Serial Monitor ที่ 115200 baud จด address ที่พบ หากไม่พบให้ตรวจไฟเลี้ยง สาย SDA/SCL และแรงดัน pull-up</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content">ติดตั้ง Adafruit SSD1306 และ Adafruit GFX ผ่าน Library Manager แก้ <code>OLED_ADDRESS</code> ในตัวอย่าง 8.3 ให้ตรงกับ scanner</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content">อัปโหลดตัวอย่าง OLED สังเกตข้อความ เส้น สี่เหลี่ยม วงกลม และตัวนับ เปลี่ยน address เป็นค่าที่ไม่ถูกต้องเพื่อสังเกตข้อความแจ้งความล้มเหลว แล้วคืนค่าที่ถูกต้อง</div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content">ถอด OLED แล้วต่อ jumper GPIO17 TX2 ไป GPIO16 RX2 อัปโหลดตัวอย่าง 8.1 ตรวจข้อความ loopback ใน Serial Monitor จากนั้นปิดไฟและคืนวงจรเดิม</div></div>
+      </div>
+      <div class="info-box lab-actions">
+        <span>Lab 3D มีบอร์ด ESP32 และโมดูล OLED SSD1306 ให้ทดลองวางอุปกรณ์และเชื่อมต่อ I²C ตาม D21→SDA, D22→SCL, 3V3→VCC และ GND→GND จากนั้นใช้ Code Editor ตัวอย่างเพื่อทดสอบการแสดงผล หากตัวจำลองไม่แสดงภาพครบทุกคำสั่ง Adafruit ให้ยืนยันผลกับจอจริง</span>
+        <a class="btn" href="lab-3d.html">🧪 <span class="th-only">เปิดห้องทดลอง 3D</span><span class="en-only">Open 3D Lab</span></a>
+      </div>
+      <h4>ตารางบันทึกผลการทดลอง</h4>
+      <div class="lesson-table-wrap"><table class="record-table">
+        <thead><tr><th>การทดลอง</th><th>การตั้งค่า/การต่อ</th><th>ผลที่สังเกต</th><th>สรุป/หมายเหตุ</th></tr></thead>
+        <tbody>
+          <tr><td>I²C scanner</td><td>SDA 21, SCL 22</td><td>Address: __________</td><td>พบ / ไม่พบ</td></tr>
+          <tr><td>เริ่ม OLED</td><td>Address 0x_____</td><td>ข้อความแสดงหรือไม่: ______</td><td>________________</td></tr>
+          <tr><td>กราฟิก OLED</td><td>เส้น/สี่เหลี่ยม/วงกลม</td><td>________________</td><td>________________</td></tr>
+          <tr><td>UART2 loopback</td><td>GPIO17 TX → GPIO16 RX, 9600 baud</td><td>ข้อความรับกลับ: ______</td><td>________________</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch8-review">
+    <h2 class="section-title" id="ch8-review"><span class="th-only">ส่วนที่ 6: สรุปสาระสำคัญและคำถามทบทวน</span><span class="en-only">Part 6: Summary and Review Questions</span></h2>
+    <div class="card">
+      <h3>สรุปสาระสำคัญ / Key points</h3>
+      <ul class="content-list">
+        <li>UART ไม่มี clock แยก ต้องตั้ง baud/config ตรงกันและไขว้ TX/RX; ต่อ GND ร่วม</li>
+        <li>SPI ใช้ SCK, MOSI, MISO และ CS; เร็วและ full-duplex แต่ต้องใช้สายเลือกอุปกรณ์</li>
+        <li>I²C ใช้ SDA/SCL ร่วมกันหลายอุปกรณ์ผ่าน address; ต้องมี pull-up ที่แรงดันถูกต้อง</li>
+        <li>ESP32 DevKit ทั่วไปใช้ GPIO21 SDA และ GPIO22 SCL ได้ แต่กำหนดขาซ้ำใน <code>Wire.begin()</code> ให้ชัดเจน</li>
+        <li>I²C scanner ตรวจ address ที่ตอบ ACK; OLED SSD1306 พบได้บ่อยที่ 0x3C หรือ 0x3D แต่ควรยึดผลสแกนจริง</li>
+        <li>ใช้ไลบรารีไดรเวอร์จอให้ตรงรุ่นและส่ง buffer ด้วย <code>display.display()</code>; ห้ามป้อนลอจิก 5 V เข้าขา GPIO โดยตรง</li>
+      </ul>
+      <h3>คำถามทบทวน / Review questions</h3>
+      <ol class="objective-list">
+        <li>UART ต่างจาก SPI และ I²C ในเรื่อง clock และการต่อ TX/RX อย่างไร?</li>
+        <li>ESP32 DevKit V1 ใช้ GPIO ใดเป็น SDA/SCL ในตัวอย่างนี้ และเหตุใด I²C จึงต้องมี pull-up?</li>
+        <li>ผล <code>endTransmission() == 0</code> ใน I²C scanner บอกอะไร และ address OLED ที่พบบ่อยมีค่าใด?</li>
+        <li>หากต้องการต่อ OLED ตามรูปที่ 8.2 ต้องต่อสาย VCC, GND, SDA และ SCL ไปที่ใด?</li>
+        <li>ทำไมจึงต้องตรวจแรงดัน pull-up ก่อนต่อโมดูล I²C เข้ากับ ESP32?</li>
+      </ol>
+      <button class="btn btn-green" type="button" aria-expanded="false" aria-controls="ch8-answers" onclick="toggleAnswers('ch8-answers', this)"><span class="th-only">ดูแนวคำตอบ</span><span class="en-only">Show suggested answers</span></button>
+      <div class="answer-panel" id="ch8-answers"><ol>
+        <li>UART ไม่มี clock แยกและใช้ TX/RX แบบ point-to-point; SPI มี SCK และ CS; I²C มี SCL/SDA พร้อม address และ pull-up</li>
+        <li>GPIO21 เป็น SDA, GPIO22 เป็น SCL; สาย open-drain ต้องมี pull-up เพื่อให้ระดับ HIGH กลับขึ้นเมื่อไม่มีอุปกรณ์ดึงลง</li>
+        <li>หมายถึงมีอุปกรณ์ตอบ ACK ที่ address นั้น; OLED SSD1306 มักเป็น 0x3C หรือ 0x3D แต่ต้องตรวจจาก scanner</li>
+        <li>VCC ไป 3V3 (เมื่อโมดูลรองรับ), GND ไป GND, SDA ไป GPIO21 และ SCL ไป GPIO22</li>
+        <li>หาก pull-up ถูกดึงไป 5 V อาจเกินพิกัดขา ESP32 ซึ่งเป็นลอจิก 3.3 V และไม่ทน 5 V</li>
+      </ol></div>
+    </div>
+  </section>
+  <div class="page-nav">
+    <a href="ch07-pwm.html">← <span class="th-only">บทที่ 07: สัญญาณ PWM</span><span class="en-only">Chapter 07: PWM</span></a>
+    <a href="ch09-led-displays.html" class="next"><span class="th-only">บทที่ 09: 7 Segment และ 8×8 LED Matrix</span><span class="en-only">Chapter 09: 7-Segment &amp; LED Matrix</span> →</a>
+  </div>
+</div>
+</main>
+<footer><strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong><strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong></footer>
+<script>
+const CURRENT_PAGE = 'ch08';
+function toggleAnswers(panelId, button) {
+  const panel = document.getElementById(panelId);
+  const isOpen = button.getAttribute('aria-expanded') === 'true';
+  panel.style.display = isOpen ? 'none' : 'block';
+  button.setAttribute('aria-expanded', String(!isOpen));
+}
+function copyCode(codeId, button) {
+  const code = document.getElementById(codeId).textContent;
+  const status = button.closest('.code-card').querySelector('.copy-status');
+  const report = copied => {
+    status.textContent = copied ? 'คัดลอกโค้ดแล้ว / Code copied.' : 'คัดลอกไม่สำเร็จ กรุณาเลือกและคัดลอกด้วยตนเอง / Copy failed; please copy manually.';
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(code).then(() => report(true)).catch(() => report(fallbackCopy(code)));
+  } else {
+    report(fallbackCopy(code));
+  }
+}
+function fallbackCopy(text) {
+  const temporary = document.createElement('textarea');
+  temporary.value = text;
+  temporary.setAttribute('readonly', '');
+  temporary.style.position = 'fixed';
+  temporary.style.opacity = '0';
+  document.body.appendChild(temporary);
+  temporary.select();
+  let copied = false;
+  try { copied = document.execCommand('copy'); } finally { temporary.remove(); }
+  return copied;
+}
+</script>
+<script src="js/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="th" data-title-th="บทที่ 04: การทดสอบและอัปโหลดโปรแกรม | สื่อการเรียนการสอน IoT" data-title-en="Chapter 04: Testing & Uploading Code | IoT Teaching Materials">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 04: การทดสอบและอัปโหลดโปรแกรม</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💻</text></svg>">
+<script>!function(){var l=localStorage.getItem('lang');if(l==='en')document.documentElement.lang='en'}()</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .lesson-intro { max-width: 1000px; }
+  .objective-list { margin: 0.6rem 0 0 1.35rem; }
+  .objective-list li, .line-notes li { margin: 0.42rem 0; }
+  .lesson-table-wrap { overflow-x: auto; margin: 1rem 0 1.25rem; border-radius: 10px; }
+  .lesson-table { min-width: 680px; }
+  .lesson-table td, .lesson-table th { vertical-align: top; }
+  .code-card { overflow: hidden; border: 1px solid var(--border); border-radius: 14px; margin: 1.25rem 0; background: var(--card); box-shadow: var(--shadow); }
+  .code-card-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .code-card-header strong { color: var(--primary-dark); }
+  .copy-btn { background: #f97316; color: #fff; border: 0; border-radius: 8px; padding: 0.45rem 0.8rem; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .copy-btn:hover { background: #ea580c; }
+  .copy-status { min-height: 1.5rem; padding: 0 1rem; color: var(--secondary); font-size: 0.84rem; }
+  .code-card pre { margin: 0; padding: 1rem 1.15rem; overflow-x: auto; background: #0f172a; color: #e2e8f0; font: 0.88rem/1.65 Consolas, "Courier New", monospace; tab-size: 2; }
+  .code-card code { font: inherit; }
+  .line-notes { margin: 0.5rem 0 1.25rem 1.4rem; }
+  .pin-note { margin-top: 1rem; }
+  .record-table { min-width: 720px; }
+  .answer-panel { display: none; margin-top: 0.85rem; padding: 1rem 1.2rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
+  .answer-panel ol { margin-left: 1.2rem; }
+  .lab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+  .lab-actions .btn { margin-top: 0.25rem; }
+  .chapter-note { color: var(--text-light); font-size: 0.88rem; }
+  .diagram-wrap { margin: 1.25rem 0; padding: 0.75rem; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; }
+  .diagram-wrap svg { display: block; width: 100%; height: auto; min-width: 700px; margin: 0 auto; }
+  .diagram-caption { margin-top: 0.65rem; color: var(--text-light); font-size: 0.9rem; text-align: center; }
+  @media (max-width: 640px) {
+    .code-card-header { align-items: flex-start; flex-direction: column; }
+    .code-card pre { font-size: 0.78rem; }
+    .lesson-table { font-size: 0.84rem; }
+  }
+</style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main id="main-content" tabindex="-1">
+<div class="page-header">
+  <div class="page-header-inner">
+    <span class="page-header-icon">💻</span>
+    <div>
+      <h1 class="th-only">บทที่ 04: การทดสอบและอัปโหลดโปรแกรม</h1>
+      <h1 class="en-only">Chapter 04: Testing &amp; Uploading Code</h1>
+      <p class="th-only">ทดลอง Blink ทำความเข้าใจโครงสร้างสเก็ตช์ การอัปโหลด และการสื่อสารผ่าน Serial Monitor / Plotter</p>
+      <p class="en-only">Build a Blink sketch, understand the program structure and upload process, and inspect serial output.</p>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="section lesson-intro">
+    <div class="card">
+      <p class="th-only">บทนี้เชื่อมโยงการติดตั้งจากบทที่ 03 ไปสู่การทดลองโปรแกรมบนบอร์ด ESP32 จริง ผู้เรียนจะเริ่มจากไฟ LED กระพริบ ตรวจสอบการเลือกบอร์ด/พอร์ต ฝึกอ่านผลจาก Serial และเรียนรู้ความแตกต่างระหว่างสัญญาณ Active HIGH กับ Active LOW</p>
+      <p class="en-only">This chapter moves from the setup in Chapter 03 to running a real ESP32 sketch. Learners will test Blink, verify board and port selection, inspect serial output, and distinguish active-HIGH from active-LOW signals.</p>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="ch4-objectives">
+    <h2 class="section-title" id="ch4-objectives"><span class="th-only">ส่วนที่ 1: จุดประสงค์การเรียนรู้</span><span class="en-only">Part 1: Learning Objectives</span></h2>
+    <div class="card">
+      <p class="th-only">เมื่อเรียนจบบทนี้ ผู้เรียนสามารถ:</p><p class="en-only">By the end of this chapter, learners can:</p>
+      <ol class="objective-list">
+        <li><span class="th-only">อธิบายลำดับ Verify, Compile, Upload และการเริ่มทำงานของโปรแกรมบน ESP32 ได้</span><span class="en-only">Explain the Verify, Compile, Upload, and ESP32 startup sequence.</span></li>
+        <li><span class="th-only">เขียนและปรับโปรแกรม Blink โดยใช้ <code>setup()</code>, <code>loop()</code>, <code>pinMode()</code>, <code>digitalWrite()</code> และ <code>delay()</code> ได้</span><span class="en-only">Write and modify a Blink sketch using setup, loop, pinMode, digitalWrite, and delay.</span></li>
+        <li><span class="th-only">เลือกบอร์ด ESP32 DevKit V1 และพอร์ตอนุกรมที่ถูกต้อง พร้อมแก้ปัญหาอัปโหลดเบื้องต้นได้</span><span class="en-only">Select the ESP32 DevKit V1 board and serial port and troubleshoot common upload issues.</span></li>
+        <li><span class="th-only">ตั้งค่า Serial Monitor/Plotter ให้ตรงกับ baud rate และอ่านข้อมูลที่โปรแกรมส่งออกได้</span><span class="en-only">Configure the Serial Monitor/Plotter baud rate and interpret program output.</span></li>
+        <li><span class="th-only">แยกการทำงานแบบ Active HIGH/LOW และเลือกใช้ขา GPIO โดยคำนึงถึงข้อจำกัดของ ESP32 ได้</span><span class="en-only">Distinguish active-HIGH/LOW behavior and choose ESP32 GPIO pins safely.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch4-theory">
+    <h2 class="section-title" id="ch4-theory"><span class="th-only">ส่วนที่ 2: บทนำและหลักการทางทฤษฎี</span><span class="en-only">Part 2: Introduction and Theory</span></h2>
+    <div class="card">
+      <h3>4.1 จากซอร์สโค้ดสู่การทำงานบนบอร์ด</h3>
+      <p class="th-only">Arduino IDE รวมขั้นตอนเตรียมและตรวจโค้ดไว้ในเครื่องมือเดียว เมื่อกด Verify โปรแกรมจะตรวจไวยากรณ์และคอมไพล์สเก็ตช์พร้อมไลบรารีให้เป็นไฟล์ที่ชิป ESP32 ใช้ได้ จากนั้น Upload จะรีเซ็ตบอร์ดเข้าสู่ bootloader ส่งข้อมูลผ่าน USB-to-UART (เช่น CP2102 หรือ CH340) แล้วบันทึกโปรแกรมลงหน่วยความจำ Flash เมื่ออัปโหลดสำเร็จ ESP32 จะรีเซ็ตและเริ่มโปรแกรมจากต้นทาง</p>
+      <p class="en-only">Arduino IDE verifies the sketch, compiles it with its libraries, and creates a binary for the ESP32. Upload resets the board into its bootloader, transfers the binary through the USB-to-UART bridge (such as CP2102 or CH340), and writes it to flash. After upload, the ESP32 restarts and runs the new program.</p>
+      <div class="info-box">
+        <strong class="th-only">โครงสร้างสเก็ตช์</strong><strong class="en-only">Sketch structure</strong>
+        <p><code>setup()</code> ทำงานหนึ่งครั้งหลังเปิดเครื่องหรือรีเซ็ต เหมาะกับการกำหนดโหมดขาและเริ่ม Serial ส่วน <code>loop()</code> ทำงานซ้ำต่อเนื่องตราบใดที่บอร์ดได้รับไฟเลี้ยง</p>
+        <p class="chapter-note">The one-time <code>setup()</code> initializes pins and serial communication; <code>loop()</code> repeats continuously.</p>
+      </div>
+
+      <h3>4.2 สัญญาณดิจิทัลและไฟ LED</h3>
+      <p class="th-only">ขาดิจิทัลส่งสถานะ <code>HIGH</code> หรือ <code>LOW</code> เพื่อควบคุมโหลด สัญญาณ Active HIGH หมายถึงอุปกรณ์ทำงานเมื่อขาเป็น HIGH; Active LOW ทำงานเมื่อขาเป็น LOW ตัวอย่างเช่น LED ที่ต่อจากขา GPIO ผ่านตัวต้านทานลง GND มักติดเมื่อ HIGH แต่โมดูลบางชนิดหรือ LED บนบอร์ดอาจต่อวงจรกลับด้าน จึงต้องตรวจผังวงจรหรือทดลองด้วยความระมัดระวัง</p>
+      <p class="en-only">A digital output drives HIGH or LOW. An active-HIGH load turns on at HIGH; an active-LOW load turns on at LOW. A typical LED wired from GPIO through a resistor to GND is active-HIGH, but onboard LEDs and modules can be wired differently, so verify their circuit.</p>
+      <div class="formula-box">
+        <div class="formula">T = T<sub>ON</sub> + T<sub>OFF</sub> &nbsp; | &nbsp; f = 1/T</div>
+        <p class="th-only">ตัวอย่าง HIGH 500 ms และ LOW 500 ms ให้คาบ 1 s และความถี่ประมาณ 1 Hz (หนึ่งรอบต่อวินาที) การใช้ <code>delay()</code> ทำให้โปรแกรมหยุดรอ จึงเหมาะกับการเริ่มต้น แต่ไม่เหมาะเมื่อจำเป็นต้องอ่านอินพุตหรือทำงานอื่นพร้อมกัน</p>
+        <p class="en-only">For 500 ms HIGH and 500 ms LOW, the period is 1 s and the frequency is about 1 Hz. <code>delay()</code> blocks other work, so it is useful for a first example but not for responsive multitasking.</p>
+      </div>
+
+      <h3>4.3 Serial Monitor และ Serial Plotter</h3>
+      <p class="th-only">UART เป็นการรับส่งข้อมูลอนุกรม โดยปกติ Serial ที่เชื่อมกับ USB ของบอร์ด ESP32 DevKit ใช้ GPIO1 (TX0) และ GPIO3 (RX0) ผ่านชิป USB-to-UART โปรแกรมเริ่มช่องทางนี้ด้วย <code>Serial.begin(115200)</code> และส่งข้อความด้วย <code>Serial.print()</code> หรือ <code>Serial.println()</code> อัตรา baud ใน IDE ต้องตรงกับค่าที่โค้ดกำหนด มิฉะนั้นข้อความอาจอ่านไม่ออก</p>
+      <p class="en-only">The ESP32 DevKit USB serial bridge normally uses GPIO1 (TX0) and GPIO3 (RX0). Start it with <code>Serial.begin(115200)</code>, then send text with <code>Serial.print()</code> or <code>Serial.println()</code>. The IDE baud rate must match the sketch.</p>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 980 360" role="img" aria-labelledby="ch4-serial-title ch4-serial-desc">
+          <title id="ch4-serial-title">แผนภาพการสื่อสาร Serial ระหว่าง ESP32 กับคอมพิวเตอร์</title>
+          <desc id="ch4-serial-desc">GPIO1 TX0 ของ ESP32 ส่งเข้า RX ของ USB-to-UART และ TX ของ bridge ส่งเข้า GPIO3 RX0 พร้อม USB เชื่อมต่อคอมพิวเตอร์และต่อกราวด์ร่วม</desc>
+          <defs><marker id="ch4-serial-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L0 6L9 3z" fill="#334155"/></marker></defs>
+          <rect x="1" y="1" width="978" height="358" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="490" y="35" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">เส้นทางข้อมูล Serial ผ่าน USB-to-UART</text>
+          <g font-family="sans-serif" text-anchor="middle" fill="#0f172a">
+            <rect x="52" y="111" width="225" height="130" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+            <text x="164" y="148" font-size="17" font-weight="700">ESP32 DevKit</text><text x="164" y="179" font-size="14">GPIO1 · TX0</text><text x="164" y="211" font-size="14">GPIO3 · RX0</text>
+            <rect x="385" y="111" width="225" height="130" rx="14" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+            <text x="497" y="148" font-size="17" font-weight="700">USB-to-UART</text><text x="497" y="179" font-size="14">CP2102 / CH340</text><text x="497" y="211" font-size="13">UART ↔ USB</text>
+            <rect x="718" y="111" width="210" height="130" rx="14" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+            <text x="823" y="148" font-size="17" font-weight="700">คอมพิวเตอร์</text><text x="823" y="179" font-size="14">Arduino IDE</text><text x="823" y="211" font-size="13">Serial Monitor</text>
+          </g>
+          <path d="M385 164H280" fill="none" stroke="#c2410c" stroke-width="3" marker-end="url(#ch4-serial-arrow)"/>
+          <text x="333" y="151" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#9a3412">TX0 → RXD</text>
+          <path d="M280 202H385" fill="none" stroke="#0369a1" stroke-width="3" marker-end="url(#ch4-serial-arrow)"/>
+          <text x="333" y="222" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#075985">TXD → RX0</text>
+          <path d="M610 184H715" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#ch4-serial-arrow)"/>
+          <text x="663" y="170" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#334155">USB Data</text>
+          <path d="M164 241V286H497V241M497 286H823V241" fill="none" stroke="#475569" stroke-width="2.5"/>
+          <text x="497" y="309" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#334155">GND ร่วม · ตั้ง Baud Rate ให้ตรงกับ Serial.begin() เช่น 115200</text>
+          <text x="490" y="340" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#334155">TX ของอุปกรณ์หนึ่งต่อกับ RX ของอีกฝั่งเสมอ; ตรวจแรงดันลอจิก 3.3 V</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 4.1 ผังการสื่อสาร Serial: ESP32 TX/RX ↔ USB-to-UART ↔ คอมพิวเตอร์</figcaption>
+      </figure>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 980 390" role="img" aria-labelledby="ch4-monitor-title ch4-monitor-desc">
+          <title id="ch4-monitor-title">ภาพจำลองหน้าต่าง Serial Monitor และการตั้งค่า Baud Rate</title>
+          <desc id="ch4-monitor-desc">แสดงตัวอย่างข้อความจาก ESP32 ใน Serial Monitor ช่องส่งข้อความ และเมนู Baud Rate ที่เลือก 115200 ให้ตรงกับโค้ด</desc>
+          <rect x="1" y="1" width="978" height="388" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <rect x="96" y="42" width="788" height="306" rx="12" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+          <rect x="96" y="42" width="788" height="39" rx="12" fill="#0f766e"/>
+          <text x="121" y="67" font-family="sans-serif" font-size="15" font-weight="700" fill="#fff">Serial Monitor · COM4</text>
+          <circle cx="850" cy="61" r="6" fill="#fecaca"/><circle cx="828" cy="61" r="6" fill="#fde68a"/><circle cx="806" cy="61" r="6" fill="#bbf7d0"/>
+          <rect x="119" y="94" width="742" height="174" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+          <g font-family="Consolas, monospace" font-size="14" fill="#0f172a">
+            <text x="139" y="126">ESP32 ready</text><text x="139" y="157">counter = 0</text><text x="139" y="188">counter = 1</text><text x="139" y="219">counter = 2</text>
+          </g>
+          <rect x="119" y="282" width="500" height="38" rx="6" fill="#fff" stroke="#64748b"/>
+          <text x="136" y="306" font-family="sans-serif" font-size="13" fill="#64748b">พิมพ์ข้อความเพื่อส่งไปยังบอร์ด...</text>
+          <rect x="632" y="282" width="98" height="38" rx="6" fill="#1d4ed8"/><text x="681" y="306" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">Send</text>
+          <rect x="744" y="282" width="117" height="38" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+          <text x="802" y="297" font-family="sans-serif" font-size="10" text-anchor="middle" fill="#7c2d12">Baud Rate</text><text x="802" y="313" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#7c2d12">115200 ▾</text>
+          <text x="802" y="338" font-family="sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#7c2d12">ต้องตรงกับ Serial.begin(115200)</text>
+          <text x="490" y="370" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#334155">หากเห็นอักขระผิดเพี้ยน ให้ตรวจ baud rate และการตั้งค่า line ending</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 4.2 ภาพจำลอง Serial Monitor แสดงข้อความที่รับ ช่องส่งข้อมูล และเมนู Baud Rate</figcaption>
+      </figure>
+      <div class="warn-box">
+        <strong class="th-only">ข้อควรระวังด้านไฟฟ้า</strong><strong class="en-only">Electrical safety</strong>
+        <p>ESP32 ใช้ลอจิก 3.3 V และขา GPIO ไม่ทนสัญญาณ 5 V ห้ามป้อน 5 V เข้าขา GPIO โดยตรง และอย่าให้ขา GPIO จ่ายกระแสแก่โหลดมากเกินไป</p>
+        <p class="chapter-note">ESP32 GPIO is 3.3 V logic and is not 5 V tolerant. Never connect a 5 V signal directly to a GPIO.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch4-pinout">
+    <h2 class="section-title" id="ch4-pinout"><span class="th-only">ส่วนที่ 3: ตารางสรุปข้อมูลและขาเชื่อมต่อ (Pinout)</span><span class="en-only">Part 3: ESP32 Specifications and Pinout</span></h2>
+    <div class="card">
+      <h3>4.4 สเปกอ้างอิงของ ESP32 DevKit V1 แบบ 30-Pin</h3>
+      <p class="th-only">ตารางนี้อ้างอิงบอร์ด ESP32 DevKit V1 ที่ใช้โมดูล ESP32-WROOM-32 ซึ่งพบได้ทั่วไป ชื่อ silk-screen และตำแหน่งขาอาจต่างกันตามผู้ผลิต ควรตรวจชื่อ GPIO ที่พิมพ์บนบอร์ดจริงก่อนต่อวงจร</p>
+      <p class="en-only">This reference describes a common 30-pin ESP32 DevKit V1 with an ESP32-WROOM-32. Silkscreen labels and layout vary by vendor; always confirm the GPIO label on the actual board.</p>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>รายการ / Item</th><th>ข้อมูลอ้างอิง / Reference</th><th>หมายเหตุ / Notes</th></tr></thead>
+        <tbody>
+          <tr><td>โมดูลหลัก / Module</td><td>ESP32-WROOM-32; dual-core Xtensa LX6</td><td>ความถี่สูงสุดขึ้นกับรุ่นและการตั้งค่า (โดยทั่วไปสูงสุด 240 MHz)</td></tr>
+          <tr><td>แรงดันลอจิก / Logic</td><td>3.3 V</td><td>GPIO ไม่รองรับ 5 V โดยตรง</td></tr>
+          <tr><td>ไฟเลี้ยงบอร์ด / Board supply</td><td>USB 5 V หรือ VIN ตามสเปกบอร์ด</td><td>อย่าป้อนแรงดันย้อนเข้าขา 3V3</td></tr>
+          <tr><td>หน่วยความจำ / Memory</td><td>Flash มักเป็น 4 MB</td><td>ขึ้นกับโมดูลย่อย; SRAM ภายในชิปไม่ใช่พื้นที่เก็บไฟล์ถาวร</td></tr>
+          <tr><td>เครือข่าย / Radio</td><td>Wi-Fi 2.4 GHz 802.11 b/g/n และ Bluetooth</td><td>การใช้ Wi-Fi มีผลกับการเลือกช่อง ADC</td></tr>
+          <tr><td>GPIO เอาต์พุต / Output GPIO</td><td>GPIO หลายขาทำงานเป็นดิจิทัล/PWM ได้</td><td>GPIO34–39 เป็น input-only; GPIO6–11 ใช้กับ Flash ภายใน</td></tr>
+          <tr><td>ADC / Analog input</td><td>ADC 12-bit โดยค่าที่อ่านทั่วไปอยู่ช่วง 0–4095</td><td>ความแม่นยำจริงขึ้นกับ attenuation, calibration และวงจรอินพุต</td></tr>
+          <tr><td>ขา DAC / DAC pins</td><td>GPIO25 (DAC1), GPIO26 (DAC2)</td><td>DAC รุ่นดั้งเดิม 8-bit; ไม่ใช่ขา PWM ทุกขา</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>4.5 ผังขา 30-Pin ตามบอร์ดในห้องทดลอง</h3>
+      <p class="chapter-note">ป้าย Dxx ในห้องทดลองหมายถึง GPIO หมายเลขเดียวกัน เช่น D23 = GPIO23. Common board revisions may label some pins by GPIO number only.</p>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>แถวฝั่งที่ 1 / Side 1</th><th>GPIO / หน้าที่และข้อจำกัด</th><th>แถวฝั่งที่ 2 / Side 2</th><th>GPIO / หน้าที่และข้อจำกัด</th></tr></thead>
+        <tbody>
+          <tr><td>3V3</td><td>จ่าย 3.3 V</td><td>VIN</td><td>ไฟเข้าบอร์ด/5 V ตามรุ่นบอร์ด</td></tr>
+          <tr><td>GND</td><td>กราวด์ร่วม</td><td>GND</td><td>กราวด์ร่วม</td></tr>
+          <tr><td>D15</td><td>GPIO15; boot-strapping</td><td>D13</td><td>GPIO13; digital/PWM</td></tr>
+          <tr><td>D2 (LED)</td><td>GPIO2; LED บนบอร์ดหลายรุ่น; strapping</td><td>D12</td><td>GPIO12; boot-strapping, ใช้ด้วยความระวัง</td></tr>
+          <tr><td>D4</td><td>GPIO4; digital input/output</td><td>D14</td><td>GPIO14; digital/PWM</td></tr>
+          <tr><td>RX2</td><td>GPIO16; UART2 RX</td><td>D27</td><td>GPIO27; digital/ADC2</td></tr>
+          <tr><td>TX2</td><td>GPIO17; UART2 TX</td><td>D26</td><td>GPIO26; DAC2/ADC2</td></tr>
+          <tr><td>D5</td><td>GPIO5; boot-strapping</td><td>D25</td><td>GPIO25; DAC1/ADC2</td></tr>
+          <tr><td>D18</td><td>GPIO18; SPI SCK โดยทั่วไป</td><td>D33</td><td>GPIO33; ADC1/input/output</td></tr>
+          <tr><td>D19</td><td>GPIO19; SPI MISO โดยทั่วไป</td><td>D32</td><td>GPIO32; ADC1/input/output</td></tr>
+          <tr><td>D21</td><td>GPIO21; I²C SDA โดยทั่วไป</td><td>D35</td><td>GPIO35; ADC1, input-only</td></tr>
+          <tr><td>RX0</td><td>GPIO3; UART0 RX / USB serial</td><td>D34</td><td>GPIO34; ADC1, input-only</td></tr>
+          <tr><td>TX0</td><td>GPIO1; UART0 TX / USB serial</td><td>VN</td><td>GPIO39; ADC1, input-only</td></tr>
+          <tr><td>D22</td><td>GPIO22; I²C SCL โดยทั่วไป</td><td>VP</td><td>GPIO36; ADC1, input-only</td></tr>
+          <tr><td>D23</td><td>GPIO23; SPI MOSI โดยทั่วไป</td><td>EN</td><td>Enable/Reset ของโมดูล</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn-box">
+        <p><strong>ขาสำคัญ:</strong> GPIO34–39 รับสัญญาณเข้าเท่านั้นและไม่มี internal pull-up/down; GPIO6–11 ต่อกับ Flash; GPIO0, 2, 5, 12, 15 เป็นขาที่เกี่ยวข้องกับการเลือกโหมดบูตในบางการออกแบบ; GPIO1/3 ใช้ UART0. เลือก GPIO4 หรือ GPIO23 สำหรับตัวอย่างทั่วไป และตรวจบอร์ดจริงก่อนใช้</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch4-examples">
+    <h2 class="section-title" id="ch4-examples"><span class="th-only">ส่วนที่ 4: ตัวอย่างการเขียนโปรแกรม (Arduino IDE)</span><span class="en-only">Part 4: Arduino IDE Programming Examples</span></h2>
+    <div class="card">
+      <h3>ตัวอย่างที่ 1: Blink พื้นฐานด้วย LED บนบอร์ด</h3>
+      <p class="th-only">ตัวอย่างนี้ใช้ GPIO2 ซึ่งเชื่อมกับ LED บนบอร์ด DevKit V1 หลายรุ่น หากบอร์ดของผู้เรียนใช้ GPIO อื่น ให้แก้ <code>LED_PIN</code> ให้ตรงกับวงจร และปรับ <code>LED_ON</code>/<code>LED_OFF</code> หาก LED เป็น Active LOW</p>
+      <p class="en-only">This example uses GPIO2, which drives the onboard LED on many DevKit V1 boards. Change the pin and ON/OFF levels if your board uses a different or active-LOW LED.</p>
+      <div class="code-card">
+        <div class="code-card-header"><strong>ตัวอย่าง 4.1 — Blink / Example 4.1</strong><button class="copy-btn" type="button" onclick="copyCode('ch4-code1', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div>
+        <pre><code id="ch4-code1">#define LED_PIN 2
+#define LED_ON HIGH
+#define LED_OFF LOW
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED_PIN, LED_ON);
+  delay(500);
+  digitalWrite(LED_PIN, LED_OFF);
+  delay(500);
+}</code></pre>
+        <div class="copy-status" aria-live="polite"></div>
+      </div>
+      <h4>อธิบายโค้ดทีละบรรทัด / Line-by-line guide</h4>
+      <ol class="line-notes">
+        <li><code>#define LED_PIN 2</code> ตั้งชื่อขาที่ใช้ควบคุม LED เป็น GPIO2</li>
+        <li><code>LED_ON</code> และ <code>LED_OFF</code> แยกความหมายระดับลอจิกออกจากหมายเลขขา</li>
+        <li><code>setup()</code> ทำงานหนึ่งครั้งหลังรีเซ็ต</li>
+        <li><code>pinMode(..., OUTPUT)</code> กำหนดขาให้เป็นเอาต์พุต</li>
+        <li><code>digitalWrite</code> ส่งระดับ ON แล้วรอ 500 ms</li>
+        <li>ส่งระดับ OFF และรออีก 500 ms; เมื่อจบ <code>loop()</code> จะเริ่มรอบใหม่</li>
+      </ol>
+
+      <h3>ตัวอย่างที่ 2: Blink แบบไม่บล็อกและส่งค่าลง Serial Plotter</h3>
+      <p class="th-only">ใช้ <code>millis()</code> ตรวจเวลาที่ผ่านไปโดยไม่หยุดโปรแกรม ทำให้ยังสามารถเพิ่มการอ่านเซนเซอร์หรือรับคำสั่งอื่นได้ ส่งตัวเลข 0/1 แยกบรรทัดเพื่อให้ Serial Plotter วาดกราฟสถานะ LED</p>
+      <p class="en-only">Use <code>millis()</code> to schedule changes without blocking the loop. Numeric 0/1 lines can be graphed by the Serial Plotter.</p>
+      <div class="code-card">
+        <div class="code-card-header"><strong>ตัวอย่าง 4.2 — Non-blocking serial plot / Example 4.2</strong><button class="copy-btn" type="button" onclick="copyCode('ch4-code2', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div>
+        <pre><code id="ch4-code2">#define LED_PIN 2
+const unsigned long interval = 500;
+unsigned long previousMillis = 0;
+int ledState = LOW;
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  Serial.begin(115200);
+}
+
+void loop() {
+  unsigned long now = millis();
+  if (now - previousMillis &gt;= interval) {
+    previousMillis = now;
+    ledState = !ledState;
+    digitalWrite(LED_PIN, ledState);
+    Serial.println(ledState);
+  }
+}</code></pre>
+        <div class="copy-status" aria-live="polite"></div>
+      </div>
+      <h4>อธิบายโค้ดทีละบรรทัด / Line-by-line guide</h4>
+      <ol class="line-notes">
+        <li><code>interval</code> กำหนดช่วงสลับสถานะ 500 ms</li>
+        <li><code>previousMillis</code> เก็บเวลาที่สลับครั้งก่อน เริ่มจากศูนย์</li>
+        <li><code>ledState</code> เก็บสถานะปัจจุบันของเอาต์พุต</li>
+        <li><code>Serial.begin(115200)</code> เปิด UART สำหรับ Serial Monitor/Plotter</li>
+        <li><code>millis()</code> คืนเวลามิลลิวินาทีตั้งแต่บอร์ดเริ่มทำงาน</li>
+        <li><code>now - previousMillis</code> ใช้ตรวจช่วงเวลาโดยรองรับการวนค่าของตัวนับ unsigned</li>
+        <li>กลับสถานะด้วย <code>!ledState</code> แล้วอัปเดตขา LED</li>
+        <li><code>Serial.println(ledState)</code> ส่งข้อมูลตัวเลขหนึ่งค่าต่อหนึ่งบรรทัด</li>
+      </ol>
+      <div class="info-box">
+        <strong class="th-only">ขั้นตอนอัปโหลดและตรวจ Serial</strong><strong class="en-only">Upload and serial check</strong>
+        <ol class="objective-list">
+          <li>เลือก Board เป็น <code>DOIT ESP32 DEVKIT V1</code> และเลือก Port ที่ปรากฏเมื่อเสียบบอร์ด</li>
+          <li>กด Verify เพื่อตรวจโค้ด จากนั้นกด Upload; หากค้างที่ Connecting ให้กด BOOT ค้างไว้ชั่วครู่ตามรุ่นบอร์ด</li>
+          <li>เปิด Tools &gt; Serial Monitor หรือ Serial Plotter และตั้ง baud rate เป็น <code>115200</code></li>
+        </ol>
+        <p class="chapter-note">Select the matching board and port, verify, upload, then open Serial Monitor/Plotter at 115200 baud.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch4-lab">
+    <h2 class="section-title" id="ch4-lab"><span class="th-only">ส่วนที่ 5: ใบงานฝึกปฏิบัติ (Lab Practice)</span><span class="en-only">Part 5: Laboratory Practice</span></h2>
+    <div class="card">
+      <h3>ใบงาน 4.1: อัปโหลด Blink และสังเกตสัญญาณ</h3>
+      <p><strong>วัตถุประสงค์:</strong> อัปโหลดโปรแกรมสำเร็จ ตรวจการเปลี่ยนสถานะ LED และบันทึกข้อมูลจาก Serial Plotter</p>
+      <h4>อุปกรณ์</h4>
+      <ul class="content-list">
+        <li>คอมพิวเตอร์ที่ติดตั้ง Arduino IDE และ ESP32 board package</li>
+        <li>บอร์ด ESP32 DevKit V1 (30-Pin) และสาย USB ที่ส่งข้อมูลได้</li>
+        <li>อุปกรณ์เสริมกรณีทดลอง LED ภายนอก: LED 5 mm, ตัวต้านทาน 330 Ω, breadboard และสาย jumper (หรือโมดูล LED ที่มีตัวต้านทานในตัว)</li>
+      </ul>
+      <h4>ขั้นตอนต่อวงจรและทดลอง</h4>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content">ต่อ USB เข้าบอร์ด หากใช้ LED บนบอร์ด ไม่ต้องต่อวงจรเพิ่ม; ถ้าใช้ LED ภายนอก ให้ต่อ GPIO23 → ตัวต้านทาน 330 Ω → ขา Anode (ขายาว) ของ LED และต่อ Cathode (ขาสั้น) ไป GND โดยใช้กราวด์ร่วม</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content">ใน Arduino IDE เลือกบอร์ด <code>DOIT ESP32 DEVKIT V1</code> เลือก COM Port ที่ตรงกับบอร์ด แล้วเปิดตัวอย่าง 4.1 หรือแก้ <code>LED_PIN</code> เป็น 23 สำหรับ LED ภายนอก</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content">กด Verify ตรวจว่าไม่มี error แล้วกด Upload สังเกตข้อความสถานะการคอมไพล์และอัปโหลด</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content">เปิด Serial Plotter สำหรับตัวอย่าง 4.2 ที่ baud <code>115200</code> สังเกตกราฟ 0/1 และเปรียบเทียบช่วงเวลาการกระพริบ</div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content">เปลี่ยนช่วงเวลาเป็น 250 ms แล้วอัปโหลดใหม่ บันทึกว่าความถี่การกระพริบเปลี่ยนอย่างไร</div></div>
+      </div>
+      <div class="info-box lab-actions">
+        <span class="th-only">ทดลองต่อวงจรในห้องปฏิบัติการ 3D: เพิ่ม ESP32 และโมดูล LED แล้วต่อ D23 ไป ANODE และ CATHODE ไป GND; จากนั้นวางโค้ดตัวอย่างใน Code Editor และกดรัน</span>
+        <span class="en-only">In the 3D lab, add an ESP32 and LED module, connect D23 to ANODE and CATHODE to GND, then paste the sketch into the code editor and run it.</span>
+        <a class="btn" href="lab-3d.html">🧪 <span class="th-only">เปิดห้องทดลอง 3D</span><span class="en-only">Open 3D Lab</span></a>
+      </div>
+      <h4>ตารางบันทึกผลการทดลอง</h4>
+      <div class="lesson-table-wrap"><table class="record-table">
+        <thead><tr><th>รายการทดลอง</th><th>ค่าที่ตั้ง / Setup</th><th>ผลที่สังเกต / Observation</th><th>สรุป / Result</th></tr></thead>
+        <tbody>
+          <tr><td>Blink พื้นฐาน</td><td>HIGH/LOW อย่างละ 500 ms</td><td>________________________________</td><td>ผ่าน / ปรับปรุง</td></tr>
+          <tr><td>เปลี่ยนช่วงเวลา</td><td>interval = 250 ms</td><td>________________________________</td><td>ผ่าน / ปรับปรุง</td></tr>
+          <tr><td>Serial Plotter</td><td>115200 baud</td><td>________________________________</td><td>ผ่าน / ปรับปรุง</td></tr>
+          <tr><td>ผลคำนวณความถี่</td><td>T = ______ s; f = 1/T</td><td>________________________________</td><td>________ Hz</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch4-review">
+    <h2 class="section-title" id="ch4-review"><span class="th-only">ส่วนที่ 6: สรุปสาระสำคัญและคำถามทบทวน</span><span class="en-only">Part 6: Summary and Review Questions</span></h2>
+    <div class="card">
+      <h3>สรุปสาระสำคัญ / Key points</h3>
+      <ul class="content-list">
+        <li>Verify ตรวจและคอมไพล์; Upload ส่งโปรแกรมผ่าน USB-to-UART ไปเก็บใน Flash ของ ESP32</li>
+        <li><code>setup()</code> ทำงานครั้งเดียว ส่วน <code>loop()</code> ทำงานซ้ำ; กำหนดโหมดขาด้วย <code>pinMode()</code></li>
+        <li><code>digitalWrite()</code> ตั้ง HIGH/LOW และ <code>delay()</code> ใช้หน่วงเวลาแต่บล็อกการทำงานอื่น</li>
+        <li>Serial Monitor/Plotter ต้องใช้ baud rate ตรงกับ <code>Serial.begin()</code>; Plotter เหมาะกับข้อมูลตัวเลข</li>
+        <li>ตรวจขาและระดับ Active HIGH/LOW ของ LED ให้ตรงกับบอร์ด; ESP32 GPIO เป็น 3.3 V และไม่ทน 5 V</li>
+      </ul>
+      <h3>คำถามทบทวน / Review questions</h3>
+      <ol class="objective-list">
+        <li>อธิบายหน้าที่และเวลาทำงานของ <code>setup()</code> กับ <code>loop()</code></li>
+        <li>จงอธิบายขั้นตอนตั้งแต่กด Upload จนโปรแกรมใหม่เริ่มทำงานบน ESP32</li>
+        <li>เหตุใด Serial Monitor จึงแสดงอักขระผิดเมื่อ baud rate ไม่ตรงกับ <code>Serial.begin()</code>?</li>
+        <li>โปรแกรม HIGH 250 ms และ LOW 750 ms มีคาบและความถี่เท่าใด?</li>
+        <li>เพราะเหตุใดจึงห้ามต่อสัญญาณ 5 V เข้าขา GPIO ของ ESP32 โดยตรง?</li>
+      </ol>
+      <button class="btn btn-green" type="button" aria-expanded="false" aria-controls="ch4-answers" onclick="toggleAnswers('ch4-answers', this)"><span class="th-only">ดูแนวคำตอบ</span><span class="en-only">Show suggested answers</span></button>
+      <div class="answer-panel" id="ch4-answers">
+        <ol>
+          <li><span class="th-only"><code>setup()</code> ตั้งค่าเริ่มต้นครั้งเดียวหลังเปิด/รีเซ็ต; <code>loop()</code> ทำงานซ้ำต่อเนื่อง</span><span class="en-only"><code>setup()</code> initializes once; <code>loop()</code> repeats continuously.</span></li>
+          <li><span class="th-only">IDE คอมไพล์ แล้วส่งไบนารีผ่าน USB-to-UART ให้ bootloader บันทึกลง Flash จากนั้นรีเซ็ตและรันโปรแกรม</span><span class="en-only">The IDE compiles, transfers the binary through USB-to-UART, the bootloader writes flash, then the board restarts.</span></li>
+          <li><span class="th-only">ทั้งสองฝั่งตีความจังหวะบิตไม่ตรงกัน จึงถอดรหัสข้อมูลผิด</span><span class="en-only">The receiver samples bits at the wrong timing and decodes corrupted characters.</span></li>
+          <li><span class="th-only">T = 0.25 + 0.75 = 1 s; f = 1/T = 1 Hz</span><span class="en-only">T = 0.25 + 0.75 = 1 s; f = 1 Hz.</span></li>
+          <li><span class="th-only">GPIO รองรับลอจิก 3.3 V; 5 V อาจเกินพิกัดและทำให้ชิปเสียหาย</span><span class="en-only">ESP32 GPIO is 3.3 V logic; a 5 V signal may damage the chip.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-nav">
+    <a href="ch03-setup-ide.html">← <span class="th-only">บทที่ 03: เตรียมอุปกรณ์และโปรแกรมให้พร้อม</span><span class="en-only">Chapter 03: Hardware &amp; Software Setup</span></a>
+    <a href="ch05-gpio.html" class="next"><span class="th-only">บทที่ 05: ขาอินพุต/เอาต์พุต GPIO</span><span class="en-only">Chapter 05: Digital Input/Output GPIO</span> →</a>
+  </div>
+</div>
+</main>
+<footer><strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong><strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong></footer>
+<script>
+const CURRENT_PAGE = 'ch04';
+
+function toggleAnswers(panelId, button) {
+  const panel = document.getElementById(panelId);
+  const isOpen = button.getAttribute('aria-expanded') === 'true';
+  panel.style.display = isOpen ? 'none' : 'block';
+  button.setAttribute('aria-expanded', String(!isOpen));
+}
+
+function copyCode(codeId, button) {
+  const code = document.getElementById(codeId).textContent;
+  const status = button.closest('.code-card').querySelector('.copy-status');
+  const report = copied => {
+    status.textContent = copied ? 'คัดลอกโค้ดแล้ว / Code copied.' : 'คัดลอกไม่สำเร็จ กรุณาเลือกและคัดลอกด้วยตนเอง / Copy failed; please copy manually.';
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(code).then(() => report(true)).catch(() => report(fallbackCopy(code)));
+  } else {
+    report(fallbackCopy(code));
+  }
+}
+
+function fallbackCopy(text) {
+  const temporary = document.createElement('textarea');
+  temporary.value = text;
+  temporary.setAttribute('readonly', '');
+  temporary.style.position = 'fixed';
+  temporary.style.opacity = '0';
+  document.body.appendChild(temporary);
+  temporary.select();
+  let copied = false;
+  try { copied = document.execCommand('copy'); } finally { temporary.remove(); }
+  return copied;
+}
+</script>
+<script src="js/nav.js"></script>
+</body>
+</html>

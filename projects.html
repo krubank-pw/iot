@@ -89,6 +89,86 @@
     font-weight: 600;
     color: #0284c7;
   }
+  .ai-guides-section { scroll-margin-top: 6rem; }
+  .ai-guides-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.1rem;
+  }
+  .ai-guide-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 1.35rem;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-top: 4px solid #f97316;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s, transform 0.18s, border-color 0.2s;
+  }
+  .ai-guide-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+  .ai-guide-card h3 {
+    color: var(--primary-dark);
+    font-size: 1rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+  .ai-guide-card p { color: var(--text-light); font-size: 0.9rem; }
+  .pdf-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    background: #fff7ed;
+    color: #9a3412;
+    border: 1px solid #fdba74;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  [data-theme="dark"] .pdf-badge {
+    background: #431407;
+    color: #fed7aa;
+    border-color: #9a3412;
+  }
+  .pdf-open-button, .resource-open-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: auto;
+    padding: 0.62rem 0.95rem;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: filter 0.15s, transform 0.15s;
+  }
+  .pdf-open-button:hover, .resource-open-button:hover { filter: brightness(0.94); transform: translateY(-1px); }
+  .resource-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    background: #e0f2fe;
+    color: #075985;
+    border: 1px solid #7dd3fc;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  [data-theme="dark"] .resource-badge {
+    background: #082f49;
+    color: #bae6fd;
+    border-color: #0369a1;
+  }
 
   /* หน้าต่าง Modal แสดงรายละเอียดโปรเจกต์ */
   .modal-overlay {
@@ -197,6 +277,81 @@
 
   <!-- รายการการ์ดโปรเจกต์ -->
   <div class="grid-2" id="project-grid"></div>
+
+  <section class="section ai-guides-section" id="ai-esp32s3" aria-labelledby="ai-guides-title">
+    <h2 class="section-title" id="ai-guides-title">
+      <span class="th-only">ใบความรู้และคู่มือปฏิบัติการ AI ด้วยบอร์ด ESP32-S3 (PDF)</span>
+      <span class="en-only">AI Learning Materials &amp; Practical Guides for ESP32-S3 (PDF)</span>
+    </h2>
+    <p class="th-only" style="margin:-0.75rem 0 1.2rem;color:var(--text-light);">เอกสารประกอบการเรียนรู้การพัฒนาผู้ช่วย AI และหน้าจอควบคุมด้วยบอร์ด ESP32-S3</p>
+    <p class="en-only" style="margin:-0.75rem 0 1.2rem;color:var(--text-light);">Learning materials for AI assistants and control interfaces built with ESP32-S3 boards.</p>
+    <div class="ai-guides-grid">
+      <article class="ai-guide-card">
+        <span class="pdf-badge">📄 <span class="th-only">เอกสาร PDF</span><span class="en-only">PDF document</span></span>
+        <h3>ใบความรู้: การสร้างผู้ช่วยอัจฉริยะสั่งงานด้วยเสียง (AI Voice Assistant) ด้วย ESP32-S3 (แบบต่อวงจรบน Breadboard)</h3>
+        <p>วงจรต่อไมโครโฟน INMP441, แอมป์ MAX98357A, จอ OLED 0.96 นิ้ว และการตั้งค่า Xiaozhi AI ภาษาไทย</p>
+        <a class="pdf-open-button" href="files/ai-esp32s3/ai-voice-esp32s3-breadboard.pdf" target="_blank" rel="noopener">↗ <span class="th-only">เปิดอ่านเอกสาร (PDF)</span><span class="en-only">Open PDF</span></a>
+      </article>
+      <article class="ai-guide-card">
+        <span class="pdf-badge">📄 <span class="th-only">เอกสาร PDF</span><span class="en-only">PDF document</span></span>
+        <h3>ใบความรู้: การสร้างผู้ช่วยอัจฉริยะสั่งงานด้วยเสียงแบบจอสัมผัส (All-in-One) ด้วยบอร์ด ESP32-S3 2.8 นิ้ว</h3>
+        <p>การใช้งานบอร์ดสำเร็จรูป ES3C28P การแฟลชเฟิร์มแวร์ quandong-s3-dev และพอร์ตขยาย GPIO</p>
+        <a class="pdf-open-button" href="files/ai-esp32s3/ai-voice-esp32s3-touch28.pdf" target="_blank" rel="noopener">↗ <span class="th-only">เปิดอ่านเอกสาร (PDF)</span><span class="en-only">Open PDF</span></a>
+      </article>
+      <article class="ai-guide-card">
+        <span class="pdf-badge">📄 <span class="th-only">เอกสาร PDF</span><span class="en-only">PDF document</span></span>
+        <h3>ใบเนื้อหาและคู่มือปฏิบัติการ: การพัฒนาหน้าจอควบคุม AI ด้วยบอร์ด ESP32-S3</h3>
+        <p>คู่มือการออกแบบและพัฒนาหน้าจอแสดงผลและสั่งงานระบบควบคุมอัจฉริยะบนบอร์ด ESP32-S3</p>
+        <a class="pdf-open-button" href="files/ai-esp32s3/ai-control-screen-esp32s3.pdf" target="_blank" rel="noopener">↗ <span class="th-only">เปิดอ่านเอกสาร (PDF)</span><span class="en-only">Open PDF</span></a>
+      </article>
+    </div>
+    <div class="video-resources" style="margin-top:2rem;">
+      <h3 id="video-resources-title" style="margin-bottom:0.4rem;">
+        <span class="th-only">แหล่งเรียนรู้เพิ่มเติมและวิดีโอสาธิต</span>
+        <span class="en-only">Additional Learning Resources and Demonstration Videos</span>
+      </h3>
+      <p class="th-only" style="color:var(--text-light);">เพลย์ลิสต์และวิดีโอสาธิตสำหรับศึกษาแนวทางพัฒนา Xiaozhi AI และอุปกรณ์ ESP32-S3 เพิ่มเติม</p>
+      <p class="en-only" style="color:var(--text-light);">Playlists and demonstrations covering Xiaozhi AI and ESP32-S3 projects.</p>
+      <div class="ai-guides-grid">
+        <article class="ai-guide-card">
+          <span class="resource-badge">▶ <span class="th-only">เพลย์ลิสต์ YouTube</span><span class="en-only">YouTube playlist</span></span>
+          <h3>Xiaozhi AI Assistant ChatBot</h3>
+          <p><span class="th-only">เพลย์ลิสต์จาก ARTFOR สำหรับศึกษา Xiaozhi AI Assistant ChatBot</span><span class="en-only">A playlist from ARTFOR about the Xiaozhi AI Assistant ChatBot.</span></p>
+          <a class="resource-open-button" href="http://www.youtube.com/playlist?list=PLNdUb_6hjZYw6T0WhSqha1eVzvuPGaCz6" target="_blank" rel="noopener">↗ <span class="th-only">เปิดเพลย์ลิสต์</span><span class="en-only">Open playlist</span></a>
+        </article>
+        <article class="ai-guide-card">
+          <span class="resource-badge">▶ <span class="th-only">เพลย์ลิสต์ YouTube</span><span class="en-only">YouTube playlist</span></span>
+          <h3>Xiaozhi AI Chatbot / Voice &amp; Vision AI Assistant</h3>
+          <p><span class="th-only">เพลย์ลิสต์จาก make2explore Systems สำหรับศึกษา Voice &amp; Vision AI Assistant</span><span class="en-only">A make2explore Systems playlist about a voice and vision AI assistant.</span></p>
+          <a class="resource-open-button" href="http://www.youtube.com/playlist?list=PLhUAJCBA66XJWUBjpGHadk3UYaQSxJXJz" target="_blank" rel="noopener">↗ <span class="th-only">เปิดเพลย์ลิสต์</span><span class="en-only">Open playlist</span></a>
+        </article>
+        <article class="ai-guide-card">
+          <span class="resource-badge">▶ <span class="th-only">เพลย์ลิสต์ YouTube</span><span class="en-only">YouTube playlist</span></span>
+          <h3>ESP32-S3 N16R8 Projects &amp; Tutorials</h3>
+          <p><span class="th-only">เพลย์ลิสต์จาก Yellow Purple รวมโปรเจกต์และบทสอนสำหรับ ESP32-S3 N16R8</span><span class="en-only">Projects and tutorials for the ESP32-S3 N16R8 from Yellow Purple.</span></p>
+          <a class="resource-open-button" href="http://www.youtube.com/playlist?list=PLss_FGfTlLApBhOrnSIXdgtTh23jyJw2H" target="_blank" rel="noopener">↗ <span class="th-only">เปิดเพลย์ลิสต์</span><span class="en-only">Open playlist</span></a>
+        </article>
+        <article class="ai-guide-card">
+          <span class="resource-badge">▶ <span class="th-only">วิดีโอสาธิต</span><span class="en-only">Demonstration video</span></span>
+          <h3><span class="th-only">ชุด Breadboard: ESP32-S3, INMP441, MAX98357 และ OLED</span><span class="en-only">Breadboard Setup: ESP32-S3, INMP441, MAX98357 &amp; OLED</span></h3>
+          <p><span class="th-only">วิดีโอจาก Tech Talkies สาธิตชุดอุปกรณ์ Breadboard สำหรับ Xiaozhi AI</span><span class="en-only">A Tech Talkies demonstration of a breadboard-based Xiaozhi AI setup.</span></p>
+          <a class="resource-open-button" href="http://www.youtube.com/watch?v=PMwH1sBMu3I" target="_blank" rel="noopener">↗ <span class="th-only">เปิดวิดีโอ</span><span class="en-only">Open video</span></a>
+        </article>
+        <article class="ai-guide-card">
+          <span class="resource-badge">▶ <span class="th-only">วิดีโอภาษาไทย</span><span class="en-only">Thai-language video</span></span>
+          <h3><span class="th-only">จอสัมผัส 2.8 นิ้ว: Xiaozhi ESP32-S3</span><span class="en-only">2.8-inch Touchscreen: Xiaozhi ESP32-S3</span></h3>
+          <p><span class="th-only">วิดีโอภาษาไทยจาก OctoKloof เกี่ยวกับชุดจอสัมผัส 2.8 นิ้ว</span><span class="en-only">A Thai-language OctoKloof video about the 2.8-inch touchscreen setup.</span></p>
+          <a class="resource-open-button" href="http://www.youtube.com/watch?v=fom7ca365Qs" target="_blank" rel="noopener">↗ <span class="th-only">เปิดวิดีโอ</span><span class="en-only">Open video</span></a>
+        </article>
+        <article class="ai-guide-card">
+          <span class="resource-badge">▶ <span class="th-only">วิดีโอภาษาไทย</span><span class="en-only">Thai-language video</span></span>
+          <h3><span class="th-only">สาธิต Xiaozhi ภาษาไทย</span><span class="en-only">Xiaozhi Demonstration in Thai</span></h3>
+          <p><span class="th-only">วิดีโอสาธิตจาก HS5TQA / Nakhonthai</span><span class="en-only">A Thai-language Xiaozhi demonstration from HS5TQA / Nakhonthai.</span></p>
+          <a class="resource-open-button" href="http://www.youtube.com/watch?v=HFcjpjzNOqU" target="_blank" rel="noopener">↗ <span class="th-only">เปิดวิดีโอ</span><span class="en-only">Open video</span></a>
+        </article>
+      </div>
+    </div>
+  </section>
 
 </div>
 </main>

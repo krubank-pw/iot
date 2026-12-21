@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="th" data-title-th="บทที่ 07: สัญญาณ PWM | สื่อการเรียนการสอน IoT" data-title-en="Chapter 07: Pulse Width Modulation | IoT Teaching Materials">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 07: Pulse Width Modulation (PWM)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
+<script>!function(){var l=localStorage.getItem('lang');if(l==='en')document.documentElement.lang='en'}()</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .lesson-intro { max-width: 1000px; }
+  .objective-list { margin: 0.6rem 0 0 1.35rem; }
+  .objective-list li, .line-notes li { margin: 0.42rem 0; }
+  .lesson-table-wrap { overflow-x: auto; margin: 1rem 0 1.25rem; border-radius: 10px; }
+  .lesson-table { min-width: 700px; }
+  .lesson-table td, .lesson-table th { vertical-align: top; }
+  .code-card { overflow: hidden; border: 1px solid var(--border); border-radius: 14px; margin: 1.25rem 0; background: var(--card); box-shadow: var(--shadow); }
+  .code-card-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .code-card-header strong { color: var(--primary-dark); }
+  .copy-btn { background: #f97316; color: #fff; border: 0; border-radius: 8px; padding: 0.45rem 0.8rem; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .copy-btn:hover { background: #ea580c; }
+  .copy-status { min-height: 1.5rem; padding: 0 1rem; color: var(--secondary); font-size: 0.84rem; }
+  .code-card pre { margin: 0; padding: 1rem 1.15rem; overflow-x: auto; background: #0f172a; color: #e2e8f0; font: 0.88rem/1.65 Consolas, "Courier New", monospace; tab-size: 2; }
+  .code-card code { font: inherit; }
+  .line-notes { margin: 0.5rem 0 1.25rem 1.4rem; }
+  .record-table { min-width: 720px; }
+  .answer-panel { display: none; margin-top: 0.85rem; padding: 1rem 1.2rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
+  .answer-panel ol { margin-left: 1.2rem; }
+  .lab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+  .lab-actions .btn { margin-top: 0.25rem; }
+  .chapter-note { color: var(--text-light); font-size: 0.88rem; }
+  .diagram-wrap { margin: 1.25rem 0; padding: 0.75rem; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; }
+  .diagram-wrap svg { display: block; width: 100%; height: auto; min-width: 700px; margin: 0 auto; }
+  .diagram-caption { margin-top: 0.65rem; color: var(--text-light); font-size: 0.9rem; text-align: center; }
+  [data-theme="dark"] .code-card-header strong { color: #93c5fd; }
+  @media (max-width: 640px) {
+    .code-card-header { align-items: flex-start; flex-direction: column; }
+    .code-card pre { font-size: 0.78rem; }
+    .lesson-table { font-size: 0.84rem; }
+  }
+</style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main id="main-content" tabindex="-1">
+<div class="page-header">
+  <div class="page-header-inner">
+    <span class="page-header-icon">🌊</span>
+    <div>
+      <h1 class="th-only">บทที่ 07: Pulse Width Modulation (PWM)</h1>
+      <h1 class="en-only">Chapter 07: Pulse Width Modulation (PWM)</h1>
+      <p class="th-only">ควบคุมความสว่าง LED ด้วย duty cycle และอ่านค่าลูกบิดเพื่อปรับกำลังเอาต์พุต</p>
+      <p class="en-only">Control LED brightness with duty cycle and use an analog input to adjust PWM output.</p>
+    </div>
+  </div>
+</div>
+<div class="container">
+  <div class="section lesson-intro"><div class="card">
+    <p>บทนี้เชื่อมโยงแนวคิด PWM กับ GPIO และ ADC จากบทก่อนหน้า ไมโครคอนโทรลเลอร์สลับขาเอาต์พุตระหว่าง HIGH/LOW อย่างรวดเร็ว แล้วเปลี่ยนสัดส่วนเวลาที่อยู่ HIGH เพื่อควบคุมพลังงานเฉลี่ยที่โหลดได้รับ จึงหรี่ LED ได้โดยไม่ต้องสร้างแรงดันแอนะล็อกจริง</p>
+  </div></div>
+
+  <section class="section" aria-labelledby="ch7-objectives">
+    <h2 class="section-title" id="ch7-objectives"><span class="th-only">ส่วนที่ 1: จุดประสงค์การเรียนรู้</span><span class="en-only">Part 1: Learning Objectives</span></h2>
+    <div class="card"><p>เมื่อเรียนจบบทนี้ ผู้เรียนสามารถ:</p>
+      <ol class="objective-list">
+        <li>อธิบายคาบ ความถี่ duty cycle และความสัมพันธ์กับแรงดัน/กำลังเฉลี่ยของ PWM ได้</li>
+        <li>เลือก GPIO ที่รองรับ LEDC PWM บน ESP32 30-Pin โดยหลีกเลี่ยงขาที่สงวนหรือมีหน้าที่พิเศษได้</li>
+        <li>กำหนดความถี่และความละเอียด PWM พร้อมคำนวณช่วงค่า duty ได้</li>
+        <li>เขียนโปรแกรมปรับความสว่าง LED ด้วย PWM และควบคุมด้วย Serial Monitor หรือโพเทนชิโอมิเตอร์ได้</li>
+        <li>ต่อ LED พร้อมตัวต้านทานอย่างปลอดภัย และวิเคราะห์สาเหตุเมื่อ LED ไม่เปลี่ยนความสว่างหรือ PWM มีอาการกะพริบได้</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch7-theory">
+    <h2 class="section-title" id="ch7-theory"><span class="th-only">ส่วนที่ 2: บทนำและหลักการทางทฤษฎี</span><span class="en-only">Part 2: Introduction and Theory</span></h2>
+    <div class="card">
+      <h3>7.1 หลักการ Pulse Width Modulation</h3>
+      <p>PWM (Pulse Width Modulation) เป็นสัญญาณดิจิทัลที่มีระดับ HIGH และ LOW แต่ปรับความกว้างของช่วง HIGH ในแต่ละคาบได้ คาบ <em>T</em> คือเวลาครบหนึ่งรอบ ความถี่ <em>f</em> คือจำนวนรอบต่อวินาที และ duty cycle คือสัดส่วนเวลาที่สัญญาณเป็น HIGH ต่อหนึ่งคาบ คูณ 100 เป็นเปอร์เซ็นต์ ตัวอย่าง duty 25% หมายถึง HIGH หนึ่งในสี่ของคาบ</p>
+      <div class="formula-box">
+        <div class="formula">T = 1/f &nbsp;&nbsp; | &nbsp;&nbsp; Duty (%) = (T<sub>ON</sub> / T) × 100</div>
+        <p>สำหรับ PWM 1 kHz: T = 1/1000 = 0.001 s = 1 ms; duty 25% จึง HIGH ประมาณ 0.25 ms และ LOW 0.75 ms</p>
+        <div class="formula">V<sub>avg</sub> ≈ Duty × V<sub>HIGH</sub></div>
+        <p>เมื่อ V<sub>HIGH</sub> = 3.3 V และ duty = 50% ค่าเฉลี่ยเชิงอุดมคติประมาณ 1.65 V แต่ GPIO ยังคงสลับ 0/3.3 V ไม่ได้สร้างแรงดันคงที่ 1.65 V โดยตรง</p>
+      </div>
+      <h3>7.2 เหตุใด LED จึงดูหรี่ลง</h3>
+      <p>LED ตอบสนองเร็วต่อการเปิด/ปิดซ้ำ หากความถี่สูงพอเมื่อเทียบกับการมองเห็น ผู้สังเกตจะรับรู้เป็นความสว่างเฉลี่ยตาม duty cycle มากกว่าการกะพริบ การหรี่ LED ด้วย PWM เป็นการปรับพลังงานเฉลี่ย ไม่ใช่ปรับแรงดันสูงคงที่ที่ขา สำหรับมอเตอร์ DC PWM ใช้ควบคุมกำลังผ่านวงจรขับที่เหมาะสม ไม่ควรต่อมอเตอร์กับ GPIO โดยตรง</p>
+      <h3>7.3 LEDC ใน ESP32 และคำสั่ง Arduino</h3>
+      <p>ESP32 มีวงจร LEDC (LED Control) สำหรับสร้าง PWM โดยใช้ hardware timer ทำให้สัญญาณเกิดขึ้นต่อเนื่องโดยไม่ต้องสลับขาด้วย <code>delay()</code> ในตัวอย่างด้านล่างกำหนดความถี่ 5000 Hz และความละเอียด 8 บิต ทำให้ duty มีค่าตั้งแต่ 0 ถึง <code>2^8 − 1 = 255</code> ใน Arduino-ESP32 core 3.x ใช้ <code>ledcAttach(pin, frequency, resolution)</code> แล้วเรียก <code>ledcWrite(pin, duty)</code>; ใน core 2.x API ต่างกัน (ตั้ง channel ด้วย <code>ledcSetup()</code>/<code>ledcAttachPin()</code> และเขียนด้วย channel) จึงตรวจเวอร์ชัน core ก่อนคอมไพล์</p>
+      <p><code>analogWrite()</code> เป็น API แบบง่ายในบางเวอร์ชัน แต่ความถี่/ความละเอียดเริ่มต้นอาจไม่เหมือนกัน การใช้ LEDC ทำให้การตั้งค่าชัดเจนและอธิบายการทำงานได้ตรงกว่า สำหรับการควบคุมด้วยลูกบิด ให้ ADC1 อ่านค่าแล้วแปลงช่วง 0–4095 ไปเป็น duty 0–255 ด้วย <code>map()</code></p>
+      <div class="warn-box"><strong>ข้อควรระวัง:</strong> PWM ไม่ใช่ DAC หากวัดด้วยมัลติมิเตอร์อาจเห็นค่าเฉลี่ยซึ่งขึ้นกับเครื่องมือ แต่สัญญาณจริงยังเป็นพัลส์ 0/3.3 V หากต้องการแรงดันเรียบให้ใช้ DAC (ถ้าชิปมี), ตัวกรอง RC ที่ออกแบบเหมาะสม หรือวงจรขับเฉพาะทาง และห้ามต่อโหลดกำลังเข้าขา GPIO โดยตรง</div>
+      <h3>7.4 การเลือกความถี่และการกรอง</h3>
+      <p>ความถี่ต่ำเกินไปทำให้เห็น LED กะพริบหรือมอเตอร์กระตุก ส่วนความถี่สูงเกินไปอาจเพิ่ม switching loss และลดจำนวนบิตความละเอียดสูงสุดที่ฮาร์ดแวร์ทำได้ ความถี่ใช้งานต้องเลือกตามอุปกรณ์และข้อกำหนดวงจร ไม่มีกฎว่าค่าหนึ่งเหมาะกับทุกโหลด การกรอง RC ทำให้ค่าเฉลี่ยเรียบขึ้น แต่ตัวเก็บประจุและความต้านทานต้องคำนวณตามความถี่และโหลด</p>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 980 420" role="img" aria-labelledby="ch7-pwm-title ch7-pwm-desc">
+          <title id="ch7-pwm-title">รูปคลื่น PWM เปรียบเทียบ Duty Cycle 25, 50 และ 75 เปอร์เซ็นต์</title>
+          <desc id="ch7-pwm-desc">กราฟแสดงสัญญาณดิจิทัล HIGH/LOW ในแต่ละคาบ โดยเพิ่มเวลาสถานะ HIGH จาก 25 เป็น 50 และ 75 เปอร์เซ็นต์ ทำให้ค่าเฉลี่ยและความสว่าง LED เพิ่มขึ้น</desc>
+          <rect x="1" y="1" width="978" height="418" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="490" y="36" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">PWM: ปรับสัดส่วน HIGH เพื่อควบคุมค่าเฉลี่ย</text>
+          <g font-family="sans-serif" font-size="12" fill="#334155">
+            <text x="45" y="115" font-weight="700">Duty 25%</text><text x="45" y="131">LED หรี่</text>
+            <text x="45" y="215" font-weight="700">Duty 50%</text><text x="45" y="231">LED ปานกลาง</text>
+            <text x="45" y="315" font-weight="700">Duty 75%</text><text x="45" y="331">LED สว่าง</text>
+          </g>
+          <g stroke="#cbd5e1" stroke-width="1">
+            <path d="M205 102H930M205 202H930M205 302H930"/>
+            <path d="M205 75V345M355 75V345M505 75V345M655 75V345M805 75V345M930 75V345"/>
+          </g>
+          <g font-family="sans-serif" font-size="10" fill="#475569">
+            <text x="193" y="90">HIGH</text><text x="192" y="149">LOW</text>
+            <text x="193" y="190">HIGH</text><text x="192" y="249">LOW</text>
+            <text x="193" y="290">HIGH</text><text x="192" y="349">LOW</text>
+          </g>
+          <path d="M205 104H242V145H355V104H392V145H505V104H542V145H655V104H692V145H805V104H842V145H930" fill="none" stroke="#047857" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M205 204H280V245H355V204H430V245H505V204H580V245H655V204H730V245H805V204H880V245H930" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M205 304H317V345H355V304H467V345H505V304H617V345H655V304H767V345H805V304H917V345H930" fill="none" stroke="#c2410c" stroke-width="4" stroke-linejoin="round"/>
+          <g font-family="sans-serif" font-size="11" font-weight="700">
+            <text x="280" y="85" fill="#047857">T_ON = 25%</text><text x="430" y="185" fill="#1d4ed8">T_ON = 50%</text><text x="580" y="285" fill="#c2410c">T_ON = 75%</text>
+          </g>
+          <path d="M205 372H505" stroke="#334155" stroke-width="2"/>
+          <path d="M205 367V378M355 367V378M505 367V378" stroke="#334155" stroke-width="2"/>
+          <text x="355" y="397" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#334155">หนึ่งคาบ T (ความถี่คงที่) · Vavg ≈ Duty × 3.3 V · ขาจริงยังสลับ 0/3.3 V</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 7.1 ผังรูปคลื่น PWM เปรียบเทียบ Duty Cycle 25%, 50% และ 75%</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch7-pinout">
+    <h2 class="section-title" id="ch7-pinout"><span class="th-only">ส่วนที่ 3: ตารางสรุปข้อมูลและขาเชื่อมต่อ (Pinout)</span><span class="en-only">Part 3: ESP32 Specifications and Pinout</span></h2>
+    <div class="card">
+      <h3>7.5 สูตรและพารามิเตอร์ PWM</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>รายการ</th><th>ความหมาย</th><th>ตัวอย่างในบท</th></tr></thead>
+        <tbody>
+          <tr><td>ความถี่ <em>f</em></td><td>จำนวนคาบต่อวินาที หน่วย Hz</td><td>5000 Hz</td></tr>
+          <tr><td>คาบ <em>T</em></td><td>เวลาหนึ่งรอบ; <code>T = 1/f</code></td><td>ที่ 5000 Hz → 0.0002 s = 200 µs</td></tr>
+          <tr><td>Duty cycle</td><td>สัดส่วนเวลาที่ HIGH; duty% = <code>Ton/T × 100</code></td><td>128/255 ≈ 50.2% เมื่อความละเอียด 8 บิต</td></tr>
+          <tr><td>จำนวนระดับ</td><td><code>2^N</code> ระดับ; duty สูงสุด <code>2^N−1</code></td><td>8 บิต: 256 ระดับ (0–255)</td></tr>
+          <tr><td>แรงดันเฉลี่ยอุดมคติ</td><td><code>Vavg ≈ (duty/255) × 3.3 V</code></td><td>ประมาณ 1.65 V ที่ duty ใกล้ 50%; ไม่ใช่ระดับคงที่จาก GPIO</td></tr>
+        </tbody>
+      </table></div>
+      <h3>7.6 ขาเชื่อมต่อและข้อควรระวัง ESP32 DevKit V1 30-Pin</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>ขา/กลุ่มขา</th><th>การใช้ PWM</th><th>ข้อควรพิจารณา</th></tr></thead>
+        <tbody>
+          <tr><td>GPIO18, GPIO19, GPIO21, GPIO22, GPIO23</td><td>GPIO ทั่วไปที่เหมาะกับ PWM</td><td>ตัวอย่างเลือก GPIO23; ตรวจว่าไม่ได้ถูกใช้งานกับ SPI/I²C หรืออุปกรณ์อื่น</td></tr>
+          <tr><td>GPIO16, 17, 25, 26, 27, 32, 33</td><td>โดยทั่วไปใช้ LEDC PWM ได้</td><td>GPIO25/26 มี DAC ในชิปดั้งเดิม แต่เมื่อใช้งาน PWM แล้วจะไม่ใช่เอาต์พุต DAC พร้อมกัน</td></tr>
+          <tr><td>GPIO34–39</td><td>ไม่ใช้เป็น PWM output</td><td>อินพุตเท่านั้น; GPIO34 ใช้อ่านโพเทนชิโอมิเตอร์เป็น ADC1 ได้</td></tr>
+          <tr><td>GPIO6–11</td><td>หลีกเลี่ยง</td><td>เชื่อมต่อ Flash ภายในโมดูล</td></tr>
+          <tr><td>GPIO0, 2, 5, 12, 15</td><td>ใช้ได้อย่างระมัดระวัง</td><td>เป็น strapping pins บางขา การดึงระดับตอนบูตอาจทำให้เริ่มระบบผิดปกติ</td></tr>
+          <tr><td>GPIO1/3</td><td>หลีกเลี่ยงใช้ในตัวอย่างนี้</td><td>มักเป็น UART0 สำหรับ USB Serial/อัปโหลด</td></tr>
+          <tr><td>GPIO23 → R 270–330 Ω → LED → GND</td><td>วงจรตัวอย่าง LED active-HIGH</td><td>ต้องมีตัวต้านทานอนุกรม; กราวด์ร่วม; ห้ามรับสัญญาณ 5 V</td></tr>
+        </tbody>
+      </table></div>
+      <div class="info-box"><strong>การใช้ Wi-Fi:</strong> LEDC PWM โดยทั่วไปทำงานร่วมกับ Wi-Fi ได้ เพราะใช้ peripheral hardware; อินพุตโพเทนชิโอมิเตอร์ควรอยู่ ADC1 เช่น GPIO34 แทน ADC2 สำหรับ ESP32 รุ่นดั้งเดิม หากสัญญาณ PWM ควบคุมอุปกรณ์ภายนอกให้ตรวจระดับลอจิก กระแส และการแยกวงจรตาม datasheet</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch7-examples">
+    <h2 class="section-title" id="ch7-examples"><span class="th-only">ส่วนที่ 4: ตัวอย่างการเขียนโปรแกรม (Arduino IDE)</span><span class="en-only">Part 4: Arduino IDE Programming Examples</span></h2>
+    <div class="card">
+      <h3>ตัวอย่าง 7.1: ปรับความสว่าง LED จาก Serial Monitor</h3>
+      <p>ตั้ง PWM 5 kHz ความละเอียด 8 บิตที่ GPIO23 พิมพ์จำนวน 0–255 ใน Serial Monitor แล้วกดส่งบรรทัดเพื่อเปลี่ยน duty (ตั้ง line ending เป็น Newline หรือ Both NL &amp; CR)</p>
+      <div class="code-card"><div class="code-card-header"><strong>ตัวอย่าง 7.1 — Serial-controlled LEDC PWM (Arduino-ESP32 core 3.x)</strong><button class="copy-btn" type="button" onclick="copyCode('ch7-code1', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div><pre><code id="ch7-code1">const int PWM_PIN = 23;
+const int PWM_FREQUENCY = 5000;
+const int PWM_RESOLUTION = 8;
+const int PWM_MAX = (1 &lt;&lt; PWM_RESOLUTION) - 1;
+
+void setup() {
+  Serial.begin(115200);
+  if (!ledcAttach(PWM_PIN, PWM_FREQUENCY, PWM_RESOLUTION)) {
+    Serial.println("LEDC attach failed");
+    while (true) delay(1000);
+  }
+  ledcWrite(PWM_PIN, 0);
+  Serial.println("Enter duty 0..255:");
+}
+
+void loop() {
+  if (Serial.available() &gt; 0) {
+    int duty = Serial.parseInt();
+    duty = constrain(duty, 0, PWM_MAX);
+    ledcWrite(PWM_PIN, duty);
+    Serial.print("duty=");
+    Serial.print(duty);
+    Serial.print(", percent=");
+    Serial.println((duty * 100.0f) / PWM_MAX, 1);
+    while (Serial.available() &gt; 0) Serial.read();
+  }
+}</code></pre><div class="copy-status" aria-live="polite"></div></div>
+      <h4>อธิบายคำสั่งทีละส่วน</h4>
+      <ol class="line-notes">
+        <li>ค่าคงที่กำหนดขา PWM, ความถี่ 5000 Hz และความละเอียด 8 บิต</li>
+        <li><code>(1 &lt;&lt; 8) − 1</code> คำนวณ duty สูงสุด 255</li>
+        <li><code>ledcAttach()</code> จัดสรรช่องทาง PWM ให้ GPIO; หากล้มเหลวแจ้ง Serial และหยุดเพื่อไม่ให้แสดงผลสำเร็จผิดพลาด</li>
+        <li><code>ledcWrite(PWM_PIN, 0)</code> เริ่มต้นให้ LED ดับ</li>
+        <li><code>Serial.available()</code> ตรวจว่ามีข้อมูลรับเข้าหรือไม่ แล้ว <code>Serial.parseInt()</code> อ่านจำนวนเต็มจากบรรทัด</li>
+        <li><code>constrain()</code> จำกัดค่าระหว่าง 0–255 ก่อนเขียน duty และแสดงเปอร์เซ็นต์โดยประมาณ</li>
+        <li>ล้างอักขระขึ้นบรรทัดใหม่ที่เหลือในบัฟเฟอร์ เพื่อไม่ให้ถูกตีความซ้ำในรอบต่อไป</li>
+      </ol>
+
+      <h3>ตัวอย่าง 7.2: ปรับความสว่าง LED ด้วยโพเทนชิโอมิเตอร์</h3>
+      <p>ใช้ GPIO34 (ADC1) อ่านตำแหน่งลูกบิดและแปลงเป็น duty 0–255 ที่ GPIO23 ตรวจค่าเฉลี่ยสั้น ๆ หลายครั้งเพื่อลดการสั่นของค่าที่แสดง แต่ไม่ใช้ delay ยาวที่ทำให้การตอบสนองช้า</p>
+      <div class="code-card"><div class="code-card-header"><strong>ตัวอย่าง 7.2 — Potentiometer to LEDC PWM (Arduino-ESP32 core 3.x)</strong><button class="copy-btn" type="button" onclick="copyCode('ch7-code2', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div><pre><code id="ch7-code2">const int POT_PIN = 34;
+const int PWM_PIN = 23;
+const int PWM_FREQUENCY = 5000;
+const int PWM_RESOLUTION = 8;
+const int PWM_MAX = (1 &lt;&lt; PWM_RESOLUTION) - 1;
+
+void setup() {
+  Serial.begin(115200);
+  analogReadResolution(12);
+  analogSetPinAttenuation(POT_PIN, ADC_11db);
+  if (!ledcAttach(PWM_PIN, PWM_FREQUENCY, PWM_RESOLUTION)) {
+    Serial.println("LEDC attach failed");
+    while (true) delay(1000);
+  }
+}
+
+void loop() {
+  long total = 0;
+  for (int i = 0; i &lt; 8; i++) {
+    total += analogRead(POT_PIN);
+  }
+  int raw = total / 8;
+  int duty = map(constrain(raw, 0, 4095), 0, 4095, 0, PWM_MAX);
+  ledcWrite(PWM_PIN, duty);
+
+  Serial.print("ADC=");
+  Serial.print(raw);
+  Serial.print(", duty=");
+  Serial.println(duty);
+  delay(30);
+}</code></pre><div class="copy-status" aria-live="polite"></div></div>
+      <h4>อธิบายคำสั่งทีละส่วน</h4>
+      <ol class="line-notes">
+        <li><code>POT_PIN = 34</code> เลือก ADC1 ที่เป็นอินพุตเท่านั้น; <code>PWM_PIN = 23</code> เป็นเอาต์พุต LEDC</li>
+        <li>ตั้ง ADC 12 บิตและ attenuation สำหรับช่วงอินพุตที่กว้างขึ้น โดยยังจำกัดแรงดันจริงไม่เกิน 3.3 V</li>
+        <li><code>ledcAttach()</code> ตั้งความถี่และความละเอียด PWM บน GPIO23 หากล้มเหลวให้แจ้งข้อผิดพลาด</li>
+        <li>วนอ่าน ADC 8 ครั้งแล้วหารเฉลี่ย ช่วยลดการแกว่งแบบสุ่มเล็กน้อย แต่ไม่ทดแทนการกรองที่ออกแบบสำหรับสัญญาณรบกวนรุนแรง</li>
+        <li>จำกัดค่า ADC แล้ว <code>map()</code> จาก 0–4095 เป็น duty 0–255</li>
+        <li><code>ledcWrite()</code> ปรับ PWM; Serial แสดงค่าที่อ่านและ duty เพื่อใช้ตรวจสอบการทำงาน</li>
+      </ol>
+      <div class="info-box"><strong>เวอร์ชันไลบรารี:</strong> โค้ดตัวอย่างกำหนดเป้าหมาย Arduino-ESP32 core 3.x (API <code>ledcAttach(pin, ...)</code> และ <code>ledcWrite(pin, ...)</code>) หากติดตั้ง core 2.x ให้เลือก API ตามคู่มือเวอร์ชันนั้น ห้ามผสมรูปแบบ channel ของ 2.x กับ pin-based API ของ 3.x ในสเก็ตช์เดียว</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch7-lab">
+    <h2 class="section-title" id="ch7-lab"><span class="th-only">ส่วนที่ 5: ใบงานฝึกปฏิบัติ (Lab Practice)</span><span class="en-only">Part 5: Laboratory Practice</span></h2>
+    <div class="card">
+      <h3>ใบงาน 7.1: หรี่ LED ด้วย PWM และปรับด้วย Serial/โพเทนชิโอมิเตอร์</h3>
+      <p><strong>วัตถุประสงค์:</strong> สังเกตความสัมพันธ์ระหว่าง duty กับความสว่าง วัดคาบ/ความถี่ด้วยออสซิลโลสโคป (ถ้ามี) และทดลองควบคุมแบบอินพุต</p>
+      <h4>อุปกรณ์</h4>
+      <ul class="content-list">
+        <li>ESP32 DevKit V1 30-Pin ที่ใช้ ESP32 รุ่นดั้งเดิม, สาย USB data, คอมพิวเตอร์ และ Arduino IDE ที่ติดตั้ง Arduino-ESP32 core 3.x</li>
+        <li>LED 5 mm, ตัวต้านทาน 270–330 Ω, breadboard และสาย jumper</li>
+        <li>โพเทนชิโอมิเตอร์ 10 kΩ และมัลติมิเตอร์; ออสซิลโลสโคปเป็นอุปกรณ์เสริม</li>
+      </ul>
+      <h4>ขั้นตอนต่อวงจรจริง</h4>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content">ถอด USB ก่อนต่อวงจร ต่อ GPIO23 → ตัวต้านทาน 270–330 Ω → Anode LED (ขายาว); ต่อ Cathode (ขาสั้น) ไป GND ตรวจทิศทาง LED และกราวด์ร่วม</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content">สำหรับตัวอย่าง 7.2 ต่อปลายโพเทนชิโอมิเตอร์กับ 3V3 และ GND; ต่อขากลางไป GPIO34 (ADC1) ห้ามใช้ 5 V กับวงจรแบ่งแรงดันนี้</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content">เสียบ USB เลือกบอร์ด/พอร์ตที่ถูกต้อง อัปโหลดตัวอย่าง 7.1 เปิด Serial Monitor 115200 baud และส่งค่า 0, 64, 128, 192, 255 ทีละค่า</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content">สังเกตความสว่างและบันทึก duty กับเปอร์เซ็นต์ หากใช้ oscilloscope วัดที่ GPIO23 เทียบ GND ให้ตั้ง timebase เหมาะกับคาบประมาณ 200 µs</div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content">อัปโหลดตัวอย่าง 7.2 หมุนโพเทนชิโอมิเตอร์ช้า ๆ เปรียบเทียบค่า ADC/duty กับความสว่าง และตรวจว่า LED ดับ/สว่างสุดที่ปลายช่วงหรือไม่</div></div>
+        <div class="step"><div class="step-num">6</div><div class="step-content">ถอดไฟก่อนปรับสาย เปลี่ยนความถี่เป็น 500 Hz แล้ว 10 kHz (คงความละเอียด 8 บิต) เปรียบเทียบการกะพริบ/เสียง/รูปคลื่นตามอุปกรณ์วัดที่มี</div></div>
+      </div>
+      <div class="info-box lab-actions">
+        <span>ห้อง Lab 3D มี ESP32, LED และโมดูล Potentiometer ให้ทดลองต่อ D23 ไปขา ANODE ของ LED และ CATHODE ไป GND; ต่อ pot เข้าขา ADC1 ตามป้ายและใช้ Code Editor กับตัวอย่าง 7.2 เพื่อสังเกตการเปลี่ยนอินพุต/เอาต์พุต หากตัวจำลองไม่แสดงระดับความสว่างตาม duty ให้ถือเป็นข้อจำกัดของโมเดลและยืนยัน PWM ด้วยบอร์ดจริง</span>
+        <a class="btn" href="lab-3d.html">🧪 <span class="th-only">เปิดห้องทดลอง 3D</span><span class="en-only">Open 3D Lab</span></a>
+      </div>
+      <h4>ตารางบันทึกผลการทดลอง</h4>
+      <div class="lesson-table-wrap"><table class="record-table">
+        <thead><tr><th>คำสั่ง/ตำแหน่ง Pot</th><th>ADC</th><th>Duty (0–255)</th><th>Duty (%) โดยประมาณ</th><th>ความสว่าง/ผลวัด</th></tr></thead>
+        <tbody>
+          <tr><td>Serial: 0</td><td>—</td><td>0</td><td>0%</td><td>________________</td></tr>
+          <tr><td>Serial: 64</td><td>—</td><td>64</td><td>25.1%</td><td>________________</td></tr>
+          <tr><td>Serial: 128</td><td>—</td><td>128</td><td>50.2%</td><td>________________</td></tr>
+          <tr><td>Serial: 192</td><td>—</td><td>192</td><td>75.3%</td><td>________________</td></tr>
+          <tr><td>Serial: 255</td><td>—</td><td>255</td><td>100%</td><td>________________</td></tr>
+          <tr><td>หมุน Pot ต่ำ/กลาง/สูง</td><td>__________</td><td>__________</td><td>__________</td><td>________________</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch7-review">
+    <h2 class="section-title" id="ch7-review"><span class="th-only">ส่วนที่ 6: สรุปสาระสำคัญและคำถามทบทวน</span><span class="en-only">Part 6: Summary and Review Questions</span></h2>
+    <div class="card">
+      <h3>สรุปสาระสำคัญ / Key points</h3>
+      <ul class="content-list">
+        <li>PWM สลับ HIGH/LOW เป็นคาบ โดยปรับ duty cycle เพื่อควบคุมพลังงานเฉลี่ย</li>
+        <li><code>T = 1/f</code>; duty% = <code>Ton/T × 100</code>; ที่ 8 บิต duty อยู่ในช่วง 0–255</li>
+        <li>LED ดูสว่างตาม duty เมื่อความถี่เหมาะสม แต่ GPIO ยังคงสร้างพัลส์ดิจิทัล ไม่ใช่แรงดัน DAC คงที่</li>
+        <li>LEDC เป็น peripheral ของ ESP32; ตัวอย่างใช้ API pin-based ของ Arduino-ESP32 core 3.x</li>
+        <li>ใช้ตัวต้านทานจำกัดกระแสกับ LED และใช้วงจรขับแยกสำหรับมอเตอร์/โหลดกำลัง</li>
+        <li>สำหรับ pot ที่ควบคุม PWM ควรอ่านผ่าน ADC1 (เช่น GPIO34) เมื่อใช้งาน Wi-Fi ร่วมด้วย</li>
+      </ul>
+      <h3>คำถามทบทวน / Review questions</h3>
+      <ol class="objective-list">
+        <li>PWM ที่ความถี่ 2 kHz มีคาบเท่าใด และ duty 25% มีเวลา HIGH เท่าใดต่อคาบ?</li>
+        <li>เมื่อ PWM 3.3 V ตั้ง duty 50% ค่าแรงดันเฉลี่ยอุดมคติประมาณเท่าใด และเหตุใดจึงไม่ควรเรียกว่าแรงดันคงที่จาก GPIO?</li>
+        <li>ความละเอียด 8 บิตให้ค่า duty สูงสุดเท่าใด และคิดเป็นระดับทั้งหมดกี่ระดับ?</li>
+        <li>ใน Arduino-ESP32 core 3.x ใช้คำสั่งใดตั้ง PWM และส่งค่า duty? API นี้ต่างจาก core 2.x อย่างไรโดยสรุป?</li>
+        <li>เพราะเหตุใดจึงต้องใส่ตัวต้านทานอนุกรมกับ LED และใช้วงจรขับแยกเมื่อควบคุมมอเตอร์?</li>
+      </ol>
+      <button class="btn btn-green" type="button" aria-expanded="false" aria-controls="ch7-answers" onclick="toggleAnswers('ch7-answers', this)"><span class="th-only">ดูแนวคำตอบ</span><span class="en-only">Show suggested answers</span></button>
+      <div class="answer-panel" id="ch7-answers"><ol>
+        <li>คาบ = 1/2000 s = 0.0005 s = 0.5 ms; duty 25% ให้ HIGH = 0.125 ms (125 µs)</li>
+        <li>ประมาณ 1.65 V ในเชิงค่าเฉลี่ย แต่ขาจริงสลับระหว่าง LOW กับ HIGH อย่างรวดเร็ว จึงไม่ใช่แรงดันคงที่</li>
+        <li>ค่าสูงสุด 255 และมี 256 ระดับตั้งแต่ 0–255</li>
+        <li>ใช้ <code>ledcAttach(pin, frequency, resolution)</code> และ <code>ledcWrite(pin, duty)</code>; core 2.x ใช้ channel และ API ตั้งค่า/ผูกขาแบบเดิม จึงไม่ควรผสมรูปแบบกัน</li>
+        <li>ตัวต้านทานจำกัดกระแสเพื่อป้องกัน LED/GPIO; มอเตอร์ต้องการกระแสสูงและมีแรงดันย้อน จึงต้องใช้ driver พร้อมวงจรป้องกันที่เหมาะสม</li>
+      </ol></div>
+    </div>
+  </section>
+  <div class="page-nav">
+    <a href="ch06-adc-dac.html">← <span class="th-only">บทที่ 06: การเชื่อมต่อ ADC และ DAC</span><span class="en-only">Chapter 06: ADC &amp; DAC</span></a>
+    <a href="ch08-communication.html" class="next"><span class="th-only">บทที่ 08: การรับส่งข้อมูลระหว่างอุปกรณ์</span><span class="en-only">Chapter 08: Device Communication</span> →</a>
+  </div>
+</div>
+</main>
+<footer><strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong><strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong></footer>
+<script>
+const CURRENT_PAGE = 'ch07';
+function toggleAnswers(panelId, button) {
+  const panel = document.getElementById(panelId);
+  const isOpen = button.getAttribute('aria-expanded') === 'true';
+  panel.style.display = isOpen ? 'none' : 'block';
+  button.setAttribute('aria-expanded', String(!isOpen));
+}
+function copyCode(codeId, button) {
+  const code = document.getElementById(codeId).textContent;
+  const status = button.closest('.code-card').querySelector('.copy-status');
+  const report = copied => {
+    status.textContent = copied ? 'คัดลอกโค้ดแล้ว / Code copied.' : 'คัดลอกไม่สำเร็จ กรุณาเลือกและคัดลอกด้วยตนเอง / Copy failed; please copy manually.';
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(code).then(() => report(true)).catch(() => report(fallbackCopy(code)));
+  } else {
+    report(fallbackCopy(code));
+  }
+}
+function fallbackCopy(text) {
+  const temporary = document.createElement('textarea');
+  temporary.value = text;
+  temporary.setAttribute('readonly', '');
+  temporary.style.position = 'fixed';
+  temporary.style.opacity = '0';
+  document.body.appendChild(temporary);
+  temporary.select();
+  let copied = false;
+  try { copied = document.execCommand('copy'); } finally { temporary.remove(); }
+  return copied;
+}
+</script>
+<script src="js/nav.js"></script>
+</body>
+</html>

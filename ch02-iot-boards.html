@@ -10,440 +10,446 @@
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <style>
-  .diagram-wrap {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 1.25rem;
-    margin: 1.25rem 0;
-    overflow-x: auto;
-    text-align: center;
-  }
-  .diagram-caption {
-    font-size: 0.88rem;
-    color: var(--text-light);
-    margin-top: 0.75rem;
-    font-weight: 500;
-  }
-  .pin-legend {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6rem;
-    margin-top: 1rem;
-  }
-  .pin-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.3rem 0.75rem;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    border: 1px solid var(--border);
-    background: var(--bg);
-  }
-  .dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-  .board-picker {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1rem;
-    margin-top: 1rem;
-  }
-  .picker-btn {
-    background: var(--bg);
-    border: 2px solid var(--border);
-    border-radius: 12px;
-    padding: 0.85rem 1rem;
-    text-align: left;
-    cursor: pointer;
-    font-family: inherit;
-    color: var(--text);
-    transition: all 0.18s;
-  }
-  .picker-btn:hover, .picker-btn.active {
-    border-color: #f97316;
-    background: #fff7ed;
-  }
-  [data-theme="dark"] .picker-btn:hover,
-  [data-theme="dark"] .picker-btn.active {
-    background: #27170c;
-  }
-  .picker-result {
-    margin-top: 1rem;
-    padding: 1.15rem 1.35rem;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #eff6ff, #fff7ed);
-    border: 2px solid #1e3a8a;
-  }
-  [data-theme="dark"] .picker-result {
-    background: linear-gradient(135deg, #172554, #27170c);
-    border-color: #fb923c;
+  .lesson-table-wrap { overflow-x: auto; margin: 1rem 0 1.25rem; border-radius: 10px; }
+  .lesson-table { min-width: 700px; }
+  .pin-table { min-width: 880px; }
+  .lesson-table td, .lesson-table th { vertical-align: top; }
+  .diagram-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; margin: 1.25rem 0; overflow-x: auto; text-align: center; }
+  .diagram-caption { font-size: 0.88rem; color: var(--text-light); margin-top: 0.75rem; font-weight: 500; }
+  .pin-legend { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.8rem; }
+  .pin-tag { display: inline-flex; gap: 0.4rem; align-items: center; padding: 0.25rem 0.65rem; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); font-size: 0.82rem; }
+  .pin-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .code-card { overflow: hidden; border: 1px solid var(--border); border-radius: 14px; margin: 1.25rem 0; background: var(--card); box-shadow: var(--shadow); }
+  .code-card-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .code-card-header strong { color: var(--primary-dark); }
+  .copy-btn { background: #f97316; color: #fff; border: 0; border-radius: 8px; padding: 0.45rem 0.8rem; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .copy-btn:hover { background: #ea580c; }
+  .copy-status { min-height: 1.5rem; padding: 0 1rem; color: var(--secondary); font-size: 0.84rem; }
+  .code-card pre { margin: 0; padding: 1rem 1.15rem; overflow-x: auto; background: #0f172a; color: #e2e8f0; font: 0.88rem/1.65 Consolas, "Courier New", monospace; tab-size: 2; }
+  .code-card code { font: inherit; }
+  .line-notes, .objective-list { margin: 0.5rem 0 1.25rem 1.4rem; }
+  .line-notes li, .objective-list li { margin: 0.42rem 0; }
+  .answer-panel { display: none; margin-top: 0.85rem; padding: 1rem 1.2rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
+  .answer-panel ol { margin-left: 1.2rem; }
+  @media (max-width: 640px) {
+    .code-card-header { align-items: flex-start; flex-direction: column; }
+    .code-card pre { font-size: 0.78rem; }
+    .lesson-table { font-size: 0.84rem; }
   }
 </style>
 </head>
 <body>
 <div id="nav-placeholder"></div>
 <main id="main-content" tabindex="-1">
-
 <div class="page-header">
   <div class="page-header-inner">
     <span class="page-header-icon">🧠</span>
     <div>
       <h1 class="th-only">บทที่ 02: บอร์ดสำหรับการพัฒนา IoT</h1>
       <h1 class="en-only">Chapter 02: IoT Development Boards</h1>
-      <p class="th-only">เปรียบเทียบ MCU vs MPU, Arduino, NodeMCU ESP8266/ESP32, Raspberry Pi, KidBright และ Micro:bit</p>
-      <p class="en-only">MCU vs MPU Comparison, Arduino, NodeMCU ESP8266/ESP32, Raspberry Pi, KidBright &amp; Micro:bit</p>
+      <p class="th-only">สถาปัตยกรรม MCU/MPU สเปก ESP32 DevKit V1 รุ่น 30-Pin และหน้าที่/ข้อจำกัดของขาเชื่อมต่อ</p>
+      <p class="en-only">MCU/MPU architecture, ESP32 DevKit V1 30-pin specifications, pin functions, and limitations</p>
     </div>
   </div>
 </div>
 
 <div class="container">
-
-  <!-- หัวข้อ 2.1 -->
-  <div class="section">
-    <h2 class="section-title">
-      <span class="th-only">2.1 Microcontroller (MCU) vs Microprocessor (MPU)</span>
-      <span class="en-only">2.1 Microcontroller (MCU) vs. Microprocessor (MPU)</span>
-    </h2>
+  <section class="section" aria-labelledby="ch2-objectives">
+    <h2 class="section-title" id="ch2-objectives"><span class="th-only">ส่วนที่ 1: จุดประสงค์การเรียนรู้</span><span class="en-only">Part 1: Learning Objectives</span></h2>
     <div class="card">
-      <p class="th-only">
-        ก่อนเลือกซื้อบอร์ดมาทำโครงงาน IoT เราต้องแยกความแตกต่างระหว่างชิป 2 ตระกูลหลักให้ชัดเจน คือ <strong>บอร์ดไมโครคอนโทรลเลอร์ (MCU)</strong> ที่เน้นงานควบคุมฮาร์ดแวร์แบบเรียลไทม์ และ <strong>บอร์ดไมโครโปรเซสเซอร์ (MPU)</strong> ที่ทำงานคล้ายคอมพิวเตอร์ขนาดจิ๋ว
-      </p>
-      <p class="en-only">
-        Before choosing a board for an IoT project, it is essential to distinguish between two core architectures: <strong>Microcontrollers (MCU)</strong> designed for real-time hardware control, and <strong>Microprocessors (MPU)</strong> that operate like miniature computers.
-      </p>
-
-      <div class="diagram-wrap">
-        <svg width="760" height="240" viewBox="0 0 760 240" style="max-width:100%; height:auto;" role="img" aria-label="MCU vs MPU Architecture Diagram">
-          <!-- MCU Box -->
-          <rect x="20" y="20" width="340" height="200" rx="16" fill="#0f172a" stroke="#3b82f6" stroke-width="2.5"/>
-          <text x="190" y="48" fill="#60a5fa" font-size="15" font-weight="700" text-anchor="middle">Microcontroller (MCU) — ชิปเดียวครบวงจร</text>
-          <text x="190" y="67" fill="#94a3b8" font-size="11" text-anchor="middle">เช่น Arduino Uno, ESP8266, ESP32</text>
-
-          <rect x="42" y="82" width="140" height="52" rx="8" fill="#1e3a8a" stroke="#93c5fd"/>
-          <text x="112" y="105" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">CPU Core</text>
-          <text x="112" y="122" fill="#bfdbfe" font-size="10" text-anchor="middle">ประมวลผลคำสั่ง C/C++</text>
-
-          <rect x="198" y="82" width="140" height="52" rx="8" fill="#0f766e" stroke="#5eead4"/>
-          <text x="268" y="105" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">RAM + Flash ภายใน</text>
-          <text x="268" y="122" fill="#ccfbf1" font-size="10" text-anchor="middle">เก็บโค้ดและตัวแปรในชิป</text>
-
-          <rect x="42" y="146" width="296" height="54" rx="8" fill="#9a3412" stroke="#fdba74"/>
-          <text x="190" y="170" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">GPIO / ADC / PWM / I2C / SPI / Wi-Fi</text>
-          <text x="190" y="187" fill="#fed7aa" font-size="10" text-anchor="middle">ต่อเซนเซอร์และรีเลย์ได้โดยตรง ไม่ต้องลง OS</text>
-
-          <!-- MPU Box -->
-          <rect x="400" y="20" width="340" height="200" rx="16" fill="#0f172a" stroke="#f97316" stroke-width="2.5"/>
-          <text x="570" y="48" fill="#fb923c" font-size="15" font-weight="700" text-anchor="middle">Microprocessor (MPU) — คอมพิวเตอร์จิ๋ว</text>
-          <text x="570" y="67" fill="#94a3b8" font-size="11" text-anchor="middle">เช่น Raspberry Pi 4 / Pi 5</text>
-
-          <rect x="422" y="82" width="140" height="52" rx="8" fill="#312e81" stroke="#a5b4fc"/>
-          <text x="492" y="105" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">Multi-Core CPU</text>
-          <text x="492" y="122" fill="#c7d2fe" font-size="10" text-anchor="middle">รันระบบปฏิบัติการ Linux</text>
-
-          <rect x="578" y="82" width="140" height="52" rx="8" fill="#4c1d95" stroke="#c4b5fd"/>
-          <text x="648" y="105" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">RAM &amp; SD Card ภายนอก</text>
-          <text x="648" y="122" fill="#ddd6fe" font-size="10" text-anchor="middle">หน่วยความจำระดับ GB</text>
-
-          <rect x="422" y="146" width="296" height="54" rx="8" fill="#1e293b" stroke="#94a3b8"/>
-          <text x="570" y="170" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">HDMI / USB / LAN / Camera / AI</text>
-          <text x="570" y="187" fill="#cbd5e1" font-size="10" text-anchor="middle">เหมาะกับงานประมวลผลภาพ Server และฐานข้อมูล</text>
-        </svg>
-        <div class="diagram-caption">
-          <span class="th-only">ภาพที่ 2.1 โครงสร้างภายในเปรียบเทียบระหว่าง Microcontroller (MCU) และ Microprocessor (MPU)</span>
-          <span class="en-only">Figure 2.1 Internal architecture comparison between Microcontroller (MCU) and Microprocessor (MPU)</span>
-        </div>
-      </div>
-
-      <div style="overflow-x:auto; margin-top:1rem;">
-        <table>
-          <thead>
-            <tr>
-              <th><span class="th-only">หัวข้อเปรียบเทียบ</span><span class="en-only">Feature</span></th>
-              <th>Microcontroller (MCU)</th>
-              <th>Microprocessor (MPU)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong><span class="th-only">ระบบปฏิบัติการ (OS)</span><span class="en-only">Operating System</span></strong></td>
-              <td><span class="th-only">ไม่มี OS (จ่ายไฟปุ๊บ รันโค้ดทันที)</span><span class="en-only">Bare-metal / RTOS (instant boot)</span></td>
-              <td><span class="th-only">ต้องลง OS (เช่น Raspberry Pi OS / Linux)</span><span class="en-only">Requires OS (Raspberry Pi OS / Linux)</span></td>
-            </tr>
-            <tr>
-              <td><strong><span class="th-only">อัตราการกินไฟ</span><span class="en-only">Power Consumption</span></strong></td>
-              <td><span class="th-only">ต่ำมาก (หลักมิลลิแอมป์ ใช้แบตได้)</span><span class="en-only">Very low (mA range, battery-friendly)</span></td>
-              <td><span class="th-only">สูง (ต้องใช้อะแดปเตอร์ 5V 3A–5A)</span><span class="en-only">High (requires 5V 3A–5A power supply)</span></td>
-            </tr>
-            <tr>
-              <td><strong><span class="th-only">การอ่านค่า Analog</span><span class="en-only">Analog Input (ADC)</span></strong></td>
-              <td><span class="th-only">มีวงจร ADC ในตัว อ่านค่าเซนเซอร์ได้ทันที</span><span class="en-only">Built-in ADC pins for analog sensors</span></td>
-              <td><span class="th-only">ไม่มี ADC ในตัว (รับได้เฉพาะ Digital)</span><span class="en-only">No built-in ADC (Digital I/O only)</span></td>
-            </tr>
-            <tr>
-              <td><strong><span class="th-only">ความเหมาะสมของงาน</span><span class="en-only">Ideal Applications</span></strong></td>
-              <td><span class="th-only">คุมรีเลย์ อ่านเซนเซอร์ Smart Home/Farm</span><span class="en-only">Relays, sensors, Smart Home/Farm</span></td>
-              <td><span class="th-only">กล้อง AI ประมวลผลภาพ, Local Server</span><span class="en-only">AI vision, video processing, local servers</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <p>เมื่อเรียนจบบทนี้ ผู้เรียนสามารถ:</p>
+      <ol class="objective-list">
+        <li>เปรียบเทียบสถาปัตยกรรมและการใช้งานของไมโครคอนโทรลเลอร์ (MCU) และไมโครโปรเซสเซอร์ (MPU) ได้</li>
+        <li>อธิบายองค์ประกอบหลักและสเปกโดยทั่วไปของ ESP32-WROOM-32 / DevKit V1 ได้</li>
+        <li>จัดกลุ่มขา Power, GPIO, ADC, DAC, PWM, UART, I²C และ SPI ของ ESP32 รุ่น 30-Pin ได้</li>
+        <li>ระบุขา Input-only, ขาที่ใช้กับ Flash, Strapping Pins และข้อจำกัดด้านระดับแรงดันได้</li>
+        <li>เลือก GPIO ให้เหมาะกับวงจร และทดสอบขา Digital/I²C ด้วย Arduino IDE ได้</li>
+      </ol>
     </div>
-  </div>
+  </section>
 
-  <!-- หัวข้อ 2.2 เจาะลึกบอร์ดทั้ง 6 รุ่นในหนังสือ -->
-  <div class="section">
-    <h2 class="section-title">
-      <span class="th-only">2.2 รู้จักบอร์ดพัฒนา IoT ยอดนิยมทั้ง 6 รุ่น</span>
-      <span class="en-only">2.2 The 6 Popular IoT Development Boards</span>
-    </h2>
-    <div class="grid-2">
-      <div class="card">
-        <h3>1. Arduino (Uno R3 / Nano / Mega)</h3>
-        <ul class="content-list">
-          <li><span class="th-only"><strong>ชิปประมวลผล:</strong> ATmega328P (8-bit, 16 MHz) ทำงานที่แรงดันลอจิก <strong>5V</strong></span><span class="en-only"><strong>MCU:</strong> ATmega328P (8-bit, 16 MHz) operating at <strong>5V logic</strong></span></li>
-          <li><span class="th-only"><strong>จุดเด่น:</strong> แข็งแรง ทนทาน เหมาะสำหรับผู้เริ่มต้นฝึกพื้นฐานวงจรและภาษา C</span><span class="en-only"><strong>Strengths:</strong> Rugged, beginner-friendly for learning basic circuits and C syntax</span></li>
-          <li><span class="th-only"><strong>ข้อจำกัด:</strong> ไม่มี Wi-Fi และ Bluetooth ในตัว หากต่อเน็ตต้องซื้อโมดูลเสริม</span><span class="en-only"><strong>Limitation:</strong> No built-in Wi-Fi or Bluetooth; requires external shields/modules</span></li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <h3>2. NodeMCU ESP8266</h3>
-        <ul class="content-list">
-          <li><span class="th-only"><strong>ชิปประมวลผล:</strong> ESP8266 (32-bit, 80 MHz) มี <strong>Wi-Fi 2.4 GHz</strong> ในตัว แรงดันลอจิก <strong>3.3V</strong></span><span class="en-only"><strong>MCU:</strong> ESP8266 (32-bit, 80 MHz) with built-in <strong>2.4 GHz Wi-Fi</strong>, <strong>3.3V logic</strong></span></li>
-          <li><span class="th-only"><strong>จุดเด่น:</strong> ราคาประหยัด เขียนโปรแกรมผ่าน Arduino IDE ได้ทันที</span><span class="en-only"><strong>Strengths:</strong> Low cost, programmable directly with Arduino IDE</span></li>
-          <li><span class="th-only"><strong>ข้อจำกัด:</strong> มีขา Analog (ADC) เพียง 1 ขา (A0) และไม่มี Bluetooth</span><span class="en-only"><strong>Limitation:</strong> Only 1 Analog (ADC) pin (A0) and no Bluetooth</span></li>
-        </ul>
-      </div>
-
-      <div class="card" style="border: 2px solid #f97316;">
-        <h3>3. NodeMCU ESP32 (รุ่นหลักที่ใช้ในวิชานี้ ⭐)</h3>
-        <ul class="content-list">
-          <li><span class="th-only"><strong>ชิปประมวลผล:</strong> Dual-Core 32-bit สูงสุด 240 MHz มีทั้ง <strong>Wi-Fi และ Bluetooth</strong> ในตัว</span><span class="en-only"><strong>MCU:</strong> Dual-Core 32-bit up to 240 MHz with built-in <strong>Wi-Fi &amp; Bluetooth</strong></span></li>
-          <li><span class="th-only"><strong>จุดเด่น:</strong> ขา GPIO เยอะ อ่านค่า Analog (ADC 12-bit) ได้หลายช่อง มี Touch Sensor และ DAC ในตัว</span><span class="en-only"><strong>Strengths:</strong> Rich GPIO count, multi-channel 12-bit ADC, built-in Touch &amp; DAC</span></li>
-          <li><span class="th-only"><strong>ข้อควรระวัง:</strong> สัญญาณขา GPIO ใช้แรงดัน <strong>3.3V</strong> ห้ามต่อไฟ 5V เข้าขา GPIO โดยตรง</span><span class="en-only"><strong>Caution:</strong> GPIO pins operate at <strong>3.3V</strong>; never feed 5V directly into GPIO pins</span></li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <h3>4. Raspberry Pi (ตระกูล MPU)</h3>
-        <ul class="content-list">
-          <li><span class="th-only"><strong>หน่วยประมวลผล:</strong> ARM Cortex Multi-Core (64-bit) ทำงานแบบคอมพิวเตอร์ขนาดเล็ก</span><span class="en-only"><strong>Processor:</strong> ARM Cortex Multi-Core (64-bit) single-board computer</span></li>
-          <li><span class="th-only"><strong>จุดเด่น:</strong> ต่อจอ HDMI คีย์บอร์ด กล้อง AI เขียน Python และทำเป็น IoT Gateway / Server ได้</span><span class="en-only"><strong>Strengths:</strong> Supports HDMI display, USB, AI cameras, Python, and local IoT servers</span></li>
-          <li><span class="th-only"><strong>ข้อจำกัด:</strong> ราคาสูง กินไฟมากกว่า MCU และต้องปิดเครื่อง (Shutdown) อย่างถูกวิธี</span><span class="en-only"><strong>Limitation:</strong> Higher cost, higher power draw, requires proper OS shutdown</span></li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <h3>5. KidBright</h3>
-        <ul class="content-list">
-          <li><span class="th-only"><strong>ชิปประมวลผล:</strong> พัฒนาบนพื้นฐานชิป <strong>ESP32</strong> โดย สวทช. (NECTEC)</span><span class="en-only"><strong>Hardware:</strong> Built around <strong>ESP32</strong>, developed by NECTEC (Thailand)</span></li>
-          <li><span class="th-only"><strong>จุดเด่น:</strong> มีจอ LED Matrix 16x8, เซนเซอร์แสง, เซนเซอร์อุณหภูมิ และปุ่มกดติดมาบนบอร์ดครบ</span><span class="en-only"><strong>Strengths:</strong> Onboard 16x8 LED Matrix, light/temp sensors, buzzer, and buttons</span></li>
-          <li><span class="th-only"><strong>การเขียนโปรแกรม:</strong> รองรับการลากบล็อกคำสั่ง (Blockly) และภาษา C/MicroPython</span><span class="en-only"><strong>Programming:</strong> Supports visual Blockly coding as well as C/MicroPython</span></li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <h3>6. Micro:bit</h3>
-        <ul class="content-list">
-          <li><span class="th-only"><strong>ชิปประมวลผล:</strong> ARM Cortex-M4 (พัฒนาโดย BBC) มี Bluetooth และ Radio ในตัว</span><span class="en-only"><strong>Hardware:</strong> ARM Cortex-M4 (by BBC) with built-in Bluetooth &amp; 2.4GHz Radio</span></li>
-          <li><span class="th-only"><strong>จุดเด่น:</strong> มี LED 5x5, เข็มทิศ, ไจโรสโคปตรวจจับการเอียง และแถบขั้วต่อปากคีบจระเข้</span><span class="en-only"><strong>Strengths:</strong> 5x5 LED grid, compass, accelerometer, and large edge connector pads</span></li>
-          <li><span class="th-only"><strong>การเขียนโปรแกรม:</strong> เขียนผ่านเว็บ Microsoft MakeCode (บล็อกคำสั่ง / JavaScript / Python)</span><span class="en-only"><strong>Programming:</strong> Web-based Microsoft MakeCode (Blocks / JavaScript / Python)</span></li>
-        </ul>
-      </div>
-    </div>
-  </div>
-
-  <!-- แผนผังขาบอร์ด ESP32 -->
-  <div class="section">
-    <h2 class="section-title">
-      <span class="th-only">2.3 แผนผังขาใช้งานสำคัญของบอร์ด NodeMCU ESP32 (30 ขา)</span>
-      <span class="en-only">2.3 NodeMCU ESP32 (30-Pin) Pinout Reference</span>
-    </h2>
+  <section class="section" aria-labelledby="ch2-theory">
+    <h2 class="section-title" id="ch2-theory"><span class="th-only">ส่วนที่ 2: บทนำและหลักการทางทฤษฎี</span><span class="en-only">Part 2: Introduction and Theory</span></h2>
     <div class="card">
-      <div class="diagram-wrap">
-        <svg width="740" height="470" viewBox="0 0 740 470" style="max-width:100%; height:auto;" role="img" aria-label="ESP32 30-Pin Pinout Diagram">
-          <!-- Board Body -->
-          <rect x="260" y="25" width="220" height="420" rx="18" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
-          <!-- RF Shield -->
-          <rect x="295" y="55" width="150" height="135" rx="8" fill="#94a3b8" stroke="#cbd5e1" stroke-width="2"/>
-          <text x="370" y="118" fill="#0f172a" font-size="15" font-weight="800" text-anchor="middle">ESP-WROOM-32</text>
-          <text x="370" y="138" fill="#1e293b" font-size="11" font-weight="600" text-anchor="middle">Wi-Fi + Bluetooth</text>
-          <!-- USB Port -->
-          <rect x="330" y="405" width="80" height="45" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
-          <text x="370" y="432" fill="#0f172a" font-size="12" font-weight="700" text-anchor="middle">Micro USB</text>
-          <!-- Buttons -->
-          <rect x="282" y="385" width="32" height="22" rx="4" fill="#ef4444"/>
-          <text x="298" y="400" fill="#fff" font-size="9" font-weight="700" text-anchor="middle">EN</text>
-          <rect x="426" y="385" width="32" height="22" rx="4" fill="#3b82f6"/>
-          <text x="442" y="400" fill="#fff" font-size="9" font-weight="700" text-anchor="middle">BOOT</text>
+      <h3>2.1 ไมโครคอนโทรลเลอร์ (MCU) และไมโครโปรเซสเซอร์ (MPU)</h3>
+      <p><strong>MCU</strong> รวม CPU, หน่วยความจำสำหรับโปรแกรม/ข้อมูล และวงจรต่อพ่วง เช่น GPIO, timer, UART และ ADC ไว้ในชิปเดียว ออกแบบให้ควบคุมอุปกรณ์เฉพาะงาน เริ่มทำงานได้รวดเร็ว ใช้พลังงานต่ำ และมักทำงานแบบ bare-metal หรือ RTOS ตัวอย่างคือ ESP32 และ ATmega328P ใน Arduino Uno</p>
+      <p><strong>MPU</strong> เน้นสมรรถนะประมวลผลและมักพึ่งหน่วยความจำภายนอก มีระบบปฏิบัติการ เช่น Linux จัดการ process, file system และเครือข่ายได้สะดวก เหมาะกับงาน Gateway, Server และประมวลผลภาพ แต่ใช้พลังงานและทรัพยากรมากกว่า ตัวอย่างเช่น Raspberry Pi รุ่นที่ใช้ Linux</p>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>ประเด็น</th><th>MCU</th><th>MPU / SBC</th></tr></thead>
+        <tbody>
+          <tr><td>องค์ประกอบ</td><td>CPU และ peripheral หลักรวมในชิป</td><td>CPU ประสิทธิภาพสูงร่วมกับ RAM/Storage ภายนอก</td></tr>
+          <tr><td>ซอฟต์แวร์</td><td>Bare-metal หรือ RTOS; แอปมักทำงานโดยตรง</td><td>ระบบปฏิบัติการเต็มรูปแบบ เช่น Linux</td></tr>
+          <tr><td>การเริ่มทำงาน</td><td>เริ่มทำงานเร็วและทำงานเฉพาะหน้าที่</td><td>ใช้เวลา boot และต้องจัดการ OS</td></tr>
+          <tr><td>พลังงานและ I/O</td><td>ประหยัดพลังงาน; มี ADC/PWM/UART ฯลฯ ในตัวตามรุ่น</td><td>ใช้พลังงานสูงกว่า; บางรุ่นไม่มี ADC ในตัว</td></tr>
+          <tr><td>เหมาะกับ</td><td>อ่านเซนเซอร์ ควบคุมมอเตอร์/รีเลย์ งานแบตเตอรี่</td><td>Gateway, Web service, กล้อง และงานประมวลผลหนัก</td></tr>
+        </tbody>
+      </table></div>
+      <p>ระบบหนึ่งสามารถใช้ทั้งสองชนิดร่วมกันได้ เช่น MCU อ่านเซนเซอร์และควบคุมมอเตอร์แบบเวลาจริง ขณะที่ MPU ทำหน้าที่ Gateway, จัดเก็บข้อมูล และให้บริการ Dashboard</p>
 
-          <!-- Left Pins (15 pins) -->
-          <!-- 1: 3V3 -->
-          <rect x="130" y="45" width="120" height="20" rx="5" fill="#dc2626"/><text x="190" y="59" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">3V3 (ไฟเลี้ยง +3.3V)</text>
-          <!-- 2: GND -->
-          <rect x="130" y="70" width="120" height="20" rx="5" fill="#334155"/><text x="190" y="84" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">GND (กราวด์ 0V)</text>
-          <!-- 3: D15 -->
-          <rect x="130" y="95" width="120" height="20" rx="5" fill="#0284c7"/><text x="190" y="109" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D15 (GPIO 15)</text>
-          <!-- 4: D2 -->
-          <rect x="130" y="120" width="120" height="20" rx="5" fill="#0284c7"/><text x="190" y="134" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D2 (LED บนบอร์ด)</text>
-          <!-- 5: D4 -->
-          <rect x="130" y="145" width="120" height="20" rx="5" fill="#0284c7"/><text x="190" y="159" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D4 (GPIO 4)</text>
-          <!-- 6: RX2 -->
-          <rect x="130" y="170" width="120" height="20" rx="5" fill="#7c3aed"/><text x="190" y="184" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">RX2 (GPIO 16 / UART)</text>
-          <!-- 7: TX2 -->
-          <rect x="130" y="195" width="120" height="20" rx="5" fill="#7c3aed"/><text x="190" y="209" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">TX2 (GPIO 17 / UART)</text>
-          <!-- 8: D5 -->
-          <rect x="130" y="220" width="120" height="20" rx="5" fill="#0d9488"/><text x="190" y="234" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D5 (SPI CS)</text>
-          <!-- 9: D18 -->
-          <rect x="130" y="245" width="120" height="20" rx="5" fill="#0d9488"/><text x="190" y="259" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D18 (SPI SCK)</text>
-          <!-- 10: D19 -->
-          <rect x="130" y="270" width="120" height="20" rx="5" fill="#0d9488"/><text x="190" y="284" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D19 (SPI MISO)</text>
-          <!-- 11: D21 -->
-          <rect x="130" y="295" width="120" height="20" rx="5" fill="#ea580c"/><text x="190" y="309" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D21 (I2C SDA ⭐)</text>
-          <!-- 12: RX0 -->
-          <rect x="130" y="320" width="120" height="20" rx="5" fill="#475569"/><text x="190" y="334" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">RX0 (USB Serial)</text>
-          <!-- 13: TX0 -->
-          <rect x="130" y="345" width="120" height="20" rx="5" fill="#475569"/><text x="190" y="359" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">TX0 (USB Serial)</text>
-          <!-- 14: D22 -->
-          <rect x="130" y="370" width="120" height="20" rx="5" fill="#ea580c"/><text x="190" y="384" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D22 (I2C SCL ⭐)</text>
-          <!-- 15: D23 -->
-          <rect x="130" y="395" width="120" height="20" rx="5" fill="#0d9488"/><text x="190" y="409" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D23 (SPI MOSI)</text>
-
-          <!-- Right Pins (15 pins) -->
-          <!-- 1: EN -->
-          <rect x="490" y="45" width="130" height="20" rx="5" fill="#475569"/><text x="555" y="59" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">EN (Reset บอร์ด)</text>
-          <!-- 2: VP (36) -->
-          <rect x="490" y="70" width="130" height="20" rx="5" fill="#d97706"/><text x="555" y="84" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">VP / D36 (ADC / Input)</text>
-          <!-- 3: VN (39) -->
-          <rect x="490" y="95" width="130" height="20" rx="5" fill="#d97706"/><text x="555" y="109" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">VN / D39 (ADC / Input)</text>
-          <!-- 4: D34 -->
-          <rect x="490" y="120" width="130" height="20" rx="5" fill="#d97706"/><text x="555" y="134" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D34 (ADC / Input Only)</text>
-          <!-- 5: D35 -->
-          <rect x="490" y="145" width="130" height="20" rx="5" fill="#d97706"/><text x="555" y="159" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D35 (ADC / Input Only)</text>
-          <!-- 6: D32 -->
-          <rect x="490" y="170" width="130" height="20" rx="5" fill="#16a34a"/><text x="555" y="184" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D32 (GPIO / ADC1)</text>
-          <!-- 7: D33 -->
-          <rect x="490" y="195" width="130" height="20" rx="5" fill="#16a34a"/><text x="555" y="209" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D33 (GPIO / ADC1)</text>
-          <!-- 8: D25 -->
-          <rect x="490" y="220" width="130" height="20" rx="5" fill="#9333ea"/><text x="555" y="234" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D25 (DAC1 / GPIO)</text>
-          <!-- 9: D26 -->
-          <rect x="490" y="245" width="130" height="20" rx="5" fill="#9333ea"/><text x="555" y="259" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D26 (DAC2 / GPIO)</text>
-          <!-- 10: D27 -->
-          <rect x="490" y="270" width="130" height="20" rx="5" fill="#0284c7"/><text x="555" y="284" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D27 (GPIO / PWM)</text>
-          <!-- 11: D14 -->
-          <rect x="490" y="295" width="130" height="20" rx="5" fill="#0284c7"/><text x="555" y="309" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D14 (GPIO / PWM)</text>
-          <!-- 12: D12 -->
-          <rect x="490" y="320" width="130" height="20" rx="5" fill="#0284c7"/><text x="555" y="334" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D12 (GPIO / PWM)</text>
-          <!-- 13: D13 -->
-          <rect x="490" y="345" width="130" height="20" rx="5" fill="#0284c7"/><text x="555" y="359" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">D13 (GPIO / PWM)</text>
-          <!-- 14: GND -->
-          <rect x="490" y="370" width="130" height="20" rx="5" fill="#334155"/><text x="555" y="384" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">GND (กราวด์ 0V)</text>
-          <!-- 15: VIN -->
-          <rect x="490" y="395" width="130" height="20" rx="5" fill="#dc2626"/><text x="555" y="409" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">VIN (ไฟเลี้ยง +5V)</text>
+      <h3>2.2 โครงสร้างของ ESP32 DevKit V1</h3>
+      <p>บอร์ดพัฒนาเป็นแผงวงจรที่นำโมดูลไมโครคอนโทรลเลอร์และวงจรประกอบมาใช้งานได้สะดวก โดยบอร์ด ESP32 DevKit V1 ทั่วไปมีโมดูล ESP32-WROOM-32, เสาอากาศ 2.4 GHz, วงจรแปลง USB เป็น UART, เรกูเลเตอร์ 3.3 V, ปุ่ม EN/Reset และ BOOT พร้อมแถวขา GPIO สองด้าน บอร์ดผู้ผลิตต่างกันอาจใช้ชิป USB-to-UART และการจัดตำแหน่งขาไม่เหมือนกัน</p>
+      <figure class="diagram-wrap">
+        <svg width="760" height="250" viewBox="0 0 760 250" style="max-width:100%;height:auto" role="img" aria-label="ESP32 DevKit functional blocks">
+          <defs><marker id="ch2arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9z" fill="#f97316"/></marker></defs>
+          <rect x="15" y="72" width="130" height="90" rx="12" fill="#1e3a8a"/><text x="80" y="108" fill="#fff" text-anchor="middle" font-size="15" font-weight="700">USB</text><text x="80" y="132" fill="#bfdbfe" text-anchor="middle" font-size="12">Power + Data</text>
+          <line x1="148" y1="117" x2="202" y2="117" stroke="#f97316" stroke-width="3" marker-end="url(#ch2arrow)"/>
+          <rect x="210" y="72" width="160" height="90" rx="12" fill="#0f766e"/><text x="290" y="108" fill="#fff" text-anchor="middle" font-size="14" font-weight="700">USB-to-UART</text><text x="290" y="132" fill="#ccfbf1" text-anchor="middle" font-size="12">CP2102 / CH340*</text>
+          <line x1="373" y1="117" x2="425" y2="117" stroke="#f97316" stroke-width="3" marker-end="url(#ch2arrow)"/>
+          <rect x="433" y="45" width="175" height="145" rx="15" fill="#312e81"/><text x="520" y="86" fill="#fff" text-anchor="middle" font-size="16" font-weight="700">ESP32-WROOM-32</text><text x="520" y="113" fill="#c7d2fe" text-anchor="middle" font-size="12">CPU + SRAM + RF</text><text x="520" y="139" fill="#e0e7ff" text-anchor="middle" font-size="12">Wi-Fi / Bluetooth</text><text x="520" y="164" fill="#e0e7ff" text-anchor="middle" font-size="12">GPIO + ADC + buses</text>
+          <line x1="612" y1="117" x2="659" y2="117" stroke="#f97316" stroke-width="3" marker-end="url(#ch2arrow)"/>
+          <rect x="667" y="72" width="80" height="90" rx="12" fill="#9a3412"/><text x="707" y="108" fill="#fff" text-anchor="middle" font-size="14" font-weight="700">I/O</text><text x="707" y="132" fill="#ffedd5" text-anchor="middle" font-size="11">Sensors</text>
+          <text x="380" y="225" fill="#64748b" text-anchor="middle" font-size="12">* ชิป bridge/ตำแหน่งขาอาจต่างกันตามผู้ผลิตบอร์ด</text>
         </svg>
+        <figcaption class="diagram-caption">รูปที่ 2.1 บล็อกไดอะแกรมส่วนประกอบหลักของ ESP32 DevKit V1 และเส้นทาง USB–UART</figcaption>
+      </figure>
 
-        <div class="pin-legend">
-          <span class="pin-tag"><span class="dot" style="background:#dc2626;"></span> ไฟเลี้ยง (3V3 / VIN 5V)</span>
-          <span class="pin-tag"><span class="dot" style="background:#0284c7;"></span> Digital I/O &amp; PWM</span>
-          <span class="pin-tag"><span class="dot" style="background:#d97706;"></span> ADC Input Only (D34–D39)</span>
-          <span class="pin-tag"><span class="dot" style="background:#ea580c;"></span> I2C (D21 SDA / D22 SCL)</span>
-          <span class="pin-tag"><span class="dot" style="background:#9333ea;"></span> DAC Analog Out (D25/D26)</span>
-        </div>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 900 310" role="img" aria-labelledby="ch2-mcu-mpu-title ch2-mcu-mpu-desc" style="width:100%;height:auto">
+          <title id="ch2-mcu-mpu-title">บล็อกไดอะแกรมเปรียบเทียบ MCU กับ MPU</title>
+          <desc id="ch2-mcu-mpu-desc">MCU รวม CPU หน่วยความจำและอุปกรณ์ต่อพ่วงไว้ในชิปเดียว ส่วน MPU ใช้หน่วยความจำและอุปกรณ์ต่อพ่วงภายนอกเพื่อทำงานกับระบบปฏิบัติการ</desc>
+          <rect x="1" y="1" width="898" height="308" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="450" y="33" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">โครงสร้างต่างกันตามภาระงาน</text>
+          <rect x="28" y="54" width="404" height="210" rx="14" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+          <rect x="468" y="54" width="404" height="210" rx="14" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="230" y="83" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#065f46">MCU · Microcontroller</text>
+          <text x="670" y="83" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#1e3a8a">MPU · Microprocessor</text>
+          <rect x="57" y="101" width="347" height="123" rx="10" fill="#d1fae5" stroke="#059669"/>
+          <text x="230" y="124" font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#064e3b">ชิปควบคุมตัวเดียว</text>
+          <g font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0f172a">
+            <rect x="73" y="141" width="91" height="54" rx="7" fill="#fff" stroke="#059669"/><text x="118" y="173">CPU</text>
+            <rect x="184" y="141" width="91" height="54" rx="7" fill="#fff" stroke="#059669"/><text x="229" y="164">Flash /</text><text x="229" y="181">SRAM</text>
+            <rect x="295" y="141" width="91" height="54" rx="7" fill="#fff" stroke="#059669"/><text x="340" y="164">GPIO / ADC /</text><text x="340" y="181">UART / PWM</text>
+          </g>
+          <g stroke="#059669" stroke-width="2"><path d="M164 168H182"/><path d="M275 168H293"/></g>
+          <rect x="496" y="101" width="347" height="123" rx="10" fill="#dbeafe" stroke="#2563eb"/>
+          <g font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0f172a">
+            <rect x="513" y="141" width="90" height="54" rx="7" fill="#fff" stroke="#2563eb"/><text x="558" y="173">MPU / CPU</text>
+            <rect x="626" y="141" width="91" height="54" rx="7" fill="#fff" stroke="#2563eb"/><text x="671" y="164">RAM /</text><text x="671" y="181">Storage</text>
+            <rect x="740" y="141" width="87" height="54" rx="7" fill="#fff" stroke="#2563eb"/><text x="783" y="164">I/O /</text><text x="783" y="181">Peripherals</text>
+          </g>
+          <g stroke="#2563eb" stroke-width="2"><path d="M603 168H624"/><path d="M717 168H738"/></g>
+          <text x="230" y="247" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#064e3b">เหมาะกับงานควบคุมเฉพาะทางและเวลาจริง</text>
+          <text x="670" y="247" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#1e3a8a">เหมาะกับ OS, Gateway และงานประมวลผลหนัก</text>
+          <text x="450" y="291" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#334155">ตัวอย่างใช้งานจริงอาจรวม MCU และ MPU ไว้ในระบบเดียวกัน</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 2.2 บล็อกไดอะแกรมเปรียบเทียบ MCU ที่รวมอุปกรณ์ควบคุมในชิป กับ MPU ที่ทำงานร่วมกับหน่วยความจำและอุปกรณ์ภายนอก</figcaption>
+      </figure>
 
-        <div class="diagram-caption">
-          <span class="th-only">ภาพที่ 2.2 แผนผังตำแหน่งขาใช้งานของบอร์ด NodeMCU ESP32 รุ่น 30 ขา</span>
-          <span class="en-only">Figure 2.2 Pinout diagram of the 30-pin NodeMCU ESP32 development board</span>
-        </div>
+      <h3>2.3 ภาพรวมฟังก์ชันของขา</h3>
+      <ul class="content-list">
+        <li><strong>Digital GPIO:</strong> อ่านสถานะ HIGH/LOW หรือส่งระดับลอจิกออกไป อาจเลือกหน้าที่ alternate function ผ่าน GPIO matrix</li>
+        <li><strong>ADC:</strong> แปลงแรงดันแอนะล็อกเป็นค่าดิจิทัล; ช่วงอ่านจริงและความเป็นเชิงเส้นขึ้นกับ attenuation, calibration และรุ่นชิป</li>
+        <li><strong>DAC:</strong> ESP32 รุ่นดั้งเดิมมี DAC 8-bit ที่ GPIO25/26; ไม่ควรเหมารวมว่ามีใน ESP32-S2/S3/C3 ทุกตระกูล</li>
+        <li><strong>PWM:</strong> วงจร LEDC สร้างสัญญาณดิจิทัลที่ปรับ duty cycle ได้ ใช้หรี่ LED หรือกำหนดความเร็วผ่าน driver; PWM ไม่ใช่แรงดัน DC ที่แปลงด้วย DAC</li>
+        <li><strong>UART:</strong> สื่อสารแบบ asynchronous ผ่าน TX/RX; UART0 มักเชื่อมกับ USB bridge สำหรับอัปโหลดและ Serial Monitor</li>
+        <li><strong>I²C:</strong> บัสสองเส้น SDA/SCL รองรับหลายอุปกรณ์ด้วย address โดยปกติต้องมี pull-up</li>
+        <li><strong>SPI:</strong> บัส synchronous ความเร็วสูง ใช้ SCK, MOSI, MISO และ CS; มีสัญญาณเลือกอุปกรณ์แยกตาม peripheral</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch2-specs">
+    <h2 class="section-title" id="ch2-specs"><span class="th-only">ส่วนที่ 3: ตารางสเปกและแผนผัง Pinout ESP32 รุ่น 30-Pin</span><span class="en-only">Part 3: ESP32 30-Pin Specifications and Pinout</span></h2>
+    <div class="card">
+      <h3>2.4 สเปกอ้างอิงของ ESP32-WROOM-32 / DevKit V1</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>คุณสมบัติ</th><th>ค่าอ้างอิง</th><th>หมายเหตุในการใช้งาน</th></tr></thead>
+        <tbody>
+          <tr><td>CPU</td><td>Xtensa LX6 32-bit แบบ dual-core ใน ESP32 รุ่นดั้งเดิม</td><td>ความถี่สูงสุดขึ้นกับรุ่นโมดูลและ configuration; รุ่นทั่วไปสูงสุด 240 MHz</td></tr>
+          <tr><td>SRAM</td><td>ภายในชิปประมาณ 520 KB</td><td>หน่วยความจำใช้งานร่วมกับระบบ/stack/heap; ไม่ใช่หน่วยเก็บถาวรทั้งหมด</td></tr>
+          <tr><td>Flash</td><td>มักเป็น 4 MB ในโมดูล WROOM-32 ทั่วไป</td><td>ตรวจรุ่นย่อยและบอร์ดจริง; เป็นหน่วยความจำภายนอกของโมดูล</td></tr>
+          <tr><td>แรงดันลอจิก</td><td>3.3 V</td><td>GPIO ไม่ทน 5 V; ต่อแหล่งสัญญาณ 5 V ผ่าน level shifter/วงจรที่เหมาะสม</td></tr>
+          <tr><td>Wi-Fi / Bluetooth</td><td>Wi-Fi 2.4 GHz 802.11 b/g/n; Bluetooth Classic และ BLE ใน ESP32 รุ่นดั้งเดิม</td><td>ฟีเจอร์ Bluetooth แตกต่างกันใน ESP32 รุ่นย่อยอื่น</td></tr>
+          <tr><td>ADC</td><td>ADC 12-bit ใน ESP32 รุ่นดั้งเดิม</td><td>ค่าตัวอย่างมัก 0–4095 แต่แรงดันไม่เป็นเชิงเส้นสมบูรณ์; ADC2 ใช้ร่วมกับ Wi-Fi บาง configuration</td></tr>
+          <tr><td>DAC</td><td>DAC 8-bit, GPIO25 และ GPIO26</td><td>มีเฉพาะชิป ESP32 รุ่นดั้งเดิม ไม่ใช่ทุกบอร์ดที่เรียกชื่อ ESP32</td></tr>
+          <tr><td>PWM</td><td>LEDC hardware PWM</td><td>เลือก GPIO output-capable; จำนวนช่อง/ความละเอียดสัมพันธ์กับความถี่และรุ่น core</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>2.5 ตาราง Pinout สองฝั่งของบอร์ด 30-Pin</h3>
+      <p>ตารางนี้เรียงตามบอร์ด DOIT ESP32 DevKit V1 ที่ใช้ในสื่อการสอน โดยชื่อ Dxx หมายถึง GPIO หมายเลขเดียวกัน ตำแหน่งเริ่มต้นเรียงจากด้าน 3V3/VIN ลงไปทางขั้ว USB ตรวจ silk-screen ของบอร์ดจริงก่อนต่อสาย เพราะผู้ผลิตบางรายสลับตำแหน่งหรือใช้ชื่อบอร์ดต่างกัน</p>
+      <div class="lesson-table-wrap"><table class="lesson-table pin-table">
+        <thead><tr><th>ลำดับ</th><th>ฝั่งซ้าย / label</th><th>GPIO</th><th>หน้าที่เด่น / ข้อจำกัด</th><th>ฝั่งขวา / label</th><th>GPIO</th><th>หน้าที่เด่น / ข้อจำกัด</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>3V3</td><td>—</td><td>จ่ายไฟ 3.3 V จากบอร์ด; ไม่ใช่ GPIO</td><td>VIN</td><td>—</td><td>ขาไฟเลี้ยงตามวงจรบอร์ด; ตรวจคู่มือก่อนป้อนแรงดัน</td></tr>
+          <tr><td>2</td><td>GND</td><td>—</td><td>กราวด์ร่วม</td><td>GND</td><td>—</td><td>กราวด์ร่วม</td></tr>
+          <tr><td>3</td><td>D15</td><td>15</td><td>GPIO; strapping pin</td><td>D13</td><td>13</td><td>GPIO, PWM, ADC2</td></tr>
+          <tr><td>4</td><td>D2</td><td>2</td><td>GPIO, PWM, ADC2; strapping และมักต่อ LED บนบอร์ด</td><td>D12</td><td>12</td><td>GPIO, PWM, ADC2; strapping pin ที่อาจมีผลต่อแรงดัน flash ตอนบูต</td></tr>
+          <tr><td>5</td><td>D4</td><td>4</td><td>GPIO, PWM, ADC2</td><td>D14</td><td>14</td><td>GPIO, PWM, ADC2; HSPI SCK โดยทั่วไป</td></tr>
+          <tr><td>6</td><td>RX2</td><td>16</td><td>GPIO; UART2 RX ค่าเริ่มต้นที่นิยม</td><td>D27</td><td>27</td><td>GPIO, PWM, ADC2</td></tr>
+          <tr><td>7</td><td>TX2</td><td>17</td><td>GPIO; UART2 TX ค่าเริ่มต้นที่นิยม</td><td>D26</td><td>26</td><td>GPIO, PWM, ADC2; DAC2 ของ ESP32 รุ่นดั้งเดิม</td></tr>
+          <tr><td>8</td><td>D5</td><td>5</td><td>GPIO, PWM, ADC2; strapping และ VSPI CS โดยทั่วไป</td><td>D25</td><td>25</td><td>GPIO, PWM, ADC2; DAC1 ของ ESP32 รุ่นดั้งเดิม</td></tr>
+          <tr><td>9</td><td>D18</td><td>18</td><td>GPIO, PWM, ADC2; VSPI SCK โดยทั่วไป</td><td>D33</td><td>33</td><td>GPIO, PWM, ADC1; Touch-capable ในชิปดั้งเดิม</td></tr>
+          <tr><td>10</td><td>D19</td><td>19</td><td>GPIO, PWM, ADC2; VSPI MISO โดยทั่วไป</td><td>D32</td><td>32</td><td>GPIO, PWM, ADC1; Touch-capable ในชิปดั้งเดิม</td></tr>
+          <tr><td>11</td><td>D21</td><td>21</td><td>GPIO, PWM, ADC2; I²C SDA ค่าเริ่มต้นที่นิยม</td><td>D35</td><td>35</td><td>ADC1, input-only; ไม่มี internal pull-up/down</td></tr>
+          <tr><td>12</td><td>RX0</td><td>3</td><td>GPIO; UART0 RX/USB Serial โดยทั่วไป</td><td>D34</td><td>34</td><td>ADC1, input-only; ไม่มี internal pull-up/down</td></tr>
+          <tr><td>13</td><td>TX0</td><td>1</td><td>GPIO; UART0 TX/USB Serial โดยทั่วไป</td><td>VN</td><td>39</td><td>ADC1 input-only; ชื่อ Sensor_VN</td></tr>
+          <tr><td>14</td><td>D22</td><td>22</td><td>GPIO, PWM, ADC2; I²C SCL ค่าเริ่มต้นที่นิยม</td><td>VP</td><td>36</td><td>ADC1 input-only; ชื่อ Sensor_VP</td></tr>
+          <tr><td>15</td><td>D23</td><td>23</td><td>GPIO, PWM; VSPI MOSI โดยทั่วไป</td><td>EN</td><td>—</td><td>Enable/Reset ของโมดูล ไม่ใช่ GPIO สำหรับ I/O ทั่วไป</td></tr>
+        </tbody>
+      </table></div>
+      <div class="pin-legend">
+        <span class="pin-tag"><span class="pin-dot" style="background:#dc2626"></span>Power</span>
+        <span class="pin-tag"><span class="pin-dot" style="background:#0284c7"></span>Digital GPIO / PWM</span>
+        <span class="pin-tag"><span class="pin-dot" style="background:#d97706"></span>ADC / Input-only</span>
+        <span class="pin-tag"><span class="pin-dot" style="background:#9333ea"></span>DAC (GPIO25/26)</span>
+        <span class="pin-tag"><span class="pin-dot" style="background:#0f766e"></span>UART / I²C / SPI alternate functions</span>
       </div>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 960 650" role="img" aria-labelledby="ch2-pin-title ch2-pin-desc" style="width:100%;height:auto">
+          <title id="ch2-pin-title">แผนผัง Pinout บอร์ด ESP32 DevKit V1 แบบ 30-Pin</title>
+          <desc id="ch2-pin-desc">แสดงขา 15 ตำแหน่งทั้งสองด้านของบอร์ดตามตารางในบท พร้อมแถบสีแยกไฟเลี้ยง กราวด์ ADC, PWM, UART และ I2C</desc>
+          <rect x="1" y="1" width="958" height="648" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="480" y="34" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">ESP32 DevKit V1 · ผังขา 30-Pin (มองจากด้านบน)</text>
+          <text x="480" y="57" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#334155">ชื่อขาและตำแหน่งอาจต่างตามผู้ผลิต — ยืนยัน silk-screen บอร์ดก่อนต่อวงจร</text>
+          <rect x="307" y="72" width="346" height="488" rx="18" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+          <rect x="400" y="86" width="160" height="29" rx="6" fill="#334155" stroke="#94a3b8"/><text x="480" y="106" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#f8fafc">เสาอากาศ 2.4 GHz</text>
+          <rect x="375" y="211" width="210" height="185" rx="12" fill="#312e81" stroke="#a5b4fc" stroke-width="2"/>
+          <text x="480" y="255" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">ESP32-WROOM-32</text>
+          <text x="480" y="282" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#e0e7ff">Dual-core MCU</text>
+          <text x="480" y="307" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#e0e7ff">Wi-Fi / Bluetooth</text>
+          <text x="480" y="332" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#e0e7ff">GPIO · ADC · PWM</text>
+          <text x="480" y="357" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#c7d2fe">USB-to-UART และเรกูเลเตอร์บนบอร์ด</text>
+          <rect x="427" y="518" width="106" height="27" rx="5" fill="#64748b" stroke="#cbd5e1"/><text x="480" y="536" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#fff">USB</text>
+          <g stroke="#cbd5e1" stroke-width="2">
+            <path d="M299 96H307M299 127H307M299 158H307M299 189H307M299 220H307M299 251H307M299 282H307M299 313H307M299 344H307M299 375H307M299 406H307M299 437H307M299 468H307M299 499H307M299 530H307"/>
+            <path d="M653 96H661M653 127H661M653 158H661M653 189H661M653 220H661M653 251H661M653 282H661M653 313H661M653 344H661M653 375H661M653 406H661M653 437H661M653 468H661M653 499H661M653 530H661"/>
+          </g>
+          <g font-family="sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">
+            <g><rect x="100" y="85" width="195" height="23" rx="5" fill="#15803d"/><text x="197" y="101">3V3 · POWER</text></g>
+            <g><rect x="100" y="116" width="195" height="23" rx="5" fill="#475569"/><text x="197" y="132">GND</text></g>
+            <g><rect x="100" y="147" width="195" height="23" rx="5" fill="#047857"/><text x="197" y="163">GPIO15 · PWM</text></g>
+            <g><rect x="100" y="178" width="195" height="23" rx="5" fill="#047857"/><text x="197" y="194">GPIO2 · PWM</text></g>
+            <g><rect x="100" y="209" width="195" height="23" rx="5" fill="#b45309"/><text x="197" y="225">GPIO4 · ADC / PWM</text></g>
+            <g><rect x="100" y="240" width="195" height="23" rx="5" fill="#1d4ed8"/><text x="197" y="256">RX2 · GPIO16 · UART</text></g>
+            <g><rect x="100" y="271" width="195" height="23" rx="5" fill="#1d4ed8"/><text x="197" y="287">TX2 · GPIO17 · UART</text></g>
+            <g><rect x="100" y="302" width="195" height="23" rx="5" fill="#047857"/><text x="197" y="318">GPIO5 · PWM</text></g>
+            <g><rect x="100" y="333" width="195" height="23" rx="5" fill="#047857"/><text x="197" y="349">GPIO18 · PWM / SPI</text></g>
+            <g><rect x="100" y="364" width="195" height="23" rx="5" fill="#047857"/><text x="197" y="380">GPIO19 · PWM / SPI</text></g>
+            <g><rect x="100" y="395" width="195" height="23" rx="5" fill="#7c3aed"/><text x="197" y="411">GPIO21 · I²C SDA</text></g>
+            <g><rect x="100" y="426" width="195" height="23" rx="5" fill="#1d4ed8"/><text x="197" y="442">RX0 · GPIO3 · UART</text></g>
+            <g><rect x="100" y="457" width="195" height="23" rx="5" fill="#1d4ed8"/><text x="197" y="473">TX0 · GPIO1 · UART</text></g>
+            <g><rect x="100" y="488" width="195" height="23" rx="5" fill="#7c3aed"/><text x="197" y="504">GPIO22 · I²C SCL</text></g>
+            <g><rect x="100" y="519" width="195" height="23" rx="5" fill="#047857"/><text x="197" y="535">GPIO23 · PWM / SPI</text></g>
 
+            <g><rect x="665" y="85" width="195" height="23" rx="5" fill="#c2410c"/><text x="762" y="101">VIN · 5V*</text></g>
+            <g><rect x="665" y="116" width="195" height="23" rx="5" fill="#475569"/><text x="762" y="132">GND</text></g>
+            <g><rect x="665" y="147" width="195" height="23" rx="5" fill="#047857"/><text x="762" y="163">GPIO13 · PWM</text></g>
+            <g><rect x="665" y="178" width="195" height="23" rx="5" fill="#b45309"/><text x="762" y="194">GPIO12 · ADC / PWM</text></g>
+            <g><rect x="665" y="209" width="195" height="23" rx="5" fill="#047857"/><text x="762" y="225">GPIO14 · PWM</text></g>
+            <g><rect x="665" y="240" width="195" height="23" rx="5" fill="#b45309"/><text x="762" y="256">GPIO27 · ADC / PWM</text></g>
+            <g><rect x="665" y="271" width="195" height="23" rx="5" fill="#b45309"/><text x="762" y="287">GPIO26 · ADC / PWM</text></g>
+            <g><rect x="665" y="302" width="195" height="23" rx="5" fill="#b45309"/><text x="762" y="318">GPIO25 · ADC / PWM</text></g>
+            <g><rect x="665" y="333" width="195" height="23" rx="5" fill="#b45309"/><text x="762" y="349">GPIO33 · ADC / PWM</text></g>
+            <g><rect x="665" y="364" width="195" height="23" rx="5" fill="#b45309"/><text x="762" y="380">GPIO32 · ADC / PWM</text></g>
+            <g><rect x="665" y="395" width="195" height="23" rx="5" fill="#b45309"/><text x="762" y="411">GPIO35 · ADC input-only</text></g>
+            <g><rect x="665" y="426" width="195" height="23" rx="5" fill="#b45309"/><text x="762" y="442">GPIO34 · ADC input-only</text></g>
+            <g><rect x="665" y="457" width="195" height="23" rx="5" fill="#b45309"/><text x="762" y="473">VN · GPIO39 · ADC input</text></g>
+            <g><rect x="665" y="488" width="195" height="23" rx="5" fill="#b45309"/><text x="762" y="504">VP · GPIO36 · ADC input</text></g>
+            <g><rect x="665" y="519" width="195" height="23" rx="5" fill="#334155"/><text x="762" y="535">EN · Enable / Reset</text></g>
+          </g>
+          <g font-family="sans-serif" font-size="10" font-weight="700" fill="#0f172a">
+            <rect x="36" y="577" width="16" height="16" rx="3" fill="#15803d"/><text x="58" y="590">3V3 Power</text>
+            <rect x="158" y="577" width="16" height="16" rx="3" fill="#475569"/><text x="180" y="590">GND</text>
+            <rect x="237" y="577" width="16" height="16" rx="3" fill="#c2410c"/><text x="259" y="590">5V / VIN*</text>
+            <rect x="350" y="577" width="16" height="16" rx="3" fill="#b45309"/><text x="372" y="590">ADC (บางขา input-only)</text>
+            <rect x="545" y="577" width="16" height="16" rx="3" fill="#047857"/><text x="567" y="590">PWM</text>
+            <rect x="634" y="577" width="16" height="16" rx="3" fill="#1d4ed8"/><text x="656" y="590">UART</text>
+            <rect x="724" y="577" width="16" height="16" rx="3" fill="#7c3aed"/><text x="746" y="590">I²C</text>
+          </g>
+          <text x="480" y="624" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#334155">* VIN มักเกี่ยวข้องกับไฟ 5V แต่ทิศทาง/ช่วงแรงดันขึ้นกับวงจรบอร์ด; ห้ามต่อ 5V เข้าขา GPIO</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 2.3 แผนผังพินบอร์ด ESP32 DevKit V1 (30-Pin) พร้อมแถบสีแยก Power, GND, 5V/VIN, ADC, PWM, UART และ I²C</figcaption>
+      </figure>
+
+      <h3>2.6 สรุปกลุ่มขาและบัสสื่อสาร</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>กลุ่มขา</th><th>ขาที่ใช้บ่อยบน ESP32 ดั้งเดิม</th><th>หลักการและข้อควรทราบ</th></tr></thead>
+        <tbody>
+          <tr><td>Power</td><td>3V3, VIN, GND</td><td>ห้ามใช้ GPIO เป็นแหล่งจ่ายโหลดกำลัง; ตรวจขั้วและระดับแรงดัน</td></tr>
+          <tr><td>Digital GPIO</td><td>เช่น GPIO4, 13, 14, 16–19, 21–23, 25–27, 32–33</td><td>ฟังก์ชันบนขาส่วนใหญ่กำหนดใหม่ได้ด้วย GPIO matrix; มีขา boot/flash ที่ควรหลีกเลี่ยงสำหรับงานเริ่มต้น</td></tr>
+          <tr><td>ADC1</td><td>GPIO32–39 (บางขา input-only)</td><td>เหมาะอ่านแอนะล็อก; GPIO34–39 รับเข้าอย่างเดียว; ใช้ ADC1 หากต้องทำงานร่วมกับ Wi-Fi บน ESP32 รุ่นดั้งเดิม</td></tr>
+          <tr><td>ADC2</td><td>GPIO0, 2, 4, 12–15, 25–27</td><td>การอ่าน ADC2 ถูกจำกัด/ชนกับ Wi-Fi ใน ESP32 รุ่นดั้งเดิม; รายละเอียดขึ้นกับ driver/core version</td></tr>
+          <tr><td>DAC</td><td>GPIO25 (DAC1), GPIO26 (DAC2)</td><td>DAC 8-bit บน ESP32 รุ่นแรก; ไม่ใช่ PWM และไม่ควรเหมารวมกับชิปตระกูลใหม่</td></tr>
+          <tr><td>PWM / LEDC</td><td>GPIO ที่เป็น output-capable</td><td>ตั้งความถี่และ duty cycle ได้; ขา input-only ใช้ส่ง PWM ไม่ได้</td></tr>
+          <tr><td>UART</td><td>UART0: GPIO1/3; UART2: GPIO17/16 โดยทั่วไป</td><td>UART1 มักมีค่าเริ่มต้นผูกกับขา Flash; UART สามารถ remap ไป GPIO อื่นได้ตาม API/ข้อจำกัด</td></tr>
+          <tr><td>I²C</td><td>SDA GPIO21, SCL GPIO22 โดยทั่วไป</td><td>ใช้สายข้อมูล/clock ร่วมกันและ address; ตรวจแรงดัน pull-up ของโมดูล</td></tr>
+          <tr><td>SPI</td><td>VSPI: SCK18, MISO19, MOSI23, CS5 โดยทั่วไป; HSPI: SCK14, MISO12, MOSI13, CS15 โดยทั่วไป</td><td>ชื่อบัส/ขาเป็นค่าเริ่มต้นที่นิยมและ remap ได้ในหลาย configuration; GPIO5/12/15 เป็น strapping pins</td></tr>
+        </tbody>
+      </table></div>
+      <div class="info-box"><strong>คำศัพท์:</strong> ADC แปลงแรงดันเป็นตัวเลข, DAC แปลงค่าดิจิทัลเป็นแรงดันแอนะล็อก, PWM สร้างพัลส์ที่ปรับสัดส่วนเวลา HIGH, UART ใช้ TX/RX, I²C ใช้ SDA/SCL และ SPI ใช้ SCK/MOSI/MISO/CS</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch2-examples">
+    <h2 class="section-title" id="ch2-examples"><span class="th-only">ส่วนที่ 4: ตัวอย่างการทดสอบบอร์ดด้วย Arduino IDE</span><span class="en-only">Part 4: Testing the Board in Arduino IDE</span></h2>
+    <div class="card">
+      <h3>ตัวอย่างที่ 1: ทดสอบ GPIO Output และ Serial</h3>
+      <p>ตัวอย่างนี้ใช้ GPIO23 ซึ่งเป็นขา output-capable ทั่วไปและหลีกเลี่ยงขา strapping ที่มักใช้เริ่มต้น หากต่อ LED ภายนอก ให้ใส่ตัวต้านทานอนุกรมด้วย</p>
+      <div class="code-card">
+        <div class="code-card-header"><strong>ตัวอย่าง 2.1 — Digital output test</strong><button class="copy-btn" type="button" onclick="copyCode('ch2-code1', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div>
+        <pre><code id="ch2-code1">#define TEST_PIN 23
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(TEST_PIN, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(TEST_PIN, HIGH);
+  Serial.println("GPIO23 = HIGH");
+  delay(500);
+
+  digitalWrite(TEST_PIN, LOW);
+  Serial.println("GPIO23 = LOW");
+  delay(500);
+}</code></pre>
+        <div class="copy-status" aria-live="polite"></div>
+      </div>
+      <ol class="line-notes">
+        <li><code>TEST_PIN</code> ระบุ GPIO23 ที่ต่อไปยัง LED/วงจรทดสอบ</li>
+        <li><code>Serial.begin(115200)</code> เริ่มพอร์ต Serial สำหรับตรวจสถานะ</li>
+        <li><code>pinMode(..., OUTPUT)</code> ตั้งขาให้ขับสัญญาณออก</li>
+        <li><code>digitalWrite(HIGH/LOW)</code> เปลี่ยนระดับลอจิกที่ขา</li>
+        <li><code>Serial.println()</code> ส่งบันทึกที่สัมพันธ์กับการเปลี่ยนเอาต์พุต</li>
+        <li>ตั้ง Serial Monitor เป็น 115200 baud ให้ตรงกับโค้ด</li>
+      </ol>
+
+      <h3>ตัวอย่างที่ 2: ตรวจหา I²C Address ของโมดูล</h3>
+      <p>สแกนบัส I²C ที่ GPIO21 (SDA) และ GPIO22 (SCL) เพื่อค้นหาอุปกรณ์ตอบรับ address โปรแกรมนี้ไม่เขียนข้อมูลลงอุปกรณ์ ใช้สำหรับยืนยันการต่อสายและการมีอยู่ของอุปกรณ์เบื้องต้น</p>
+      <div class="code-card">
+        <div class="code-card-header"><strong>ตัวอย่าง 2.2 — I²C scanner</strong><button class="copy-btn" type="button" onclick="copyCode('ch2-code2', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div>
+        <pre><code id="ch2-code2">#include &lt;Wire.h&gt;
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(21, 22);  // SDA, SCL
+  Serial.println("I2C scan started");
+}
+
+void loop() {
+  int found = 0;
+  for (uint8_t address = 0x08; address &lt; 0x78; address++) {
+    Wire.beginTransmission(address);
+    uint8_t error = Wire.endTransmission();
+    if (error == 0) {
+      Serial.printf("Device found at 0x%02X\n", address);
+      found++;
+    }
+  }
+  Serial.printf("Devices found: %d\n", found);
+  delay(3000);
+}</code></pre>
+        <div class="copy-status" aria-live="polite"></div>
+      </div>
+      <ol class="line-notes">
+        <li><code>Wire.h</code> เป็นไลบรารี I²C ของ Arduino</li>
+        <li><code>Wire.begin(21, 22)</code> กำหนด SDA และ SCL สำหรับ ESP32 Arduino core</li>
+        <li>วนตรวจ address 0x08 ถึง 0x77 ซึ่งเป็นช่วง address 7-bit สำหรับอุปกรณ์ทั่วไป โดยข้าม reserved range</li>
+        <li><code>beginTransmission()</code> เริ่มตรวจอุปกรณ์ และ <code>endTransmission()</code> ส่งผลว่ามีการตอบ ACK หรือไม่</li>
+        <li>address ที่ตอบกลับถูกแสดงเป็นเลขฐานสิบหก เช่น 0x3C</li>
+        <li>อุปกรณ์อาจไม่ปรากฏหากต่อ SDA/SCL สลับ, ไม่มีกราวด์ร่วม หรือระดับ pull-up ไม่เหมาะสม</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch2-cautions">
+    <h2 class="section-title" id="ch2-cautions"><span class="th-only">ส่วนที่ 5: ข้อจำกัดและข้อควรระวังในการเลือกใช้ขา</span><span class="en-only">Part 5: Pin Limitations and Safety</span></h2>
+    <div class="card">
       <div class="warn-box">
-        <span class="th-only">⚠️ <strong>ข้อควรระวังสำคัญของขา D34, D35, D36 (VP) และ D39 (VN):</strong> ขากลุ่มนี้เป็น <strong>Input Only (รับสัญญาณเข้าได้อย่างเดียว)</strong> ไม่สามารถสั่ง `digitalWrite()` ออกไปขับ LED หรือรีเลย์ได้ และไม่มีวงจร Pull-up ภายในตัวบอร์ด</span>
-        <span class="en-only">⚠️ <strong>Important Note on D34, D35, D36 (VP), and D39 (VN):</strong> These pins are <strong>Input Only</strong>—they cannot output signals via `digitalWrite()` and lack internal pull-up resistors.</span>
+        <ul class="content-list">
+          <li><strong>Input-only:</strong> GPIO34–GPIO39 ใช้รับสัญญาณเท่านั้น ไม่มี internal pull-up/pull-down และไม่สามารถขับ LED/PWM ได้</li>
+          <li><strong>Flash pins:</strong> GPIO6–GPIO11 เชื่อมต่อ SPI Flash ภายในโมดูล ไม่ควรนำมาใช้เป็น GPIO ทั่วไป</li>
+          <li><strong>Strapping pins:</strong> GPIO0, GPIO2, GPIO5, GPIO12 และ GPIO15 ถูกอ่านสถานะในช่วงเริ่มบูต วงจรภายนอกที่ดึงระดับผิดอาจทำให้บูตหรือเลือกแรงดัน Flash ไม่ถูกต้อง หลีกเลี่ยงในงานเริ่มต้นหากมีทางเลือก</li>
+          <li><strong>ADC และ Wi-Fi:</strong> บน ESP32 รุ่นดั้งเดิม ADC2 มีข้อจำกัดเมื่อ Wi-Fi ทำงาน หากต้องอ่าน ADC ระหว่างเชื่อม Wi-Fi ให้พิจารณา ADC1 (GPIO32–39) และตรวจความสามารถเฉพาะรุ่น</li>
+          <li><strong>UART0:</strong> GPIO1/3 มักใช้สื่อสารกับ USB bridge; การต่ออุปกรณ์อื่นอาจรบกวนการอัปโหลดหรือข้อความ Serial</li>
+          <li><strong>แรงดัน:</strong> ESP32 เป็นลอจิก 3.3 V ไม่ใช่ 5 V tolerant; ใช้ level shifter/วงจรแบ่งแรงดันเมื่อรับสัญญาณ 5 V</li>
+          <li><strong>กระแสและโหลด:</strong> GPIO ใช้ขับสัญญาณ ไม่ใช่ขับมอเตอร์ รีเลย์ หรือโหลดกำลังโดยตรง ให้ใช้ transistor/MOSFET/driver และวงจรป้องกันที่เหมาะสม</li>
+          <li><strong>ความแปรผันของบอร์ด:</strong> สเปก โมดูล USB bridge, pin order, LED บนบอร์ด และหน้าที่บางขาแตกต่างตามรุ่นย่อย ให้ตรวจ datasheet และ silk-screen ของอุปกรณ์จริง</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>แนวทางเลือกขาสำหรับผู้เริ่มต้น:</strong> งาน Digital Output เลือก GPIO23/18/19/21/22 หรือ GPIO25–27/32–33 ตามวงจร; งานอินพุตใช้ GPIO34–39 ได้เมื่อมี bias ภายนอก; งาน I²C ใช้ GPIO21/22 และงาน UART2 เริ่มจาก GPIO16/17 ทั้งหมดนี้ยังต้องตรวจสอบกับรุ่นบอร์ดและ peripheral ที่ใช้งานจริง
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- เครื่องมือช่วยเลือกบอร์ดตามโจทย์โครงงาน -->
-  <div class="section">
-    <h2 class="section-title">
-      <span class="th-only">2.4 ทดลองเลือกบอร์ดให้เหมาะกับโจทย์โครงงาน</span>
-      <span class="en-only">2.4 Interactive Board Selector by Project Type</span>
-    </h2>
+  <section class="section" aria-labelledby="ch2-review">
+    <h2 class="section-title" id="ch2-review"><span class="th-only">ส่วนที่ 6: สรุปสาระสำคัญและคำถามทบทวน</span><span class="en-only">Part 6: Summary and Review Questions</span></h2>
     <div class="card">
-      <p class="th-only">คลิกเลือกโจทย์โครงงานด้านล่างเพื่อดูบอร์ดที่เหมาะสมที่สุดและเหตุผลประกอบ:</p>
-      <p class="en-only">Click a project scenario below to see the recommended board and reasoning:</p>
-
-      <div class="board-picker">
-        <button type="button" class="picker-btn active" onclick="selectProject('smartfarm', this)">
-          <strong>🌱 <span class="th-only">ระบบฟาร์มอัจฉริยะ + Blynk</span><span class="en-only">Smart Farm + Blynk Cloud</span></strong><br>
-          <small><span class="th-only">อ่านค่าดิน/อากาศหลายตัว + สั่งปั๊มผ่านเน็ต</span><span class="en-only">Multiple sensors + Wi-Fi pump control</span></small>
-        </button>
-        <button type="button" class="picker-btn" onclick="selectProject('beginner', this)">
-          <strong>💡 <span class="th-only">ฝึกพื้นฐานวงจร &amp; ภาษา C</span><span class="en-only">Basic Circuits &amp; C Beginner</span></strong><br>
-          <small><span class="th-only">ยังไม่ต่อเน็ต เน้นต่อวงจรไฟ 5V ทนทาน</span><span class="en-only">Offline learning, rugged 5V logic</span></small>
-        </button>
-        <button type="button" class="picker-btn" onclick="selectProject('aicam', this)">
-          <strong>📷 <span class="th-only">กล้อง AI ตรวจจับใบหน้า/ป้ายทะเบียน</span><span class="en-only">AI Vision &amp; Local Server</span></strong><br>
-          <small><span class="th-only">ประมวลผลภาพความละเอียดสูงและฐานข้อมูล</span><span class="en-only">High-res image processing &amp; database</span></small>
-        </button>
-        <button type="button" class="picker-btn" onclick="selectProject('stem', this)">
-          <strong>🎮 <span class="th-only">สื่อการสอนแบบลากบล็อกโค้ด</span><span class="en-only">Block-Coding STEM Kit</span></strong><br>
-          <small><span class="th-only">มีจอ LED และเซนเซอร์ในตัวไม่ต้องต่อสาย</span><span class="en-only">Built-in LEDs &amp; sensors, zero wiring</span></small>
-        </button>
-      </div>
-
-      <div class="picker-result" id="pickerResult">
-        <strong style="font-size:1.05rem;">✅ บอร์ดแนะนำ: NodeMCU ESP32</strong>
-        <p style="margin-top:0.35rem;">มี Wi-Fi ในตัวสำหรับเชื่อมต่อ Blynk IoT ได้ทันที มีขา ADC หลายช่องสำหรับอ่านเซนเซอร์ความชื้นดิน/แสงพร้อมกัน และมี GPIO เพียงพอสำหรับสั่งงานโมดูลรีเลย์หลายตัว</p>
+      <h3>สรุปสาระสำคัญ</h3>
+      <ul class="content-list">
+        <li>MCU รวม CPU, memory และ peripheral สำหรับควบคุมงานฝังตัว ส่วน MPU/SBC เหมาะกับ OS และงานประมวลผลระดับสูง</li>
+        <li>ESP32-WROOM-32 เป็น MCU 32-bit ที่มี Wi-Fi/Bluetooth; DevKit เพิ่มวงจร USB bridge, regulator, ปุ่ม และ pin header</li>
+        <li>ขาส่วนใหญ่ทำหน้าที่ GPIO และ alternate function; ADC/DAC/PWM/UART/I²C/SPI มีข้อกำหนดเฉพาะ</li>
+        <li>GPIO34–39 เป็น input-only; GPIO6–11 ใช้กับ Flash; GPIO0/2/5/12/15 เป็น strapping pins</li>
+        <li>ESP32 ใช้ลอจิก 3.3 V และ ADC2 ของ ESP32 รุ่นดั้งเดิมมีข้อจำกัดเมื่อเปิด Wi-Fi</li>
+        <li>ผังขาแตกต่างตามผู้ผลิตและตระกูลชิป จึงต้องอ้างอิงบอร์ดจริงก่อนต่อวงจร</li>
+      </ul>
+      <h3>คำถามทบทวน</h3>
+      <ol class="objective-list">
+        <li>อธิบายความแตกต่างระหว่าง MCU กับ MPU และยกตัวอย่างงานที่เหมาะสมของแต่ละชนิด</li>
+        <li>GPIO34 ใช้ขับ LED หรือเปิด internal pull-up ได้หรือไม่? อธิบายเหตุผล</li>
+        <li>GPIO25 และ GPIO26 มีหน้าที่ DAC อย่างไร และ PWM แตกต่างจาก DAC อย่างไร?</li>
+        <li>ระบุขา SDA/SCL ที่นิยมใช้กับ I²C และขา SCK/MISO/MOSI ที่นิยมใช้กับ VSPI ของ ESP32 รุ่นดั้งเดิม</li>
+        <li>เหตุใดจึงควรหลีกเลี่ยงการใช้ Strapping Pins และ GPIO6–11 ในงานทั่วไป?</li>
+        <li>หากต้องอ่าน Analog พร้อมเชื่อม Wi-Fi บน ESP32 รุ่นดั้งเดิม ควรพิจารณา ADC กลุ่มใด?</li>
+      </ol>
+      <button class="btn btn-green" type="button" aria-expanded="false" aria-controls="ch2-answers" onclick="toggleAnswers('ch2-answers', this)"><span class="th-only">ดูแนวคำตอบ</span><span class="en-only">Show suggested answers</span></button>
+      <div class="answer-panel" id="ch2-answers">
+        <ol>
+          <li>MCU รวม CPU/หน่วยความจำ/peripheral สำหรับควบคุมอุปกรณ์และใช้พลังงานต่ำ; MPU/SBC รัน OS เหมาะกับ Gateway, Server หรือประมวลผลภาพ</li>
+          <li>ไม่ได้ GPIO34 เป็น input-only และไม่มี internal pull-up/down ต้องใช้ขาอื่นสำหรับ output หรือเพิ่มวงจร bias ภายนอกสำหรับ input</li>
+          <li>GPIO25/26 เป็น DAC 8-bit ใน ESP32 รุ่นดั้งเดิม; PWM เป็นพัลส์ที่ปรับ duty cycle ส่วน DAC สร้างระดับแรงดันแอนะล็อก</li>
+          <li>I²C โดยทั่วไป SDA=GPIO21, SCL=GPIO22; VSPI โดยทั่วไป SCK=18, MISO=19, MOSI=23 (CS มัก GPIO5)</li>
+          <li>Strapping pins มีผลต่อการกำหนดโหมดบูต; GPIO6–11 เชื่อมกับ Flash ภายใน การต่อใช้อาจทำให้บูตผิดหรือระบบไม่ทำงาน</li>
+          <li>พิจารณา ADC1 โดยทั่วไป GPIO32–39 และตรวจขา input-only/การต่อวงจรตามรุ่น</li>
+        </ol>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- ปุ่มนำทาง -->
   <div class="page-nav">
     <a href="ch01-iot-intro.html">← <span class="th-only">บทที่ 01: รู้จักกับ IoT</span><span class="en-only">Chapter 01: Introduction to IoT</span></a>
-    <a href="ch03-setup-ide.html" class="next"><span class="th-only">บทที่ 03: เตรียมอุปกรณ์และโปรแกรม</span><span class="en-only">Chapter 03: Hardware &amp; IDE Setup</span> →</a>
+    <a href="ch03-setup-ide.html" class="next"><span class="th-only">บทที่ 03: เตรียมอุปกรณ์และโปรแกรมให้พร้อม</span><span class="en-only">Chapter 03: Hardware &amp; Software Setup</span> →</a>
   </div>
-
 </div>
 </main>
-
-<footer>
-  <strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong>
-  <strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong>
-</footer>
+<footer><strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong><strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong></footer>
 <script>
-const CURRENT_PAGE='ch02';
-const projectAdvice = {
-  smartfarm: {
-    th: '<strong>✅ บอร์ดแนะนำ: NodeMCU ESP32</strong><p style="margin-top:0.35rem;">มี Wi-Fi ในตัวสำหรับเชื่อมต่อ Blynk IoT ได้ทันที มีขา ADC หลายช่องสำหรับอ่านเซนเซอร์ความชื้นดิน/แสงพร้อมกัน และมี GPIO เพียงพอสำหรับสั่งงานโมดูลรีเลย์หลายตัว</p>',
-    en: '<strong>✅ Recommended: NodeMCU ESP32</strong><p style="margin-top:0.35rem;">Built-in Wi-Fi connects straight to Blynk IoT, multiple ADC channels read soil/light sensors simultaneously, and ample GPIOs drive relay modules.</p>'
-  },
-  beginner: {
-    th: '<strong>✅ บอร์ดแนะนำ: Arduino Uno R3</strong><p style="margin-top:0.35rem;">ใช้แรงดันลอจิก 5V ที่ทนต่อการต่อสายผิดพลาดได้ดี เหมาะสำหรับผู้เริ่มต้นเรียนรู้โครงสร้างภาษา C การกดสวิตช์ และการขับ LED ก่อนขยับไปใช้ ESP32</p>',
-    en: '<strong>✅ Recommended: Arduino Uno R3</strong><p style="margin-top:0.35rem;">5V logic is forgiving for beginners learning C programming, pushbuttons, and LEDs before transitioning to ESP32.</p>'
-  },
-  aicam: {
-    th: '<strong>✅ บอร์ดแนะนำ: Raspberry Pi (ตระกูล MPU)</strong><p style="margin-top:0.35rem;">มีหน่วยความจำระดับ GB และรันระบบปฏิบัติการ Linux จึงสามารถประมวลผลภาพจากกล้องด้วยโมเดล AI และเปิดเว็บเซิร์ฟเวอร์ในตัวได้</p>',
-    en: '<strong>✅ Recommended: Raspberry Pi (MPU)</strong><p style="margin-top:0.35rem;">Gigabytes of RAM and full Linux OS support real-time camera AI inference and local web/database hosting.</p>'
-  },
-  stem: {
-    th: '<strong>✅ บอร์ดแนะนำ: KidBright หรือ Micro:bit</strong><p style="margin-top:0.35rem;">มีหน้าจอ LED Matrix เซนเซอร์อุณหภูมิ/แสง และปุ่มกดติดตั้งมาบนบอร์ดครบถ้วน เขียนโค้ดแบบลากบล็อกได้ทันทีโดยไม่ต้องกังวลเรื่องต่อสายผิด</p>',
-    en: '<strong>✅ Recommended: KidBright or Micro:bit</strong><p style="margin-top:0.35rem;">Integrated LED matrix, temperature/light sensors, and buttons enable instant block-based coding without breadboard wiring.</p>'
+const CURRENT_PAGE = 'ch02';
+
+function toggleAnswers(panelId, button) {
+  const panel = document.getElementById(panelId);
+  const isOpen = button.getAttribute('aria-expanded') === 'true';
+  panel.style.display = isOpen ? 'none' : 'block';
+  button.setAttribute('aria-expanded', String(!isOpen));
+}
+
+function copyCode(codeId, button) {
+  const code = document.getElementById(codeId).textContent;
+  const status = button.closest('.code-card').querySelector('.copy-status');
+  const report = copied => {
+    status.textContent = copied ? 'คัดลอกโค้ดแล้ว / Code copied.' : 'คัดลอกไม่สำเร็จ กรุณาเลือกและคัดลอกด้วยตนเอง / Copy failed; please copy manually.';
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(code).then(() => report(true)).catch(() => report(fallbackCopy(code)));
+  } else {
+    report(fallbackCopy(code));
   }
-};
-function selectProject(key, btn) {
-  document.querySelectorAll('.picker-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  const lang = document.documentElement.lang === 'en' ? 'en' : 'th';
-  document.getElementById('pickerResult').innerHTML = projectAdvice[key][lang];
+}
+
+function fallbackCopy(text) {
+  const temporary = document.createElement('textarea');
+  temporary.value = text;
+  temporary.setAttribute('readonly', '');
+  temporary.style.position = 'fixed';
+  temporary.style.opacity = '0';
+  document.body.appendChild(temporary);
+  temporary.select();
+  let copied = false;
+  try { copied = document.execCommand('copy'); } finally { temporary.remove(); }
+  return copied;
 }
 </script>
 <script src="js/nav.js"></script>

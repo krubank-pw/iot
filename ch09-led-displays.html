@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="th" data-title-th="บทที่ 09: 7 Segment และ LED Matrix | สื่อการเรียนการสอน IoT" data-title-en="Chapter 09: 7-Segment & LED Matrix | IoT Teaching Materials">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 09: 7 Segment และ 8x8 LED Matrix</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📟</text></svg>">
+<script>!function(){var l=localStorage.getItem('lang');if(l==='en')document.documentElement.lang='en'}()</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .lesson-intro { max-width: 1000px; }
+  .objective-list { margin: 0.6rem 0 0 1.35rem; }
+  .objective-list li, .line-notes li { margin: 0.42rem 0; }
+  .lesson-table-wrap { overflow-x: auto; margin: 1rem 0 1.25rem; border-radius: 10px; }
+  .lesson-table { min-width: 700px; }
+  .lesson-table td, .lesson-table th { vertical-align: top; }
+  .code-card { overflow: hidden; border: 1px solid var(--border); border-radius: 14px; margin: 1.25rem 0; background: var(--card); box-shadow: var(--shadow); }
+  .code-card-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .code-card-header strong { color: var(--primary-dark); }
+  .copy-btn { background: #c2410c; color: #fff; border: 0; border-radius: 8px; padding: 0.45rem 0.8rem; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .copy-btn:hover { background: #9a3412; }
+  .copy-status { min-height: 1.5rem; padding: 0 1rem; color: #047857; font-size: 0.84rem; }
+  .code-card pre { margin: 0; padding: 1rem 1.15rem; overflow-x: auto; background: #0f172a; color: #e2e8f0; font: 0.88rem/1.65 Consolas, "Courier New", monospace; tab-size: 2; }
+  .code-card code { font: inherit; }
+  .line-notes { margin: 0.5rem 0 1.25rem 1.4rem; }
+  .record-table { min-width: 720px; }
+  .answer-panel { display: none; margin-top: 0.85rem; padding: 1rem 1.2rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
+  .answer-panel ol { margin-left: 1.2rem; }
+  .lab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+  .lab-actions .btn { margin-top: 0.25rem; }
+  .chapter-note { color: var(--text-light); font-size: 0.88rem; }
+  .diagram-wrap { margin: 1.2rem 0; padding: 1rem; overflow-x: auto; text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+  .diagram-wrap svg { display: block; width: 100%; height: auto; max-width: 1000px; margin: 0 auto; }
+  .diagram-caption { margin-top: 0.7rem; color: var(--text-light); font-size: 0.9rem; }
+  .btn.btn-green { background: linear-gradient(135deg, #047857, #065f46); color: #fff; }
+  .btn.btn-green:hover { background: linear-gradient(135deg, #065f46, #064e3b); }
+  [data-theme="dark"] .copy-status { color: #6ee7b7; }
+  [data-theme="dark"] .code-card-header strong { color: #93c5fd; }
+  @media (max-width: 640px) {
+    .code-card-header { align-items: flex-start; flex-direction: column; }
+    .code-card pre { font-size: 0.78rem; }
+    .lesson-table { font-size: 0.84rem; }
+    .diagram-wrap { padding: 0.5rem; }
+    .diagram-wrap svg { min-width: 760px; }
+  }
+</style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main id="main-content" tabindex="-1">
+<div class="page-header">
+  <div class="page-header-inner">
+    <span class="page-header-icon">📟</span>
+    <div>
+      <h1 class="th-only">บทที่ 09: 7 Segment และ 8×8 LED Matrix</h1>
+      <h1 class="en-only">Chapter 09: 7-Segment &amp; 8×8 LED Matrix</h1>
+      <p class="th-only">แสดงตัวเลขและกราฟิกด้วยไดรเวอร์ MAX7219 พร้อมรู้จัก 74HC595, TM1637 และ RTC</p>
+      <p class="en-only">Display numbers and graphics with MAX7219; compare 74HC595, TM1637 and RTC modules.</p>
+    </div>
+  </div>
+</div>
+<div class="container">
+  <div class="section lesson-intro"><div class="card">
+    <p>จอ LED แบบ 7-segment และ dot matrix ประกอบด้วย LED หลายดวง การขับแต่ละ segment หรือ pixel โดยตรงต้องใช้ขาหลายขาและจัดการกระแสอย่างระมัดระวัง ไอซีไดรเวอร์ช่วยสแกนจอ เก็บข้อมูลภาพ และลดจำนวนขาที่ไมโครคอนโทรลเลอร์ใช้ บทนี้ใช้ MAX7219 แบบอนุกรม 3 สัญญาณเป็นตัวอย่างหลัก และเชื่อมโยงการเลือก 74HC595, TM1637 และ RTC ให้เหมาะกับงาน</p>
+  </div></div>
+
+  <section class="section" aria-labelledby="ch9-objectives">
+    <h2 class="section-title" id="ch9-objectives"><span class="th-only">ส่วนที่ 1: จุดประสงค์การเรียนรู้</span><span class="en-only">Part 1: Learning Objectives</span></h2>
+    <div class="card"><p>เมื่อเรียนจบบทนี้ ผู้เรียนสามารถ:</p>
+      <ol class="objective-list">
+        <li>อธิบาย segment a–g, decimal point, common anode/cathode และการ multiplex ของจอ 7-segment ได้</li>
+        <li>เปรียบเทียบ 74HC595, TM1637 และ MAX7219 ในด้านสายสัญญาณและหน้าที่ของไดรเวอร์ได้</li>
+        <li>ต่อ MAX7219 7-segment หรือ 8×8 LED matrix กับ ESP32 30-Pin ตามผัง GPIO และระดับแรงดันที่ปลอดภัยได้</li>
+        <li>เขียนโปรแกรม Arduino เพื่อแสดงตัวเลขและรูปแบบ pixel บนโมดูล MAX7219 ได้</li>
+        <li>อธิบายหลักการสแกนแถว/หลัก, การจำกัดกระแส และการเลือก RTC สำหรับโครงงานนาฬิกาได้</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch9-theory">
+    <h2 class="section-title" id="ch9-theory"><span class="th-only">ส่วนที่ 2: บทนำและหลักการทางทฤษฎี</span><span class="en-only">Part 2: Introduction and Theory</span></h2>
+    <div class="card">
+      <h3>9.1 จอ 7-segment และรหัสตัวเลข</h3>
+      <p>จอ 7-segment มี LED เรียงเป็นส่วน a, b, c, d, e, f, g และมักมีจุดทศนิยม dp การแสดงเลข 0–9 คือการเปิด segment ตามรูปแบบที่กำหนด เช่น เลข 1 เปิด b/c และเลข 8 เปิดครบทุก segment ชนิด common cathode รวมขา cathode เป็นจุดร่วม (มักเปิด segment ด้วยระดับ HIGH เมื่อขับตรง) ส่วน common anode รวมขา anode และใช้ตรรกะกลับกัน รายละเอียดขารวมและขั้วต้องดู datasheet ของจอแต่ละรุ่น</p>
+      <h3>9.2 การ multiplex และการใช้ไดรเวอร์</h3>
+      <p>จอหลายหลักมักใช้ multiplex: เลือกหลักหนึ่งหลัก เปิด segment ที่ต้องการช่วงสั้น ๆ แล้วเลื่อนไปหลักถัดไปอย่างรวดเร็ว Persistence of vision ทำให้เห็นเป็นตัวเลขต่อเนื่อง การขับตรงต้องควบคุมกระแสแต่ละ segment ด้วยตัวต้านทานและสแกนให้ทัน หากใช้ IC ไดรเวอร์ เช่น MAX7219 ไอซีจะจัดการสแกนและ current regulation ภายในตามการออกแบบ จึงลดงานซอฟต์แวร์ แต่ยังต้องจ่ายไฟและต่อโมดูลตาม datasheet</p>
+      <div class="formula-box">
+        <div class="formula">อัตรารีเฟรชต่อหลัก ≈ f<sub>scan</sub> / จำนวนหลักที่เปิด</div>
+        <p>จอ 8 หลักที่สแกนครบหนึ่งเฟรม 100 ครั้งต่อวินาที ต้องสลับประมาณ 800 slot ต่อวินาที (ไม่รวม overhead) หากสแกนช้าเกินไปอาจเห็นการกะพริบหรือความสว่างไม่สม่ำเสมอ</p>
+      </div>
+      <h3>9.3 เปรียบเทียบ 74HC595, TM1637 และ MAX7219</h3>
+      <ul class="content-list">
+        <li><strong>74HC595:</strong> shift register แบบ serial-in/parallel-out เพิ่มจำนวนเอาต์พุตด้วย DATA, CLOCK และ LATCH แต่ไม่ได้เป็นไดรเวอร์ LED กระแสสูงโดยตัวมันเอง งานขับ segment ต้องใช้ตัวต้านทานจำกัดกระแส และพิจารณากระแสรวม/ทรานซิสเตอร์สแกนหลักตามวงจร</li>
+        <li><strong>TM1637:</strong> ไดรเวอร์จอ 7-segment ที่ใช้สัญญาณ CLK/DIO แบบสองสายซึ่งไม่ใช่ I²C มาตรฐาน แม้หน้าตาคล้ายกัน โมดูลสำเร็จรูปจำนวนมากรองรับ 3.3 V logic แต่ต้องตรวจบอร์ดและแรงดัน pull-up ก่อนต่อกับ ESP32</li>
+        <li><strong>MAX7219/MAX7221:</strong> ไดรเวอร์ 7-segment สูงสุด 8 หลักหรือ matrix 8×8 ใช้ DIN, CLK และ LOAD/CS; ส่งคำสั่งเป็นเฟรม 16 บิตและสามารถ chain อุปกรณ์ได้</li>
+      </ul>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 960 330" role="img" aria-labelledby="max-block-title max-block-desc">
+          <title id="max-block-title">บล็อกการทำงานของ MAX7219</title>
+          <desc id="max-block-desc">ESP32 ส่ง DIN, CLK, LOAD ไป MAX7219 ซึ่งเก็บข้อมูลใน digit registers แล้วสแกน multiplex ไปยัง 7-segment หรือ 8x8 matrix</desc>
+          <rect x="1" y="1" width="958" height="328" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="30" y="39" font-size="21" font-weight="700" fill="#0f172a">เส้นทางข้อมูลจาก ESP32 สู่จอ LED</text>
+          <g font-family="sans-serif" text-anchor="middle" font-weight="700" fill="#0f172a" stroke-width="2">
+            <rect x="45" y="108" width="190" height="112" rx="14" fill="#dbeafe" stroke="#1e3a8a"/><text x="140" y="151" font-size="19" stroke="none">ESP32</text><text x="140" y="180" font-size="14" stroke="none">DIN · CLK · CS</text>
+            <rect x="330" y="87" width="270" height="154" rx="14" fill="#ede9fe" stroke="#6d28d9"/><text x="465" y="122" font-size="19" stroke="none">MAX7219</text><text x="465" y="154" font-size="14" stroke="none">shift register</text><text x="465" y="178" font-size="14" stroke="none">decode / digit registers</text><text x="465" y="202" font-size="14" stroke="none">scan + current control</text>
+            <rect x="700" y="65" width="210" height="74" rx="12" fill="#dcfce7" stroke="#166534"/><text x="805" y="96" font-size="17" stroke="none">7-segment</text><text x="805" y="119" font-size="14" stroke="none">สูงสุด 8 หลัก</text>
+            <rect x="700" y="177" width="210" height="74" rx="12" fill="#ffedd5" stroke="#c2410c"/><text x="805" y="208" font-size="17" stroke="none">LED Matrix</text><text x="805" y="231" font-size="14" stroke="none">8 × 8 pixels</text>
+          </g>
+          <g fill="none" stroke-width="4" marker-end="url(#arrow9)">
+            <path d="M235 137 H330" stroke="#16a34a"/><path d="M235 164 H330" stroke="#2563eb"/><path d="M235 191 H330" stroke="#dc2626"/>
+            <path d="M600 132 H700" stroke="#334155"/><path d="M600 204 H700" stroke="#334155"/>
+          </g>
+          <g font-size="13" font-weight="700" fill="#334155"><text x="258" y="129">DIN</text><text x="258" y="158">CLK</text><text x="258" y="186">LOAD/CS</text><text x="617" y="122">segment outputs</text><text x="617" y="195">row/column scan</text></g>
+          <defs><marker id="arrow9" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+          <text x="45" y="285" font-size="14" fill="#334155">ข้อมูลเลื่อนเข้า serial register → LOAD ล็อกคำสั่ง → วงจรสแกนภายในขับ LED ทีละหลัก/แถว</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 9.1 บล็อกไดอะแกรมการรับคำสั่งและสแกนจอของ MAX7219</figcaption>
+      </figure>
+      <h3>9.4 รูปแบบเฟรมและวงจรขับ</h3>
+      <p>MAX7219 รับเฟรม 16 บิต ประกอบด้วย address/register 8 บิตและ data 8 บิต สัญญาณ DIN ถูกเลื่อนตามขอบนาฬิกา CLK แล้ว LOAD/CS เปลี่ยนสถานะเพื่อ latch ข้อมูลเข้าทะเบียนคำสั่ง การส่งหลายชิปแบบ chain ต้องส่งเฟรมให้ครบทุกตัวก่อน latch ควรใช้ไลบรารีที่จัดการลำดับบิตและรีจิสเตอร์ให้ถูกต้อง</p>
+      <p>โมดูล MAX7219 ส่วนใหญ่ใช้ไฟเลี้ยง 5 V แต่ ESP32 ส่งลอจิก 3.3 V จึงควรใช้ level shifter แบบ 3.3→5 V ที่เหมาะกับสัญญาณ push-pull เช่น 74AHCT125 เพื่อให้ระดับ HIGH มี margin เพียงพอ ใช้แหล่งจ่าย 5 V ที่รองรับกระแสจอและต่อกราวด์ร่วมกับ ESP32 อย่าจ่ายโหลดจอจากขา 3V3</p>
+      <h3>9.5 RTC และการเก็บเวลา</h3>
+      <p>RTC (Real-Time Clock) เก็บเวลาเมื่อไมโครคอนโทรลเลอร์ปิดหรือรีเซ็ต โดยอาศัยแบตเตอรี่สำรอง DS3231 มีวงจรชดเชยอุณหภูมิและความเที่ยงตรงสูงกว่า DS1307 โดยทั่วไป ส่วน DS1307 เป็นรุ่นพื้นฐานที่พบในชุดทดลองบางชุด ทั้งสองรุ่นสื่อสารผ่าน I²C แต่ชนิดโมดูล ระดับแรงดัน pull-up และไลบรารีอาจต่างกัน สำหรับ Lab 3D ในโปรเจกต์มีโมเดล DS1307; ตรวจรุ่นอุปกรณ์จริงก่อนใช้โค้ด RTC</p>
+      <div class="warn-box"><strong>ความปลอดภัยของโมดูล 5 V:</strong> GPIO ESP32 ไม่ทน 5 V ตัวอย่างในบทใช้ 74AHCT125 คั่นสัญญาณ DIN/CLK/CS จาก ESP32 ไป MAX7219 ใช้แหล่งจ่าย 5 V ภายนอกที่เหมาะสมและ GND ร่วมทุกจุด ห้ามต่อขา 5 V จากโมดูลย้อนเข้า GPIO</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch9-pinout">
+    <h2 class="section-title" id="ch9-pinout"><span class="th-only">ส่วนที่ 3: ตารางสรุปข้อมูลและขาเชื่อมต่อ (Pinout)</span><span class="en-only">Part 3: ESP32 Specifications and Pinout</span></h2>
+    <div class="card">
+      <h3>9.6 ตารางเลือกโมดูลแสดงผล</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>อุปกรณ์</th><th>ขาสัญญาณ/จำนวนสาย</th><th>หน้าที่หลัก</th><th>ข้อควรระวัง</th></tr></thead>
+        <tbody>
+          <tr><td>7-segment เปล่า</td><td>a–g, dp และขาร่วม</td><td>ควบคุมแต่ละ segment โดยตรง</td><td>ต้องจำกัดกระแส; ตรวจ common anode/cathode; ใช้ GPIO จำนวนมาก</td></tr>
+          <tr><td>74HC595</td><td>DATA, CLOCK, LATCH</td><td>เปลี่ยน serial data เป็นเอาต์พุตขนาน</td><td>ไม่ใช่ constant-current LED driver; ต้องออกแบบตัวต้านทานและกระแสรวม</td></tr>
+          <tr><td>TM1637 module</td><td>CLK, DIO (+ VCC/GND)</td><td>ไดรเวอร์สำเร็จรูปสำหรับหลายหลัก</td><td>โปรโตคอลไม่ใช่ I²C; ตรวจระดับ pull-up/ไฟเลี้ยงก่อนต่อ</td></tr>
+          <tr><td>MAX7219</td><td>DIN, CLK, LOAD/CS (+ VCC/GND)</td><td>ขับสูงสุด 8 หลักหรือ matrix 8×8</td><td>โมดูลส่วนใหญ่ใช้ 5 V; แนะนำ 74AHCT125 แปลงระดับสัญญาณจาก 3.3 V</td></tr>
+          <tr><td>RTC DS3231/DS1307</td><td>SDA, SCL (+ VCC/GND)</td><td>เก็บเวลาผ่านบัส I²C และแบตเตอรี่สำรอง</td><td>ไลบรารี/ระดับ pull-up ขึ้นกับรุ่นโมดูล; DS3231 และ DS1307 ไม่ใช่ชิ้นเดียวกัน</td></tr>
+        </tbody>
+      </table></div>
+      <h3>9.7 ผังขา ESP32 DevKit V1 (30-Pin) สำหรับ MAX7219</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>จาก ESP32</th><th>ไป level shifter 74AHCT125</th><th>จาก level shifter</th><th>ไป MAX7219 module</th></tr></thead>
+        <tbody>
+          <tr><td>GPIO23 / MOSI</td><td>A1 (input)</td><td>Y1 (output 5 V)</td><td>DIN</td></tr>
+          <tr><td>GPIO18 / SCK</td><td>A2 (input)</td><td>Y2 (output 5 V)</td><td>CLK</td></tr>
+          <tr><td>GPIO5 / CS</td><td>A3 (input)</td><td>Y3 (output 5 V)</td><td>LOAD หรือ CS</td></tr>
+          <tr><td>GPIO 3.3 V logic</td><td>A1/A2/A3 (input)</td><td>Y1/Y2/Y3 (5 V output)</td><td>DIN/CLK/LOAD</td></tr>
+          <tr><td>แหล่งจ่าย 5 V ภายนอก</td><td>VCC ของ 74AHCT125 และ MAX7219</td><td>—</td><td>VCC ของโมดูล</td></tr>
+          <tr><td>GND</td><td>GND (ESP32, shifter, MAX7219 และ supply)</td><td>OE ของ 74AHCT125 ต่อ LOW ตามวงจรที่ใช้</td><td>GND</td></tr>
+        </tbody>
+      </table></div>
+      <div class="info-box"><strong>ข้อควรระวัง GPIO5:</strong> GPIO5 เป็น strapping pin บน ESP32 รุ่นดั้งเดิม แม้ใช้เป็น CS ได้ในหลายบอร์ด แต่ต้องแน่ใจว่าวงจรภายนอกไม่ดึงระดับจนรบกวนการบูต หากพบปัญหา ให้ย้าย CS ไป GPIO ที่เหมาะสมและแก้ทั้งโค้ดกับสายให้ตรงกัน</div>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 1040 470" role="img" aria-labelledby="max-wire-title max-wire-desc">
+          <title id="max-wire-title">ผังต่อ ESP32 กับ MAX7219 ผ่าน level shifter</title>
+          <desc id="max-wire-desc">GPIO23 MOSI, GPIO18 SCK และ GPIO5 CS ต่ออินพุต 74AHCT125 แล้วเอาต์พุตไป DIN CLK LOAD ของ MAX7219; จ่าย 5V ภายนอกและต่อ GND ร่วม</desc>
+          <rect x="1" y="1" width="1038" height="468" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="25" y="38" font-size="21" font-weight="700" fill="#0f172a">ESP32 3.3 V → 74AHCT125 → MAX7219 (5 V)</text>
+          <rect x="34" y="78" width="235" height="245" rx="15" fill="#dbeafe" stroke="#1e3a8a" stroke-width="3"/>
+          <text x="151" y="112" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">ESP32 DevKit</text>
+          <g font-size="15" font-weight="700" fill="#0f172a"><text x="58" y="161">GPIO23 / MOSI</text><text x="58" y="207">GPIO18 / SCK</text><text x="58" y="253">GPIO5 / CS</text><text x="58" y="295">GND</text></g>
+          <rect x="397" y="90" width="245" height="220" rx="15" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+          <text x="519" y="126" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">74AHCT125</text>
+          <g font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle"><text x="438" y="170">A1</text><text x="438" y="216">A2</text><text x="438" y="262">A3</text><text x="601" y="170">Y1</text><text x="601" y="216">Y2</text><text x="601" y="262">Y3</text></g>
+          <rect x="770" y="82" width="235" height="230" rx="15" fill="#dcfce7" stroke="#166534" stroke-width="3"/>
+          <text x="887" y="118" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">MAX7219</text>
+          <g font-size="15" font-weight="700" fill="#0f172a"><text x="810" y="166">DIN</text><text x="810" y="212">CLK</text><text x="810" y="258">LOAD/CS</text><text x="810" y="295">VCC / GND</text></g>
+          <g fill="none" stroke-width="4">
+            <path d="M262 157 H398" stroke="#16a34a"/><path d="M262 203 H398" stroke="#2563eb"/><path d="M262 249 H398" stroke="#dc2626"/>
+            <path d="M642 157 H770" stroke="#16a34a"/><path d="M642 203 H770" stroke="#2563eb"/><path d="M642 249 H770" stroke="#dc2626"/>
+          </g>
+          <g font-size="13" font-weight="700" fill="#334155"><text x="302" y="148">3.3 V logic</text><text x="665" y="148">5 V logic</text></g>
+          <path d="M262 295 H340 V335 H519 V310" fill="none" stroke="#334155" stroke-width="4"/>
+          <path d="M887 312 V335 H519" fill="none" stroke="#334155" stroke-width="4"/>
+          <rect x="405" y="356" width="230" height="58" rx="12" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+          <text x="520" y="381" font-size="16" font-weight="700" text-anchor="middle" fill="#0f172a">แหล่งจ่าย 5 V ภายนอก</text><text x="520" y="401" font-size="13" text-anchor="middle" fill="#334155">จ่ายให้ MAX7219 + VCC shifter</text>
+          <path d="M520 356 V335" fill="none" stroke="#dc2626" stroke-width="4"/>
+          <text x="34" y="381" font-size="14" font-weight="700" fill="#0f172a">GND ร่วมกันทั้งหมด</text>
+          <text x="34" y="436" font-size="13" fill="#334155">จ่าย VCC ของ 74AHCT125 ด้วย 5 V; ต่อ OE ของช่องที่ใช้เป็น LOW เพื่อให้เอาต์พุตทำงาน</text>
+          <text x="785" y="355" font-size="13" fill="#334155">ห้ามต่อ 5 V กลับเข้า GPIO</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 9.2 ผังสายตรงกับโค้ดตัวอย่าง: GPIO23→DIN, GPIO18→CLK, GPIO5→LOAD/CS ผ่าน 74AHCT125; ใช้ 5 V ภายนอกและกราวด์ร่วม</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch9-examples">
+    <h2 class="section-title" id="ch9-examples"><span class="th-only">ส่วนที่ 4: ตัวอย่างการเขียนโปรแกรม (Arduino IDE)</span><span class="en-only">Part 4: Arduino IDE Programming Examples</span></h2>
+    <div class="card">
+      <h3>ตัวอย่าง 9.1: ตัวนับเลขบน MAX7219 8-digit 7-segment</h3>
+      <p>ติดตั้งไลบรารี <strong>LedControl</strong> ผ่าน Library Manager ใช้โมดูล MAX7219 8-digit ตามผังขาที่ GPIO23 (DIN), GPIO18 (CLK), GPIO5 (CS) โปรแกรมนับเลข 0–99999999 แล้วเริ่มใหม่</p>
+      <div class="code-card"><div class="code-card-header"><strong>ตัวอย่าง 9.1 — MAX7219 numeric counter</strong><button class="copy-btn" type="button" onclick="copyCode('ch9-code1', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div><pre><code id="ch9-code1">#include &lt;LedControl.h&gt;
+
+const int DIN_PIN = 23;
+const int CLK_PIN = 18;
+const int CS_PIN = 5;
+LedControl displayDriver(DIN_PIN, CLK_PIN, CS_PIN, 1);
+unsigned long count = 0;
+unsigned long lastUpdate = 0;
+
+void setup() {
+  Serial.begin(115200);
+  displayDriver.shutdown(0, false);
+  displayDriver.setIntensity(0, 5);
+  displayDriver.clearDisplay(0);
+}
+
+void loop() {
+  if (millis() - lastUpdate &gt;= 250) {
+    lastUpdate = millis();
+    unsigned long value = count % 100000000UL;
+    for (int digit = 0; digit &lt; 8; digit++) {
+      displayDriver.setDigit(0, digit, value % 10, false);
+      value /= 10;
+    }
+    Serial.println(count++);
+  }
+}</code></pre><div class="copy-status" aria-live="polite"></div></div>
+      <h4>อธิบายคำสั่งทีละส่วน</h4>
+      <ol class="line-notes">
+        <li><code>LedControl</code> รับลำดับขา DIN, CLK, CS และจำนวนอุปกรณ์ MAX7219; ลำดับ GPIO ตรงกับตารางและรูปสาย</li>
+        <li><code>shutdown(0, false)</code> เปิดการทำงานของชิปตัวที่ 0; <code>setIntensity()</code> ตั้งความสว่าง 0–15</li>
+        <li><code>clearDisplay()</code> ล้างหลักทั้งหมดก่อนเริ่มแสดงผล</li>
+        <li><code>millis()</code> จำกัดการปรับจอให้เกิดทุก 250 ms โดยไม่หน่วงทั้งโปรแกรม</li>
+        <li><code>count % 100000000UL</code> จำกัดตัวเลขไว้ไม่เกิน 8 หลัก</li>
+        <li>วนครบ 8 หลัก ใช้เศษหาร 10 หาเลขหลักถัดไป และ <code>setDigit()</code> ส่งเลขไปยังตำแหน่งหลักนั้น</li>
+      </ol>
+      <h3>ตัวอย่าง 9.2: แสดงลายภาพบน MAX7219 8×8 LED Matrix</h3>
+      <p>ใช้การต่อสายเดิมและไลบรารี LedControl; โมดูล matrix ใช้ MAX7219 เช่นเดียวกับชุด 7-segment โค้ดส่ง bitmap ทีละแถวและสลับภาพสองแบบเป็นระยะ</p>
+      <div class="code-card"><div class="code-card-header"><strong>ตัวอย่าง 9.2 — MAX7219 8×8 matrix pattern</strong><button class="copy-btn" type="button" onclick="copyCode('ch9-code2', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div><pre><code id="ch9-code2">#include &lt;LedControl.h&gt;
+
+const int DIN_PIN = 23;
+const int CLK_PIN = 18;
+const int CS_PIN = 5;
+LedControl matrix(DIN_PIN, CLK_PIN, CS_PIN, 1);
+
+const byte heart[8] = {
+  B01100110, B11111111, B11111111, B11111111,
+  B01111110, B00111100, B00011000, B00000000
+};
+const byte smile[8] = {
+  B00111100, B01000010, B10100101, B10000001,
+  B10100101, B10011001, B01000010, B00111100
+};
+
+void drawPattern(const byte pattern[8]) {
+  for (int row = 0; row &lt; 8; row++) {
+    matrix.setRow(0, row, pattern[row]);
+  }
+}
+
+void setup() {
+  matrix.shutdown(0, false);
+  matrix.setIntensity(0, 4);
+  matrix.clearDisplay(0);
+}
+
+void loop() {
+  drawPattern(heart);
+  delay(1000);
+  drawPattern(smile);
+  delay(1000);
+}</code></pre><div class="copy-status" aria-live="polite"></div></div>
+      <h4>อธิบายคำสั่งทีละส่วน</h4>
+      <ol class="line-notes">
+        <li>อาร์เรย์ <code>heart</code> และ <code>smile</code> เก็บข้อมูล 8 แถว แถวละ 8 บิต; บิต 1 สั่งเปิด pixel ตามการวางโมดูล</li>
+        <li><code>drawPattern()</code> ส่ง byte ของแต่ละแถวไปยัง MAX7219 ด้วย <code>setRow()</code></li>
+        <li><code>shutdown()</code> เปิดชิป, <code>setIntensity()</code> จำกัดความสว่าง และ <code>clearDisplay()</code> เริ่มจากจอดับ</li>
+        <li><code>loop()</code> วาดภาพหัวใจและหน้ายิ้มสลับกัน; หากภาพกลับด้านให้หมุนโมดูลหรือปรับลำดับแถว/คอลัมน์ให้ตรงทิศทาง</li>
+      </ol>
+      <div class="warn-box"><strong>การติดตั้งไลบรารี:</strong> ตัวอย่างทั้งสองต้องมีไลบรารี LedControl และใช้โมดูลที่ติดตั้ง MAX7219 จริง ควรจำกัดความสว่างและตรวจแหล่งจ่าย 5 V ให้เหมาะกับจำนวนโมดูลที่ต่อพ่วง</div>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 920 420" role="img" aria-labelledby="max-flow-title max-flow-desc">
+          <title id="max-flow-title">ผังงานการอัปเดตจอ MAX7219</title>
+          <desc id="max-flow-desc">เริ่มต้น ตั้งค่าขาและ MAX7219 สร้างข้อมูลตัวเลขหรือ bitmap ส่งข้อมูลผ่าน SPI แบบสามสาย ล็อกข้อมูลและทำซ้ำ</desc>
+          <rect x="1" y="1" width="918" height="418" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <g font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#0f172a" stroke="#1e3a8a" stroke-width="2">
+            <rect x="350" y="22" width="220" height="48" rx="24" fill="#dbeafe"/><text x="460" y="52" stroke="none">เริ่ม setup()</text>
+            <rect x="310" y="94" width="300" height="65" rx="10" fill="#e0f2fe"/><text x="460" y="120" stroke="none">กำหนด DIN=23, CLK=18, CS=5</text><text x="460" y="144" stroke="none">เปิด MAX7219 / ตั้งความสว่าง</text>
+            <rect x="310" y="187" width="300" height="58" rx="10" fill="#ede9fe"/><text x="460" y="211" stroke="none">สร้างข้อมูลแสดงผล</text><text x="460" y="233" stroke="none">ตัวเลข หรือ bitmap 8 แถว</text>
+            <rect x="310" y="274" width="300" height="62" rx="10" fill="#dcfce7"/><text x="460" y="300" stroke="none">ส่ง serial frame ผ่าน DIN/CLK</text><text x="460" y="323" stroke="none">latch ด้วย LOAD/CS</text>
+            <path d="M460 350 L535 388 L460 408 L385 388 Z" fill="#fef3c7"/><text x="460" y="393" font-size="14" stroke="none">ครบเวลาอัปเดต?</text>
+          </g>
+          <g fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow9flow)">
+            <path d="M460 70 V92"/><path d="M460 159 V185"/><path d="M460 245 V272"/><path d="M460 336 V348"/><path d="M385 388 H175 V215 H308"/><path d="M535 388 H780 V305 H612"/>
+          </g>
+          <g font-size="13" font-weight="700" fill="#334155"><text x="195" y="205">ยังไม่ครบ / ทำซ้ำ</text><text x="685" y="378">ครบ / ส่ง frame ถัดไป</text></g>
+          <defs><marker id="arrow9flow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 9.3 ผังงานการตั้งค่า MAX7219 และส่งข้อมูลซ้ำเพื่อปรับการแสดงผล</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch9-lab">
+    <h2 class="section-title" id="ch9-lab"><span class="th-only">ส่วนที่ 5: ใบงานฝึกปฏิบัติ (Lab Practice)</span><span class="en-only">Part 5: Laboratory Practice</span></h2>
+    <div class="card">
+      <h3>ใบงาน 9.1: ตัวนับ 7-segment และภาพบน LED Matrix</h3>
+      <p><strong>วัตถุประสงค์:</strong> ใช้ไดรเวอร์ MAX7219 ส่งข้อมูลแสดงผลและเปรียบเทียบการตั้งความสว่าง/รูปแบบจอ</p>
+      <h4>อุปกรณ์</h4>
+      <ul class="content-list">
+        <li>ESP32 DevKit V1 (30-Pin), สาย USB data และ Arduino IDE</li>
+        <li>โมดูล MAX7219 8-digit 7-segment และ/หรือ MAX7219 8×8 LED Matrix</li>
+        <li>74AHCT125 หรือ level shifter 3.3→5 V ที่เหมาะกับสัญญาณ SPI, แหล่งจ่าย regulated 5 V ตามกระแสโมดูล และสาย jumper</li>
+        <li>มัลติมิเตอร์สำหรับตรวจแรงดันและ continuity ก่อนจ่ายไฟ</li>
+      </ul>
+      <h4>ขั้นตอนต่อวงจรจริง</h4>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content">ปิด/ถอดไฟทุกแหล่งก่อนต่อวงจร ต่อ ESP32 GPIO23/MOSI→A1, GPIO18/SCK→A2, GPIO5/CS→A3 ของ 74AHCT125 โดยใช้สัญญาณ 3.3 V จาก GPIO เข้าขา A; ห้ามต่อขา VCC ของชิปเข้ากับ 3V3</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content">ต่อ Y1→DIN, Y2→CLK, Y3→LOAD/CS ของ MAX7219; ต่อ VCC ของ MAX7219 และฝั่ง 5 V ของ shifter ไปแหล่งจ่าย 5 V ตาม datasheet</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content">ต่อ GND ของ ESP32, shifter, MAX7219 และแหล่งจ่าย 5 V เข้าด้วยกัน; ตั้งขา OE ของ buffer ที่ใช้งานให้เป็น LOW อย่าปล่อยลอย</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content">ตรวจไม่มีการลัดวงจรระหว่าง 5 V/GND และไม่มี 5 V ต่อกลับไป GPIO จากนั้นจ่ายไฟโมดูลและต่อ USB ให้ ESP32</div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content">ติดตั้ง LedControl เลือกบอร์ด/พอร์ต อัปโหลดตัวอย่าง 9.1 ตรวจตัวเลขและปรับ <code>setIntensity()</code> อย่างระมัดระวัง</div></div>
+        <div class="step"><div class="step-num">6</div><div class="step-content">ปิดไฟก่อนสลับเป็นโมดูล Matrix แล้วอัปโหลดตัวอย่าง 9.2 บันทึกทิศทางภาพ ความสว่าง และการตอบสนอง</div></div>
+      </div>
+      <div class="info-box lab-actions">
+        <span>Lab 3D มีโมดูล 8-digit 7-Segment (MAX7219) และ Dot Matrix MAX7219 ให้ทดลองวางคู่กับ ESP32 แล้วเชื่อมสัญญาณ DIN/CLK/CS ตาม GPIO23/18/5 และรันโค้ดตัวอย่างใน Code Editor ตัวจำลองใช้เพื่อเรียนรู้รูปแบบข้อมูล/ตำแหน่งอุปกรณ์ ไม่จำลองข้อจำกัดกระแสและแรงดันจริง จึงไม่ใช้แทน level shifter หรือแหล่งจ่าย 5 V ในวงจรจริง</span>
+        <a class="btn" href="lab-3d.html">🧪 <span class="th-only">เปิดห้องทดลอง 3D</span><span class="en-only">Open 3D Lab</span></a>
+      </div>
+      <h4>ตารางบันทึกผลการทดลอง</h4>
+      <div class="lesson-table-wrap"><table class="record-table">
+        <thead><tr><th>รายการทดลอง</th><th>ค่าที่ตั้ง</th><th>ผลที่สังเกต</th><th>ข้อสรุป</th></tr></thead>
+        <tbody>
+          <tr><td>ตัวนับเลข</td><td>อัปเดตทุก 250 ms</td><td>________________</td><td>________________</td></tr>
+          <tr><td>ความสว่างระดับต่ำ</td><td>Intensity = 2/15</td><td>________________</td><td>________________</td></tr>
+          <tr><td>ความสว่างระดับกลาง</td><td>Intensity = 5/15</td><td>________________</td><td>________________</td></tr>
+          <tr><td>ลายภาพ Matrix</td><td>หัวใจ / หน้ายิ้ม</td><td>ทิศทาง/รูปแบบ: ______</td><td>________________</td></tr>
+          <tr><td>ตรวจแรงดัน</td><td>5 V supply / GND ร่วม</td><td>ค่าที่วัด: ______ V</td><td>________________</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch9-review">
+    <h2 class="section-title" id="ch9-review"><span class="th-only">ส่วนที่ 6: สรุปสาระสำคัญและคำถามทบทวน</span><span class="en-only">Part 6: Summary and Review Questions</span></h2>
+    <div class="card">
+      <h3>สรุปสาระสำคัญ / Key points</h3>
+      <ul class="content-list">
+        <li>7-segment แสดงตัวเลขด้วย segment a–g และ dp; common anode/cathode มีการขับระดับต่างกัน</li>
+        <li>Multiplex สแกนหลัก/แถวสลับอย่างรวดเร็ว; ไดรเวอร์อย่าง MAX7219 จัดการการสแกนและทะเบียนข้อมูล</li>
+        <li>74HC595 เพิ่มเอาต์พุตแต่ไม่ใช่ constant-current LED driver; TM1637 ใช้ CLK/DIO และไม่ใช่ I²C</li>
+        <li>MAX7219 ใช้ DIN, CLK, LOAD/CS และขับ 7-segment สูงสุด 8 หลักหรือ matrix 8×8</li>
+        <li>โมดูล MAX7219 มักใช้ 5 V; ใช้ level shifter ที่เหมาะสมจาก ESP32 3.3 V และต่อ GND ร่วม</li>
+        <li>RTC เช่น DS3231/DS1307 เก็บเวลาเมื่อปิดไฟ; ตรวจรุ่นโมดูล แบตเตอรี่ และไลบรารีก่อนใช้งาน</li>
+      </ul>
+      <h3>คำถามทบทวน / Review questions</h3>
+      <ol class="objective-list">
+        <li>จอ 7-segment ประกอบด้วย segment ใดบ้าง และ common anode ต่างจาก common cathode อย่างไร?</li>
+        <li>74HC595 ต่างจาก MAX7219 อย่างไรในด้านการขับ LED และการจำกัดกระแส?</li>
+        <li>MAX7219 ใช้ขาสัญญาณใดบ้าง และในวงจรตัวอย่าง GPIO23, GPIO18, GPIO5 ต่อไปยังขาใด?</li>
+        <li>เพราะเหตุใดจึงแนะนำ level shifter ระหว่าง ESP32 กับโมดูล MAX7219 ที่จ่ายไฟ 5 V?</li>
+        <li>RTC มีหน้าที่อะไร และ DS3231 กับ DS1307 มีความแตกต่างสำคัญอย่างไร?</li>
+      </ol>
+      <button class="btn btn-green" type="button" aria-expanded="false" aria-controls="ch9-answers" onclick="toggleAnswers('ch9-answers', this)"><span class="th-only">ดูแนวคำตอบ</span><span class="en-only">Show suggested answers</span></button>
+      <div class="answer-panel" id="ch9-answers"><ol>
+        <li>มี a–g และมักมี dp; common cathode รวมขา cathode ส่วน common anode รวมขา anode ทำให้ลอจิกเปิด/ปิด segment กลับกัน</li>
+        <li>74HC595 เป็น shift register ขยายเอาต์พุตและไม่ได้จำกัดกระแส LED ให้เหมาะสมโดยตัวเอง; MAX7219 เป็นไดรเวอร์ที่มีทะเบียนและวงจรสแกน/ควบคุมความสว่างสำหรับจอที่รองรับ</li>
+        <li>DIN, CLK, LOAD/CS; GPIO23→DIN, GPIO18→CLK, GPIO5→LOAD/CS ผ่าน 74AHCT125</li>
+        <li>GPIO ESP32 เป็น 3.3 V และไม่ทน 5 V; level shifter ทำให้ระดับ HIGH ฝั่ง MAX7219 มี margin ที่เหมาะสมโดยไม่ป้อน 5 V กลับเข้าขา MCU</li>
+        <li>RTC เก็บเวลาโดยใช้แบตเตอรี่สำรอง; DS3231 มีการชดเชยอุณหภูมิและโดยทั่วไปเที่ยงตรงกว่า DS1307 ซึ่งเป็นรุ่นพื้นฐาน</li>
+      </ol></div>
+    </div>
+  </section>
+  <div class="page-nav">
+    <a href="ch08-communication.html">← <span class="th-only">บทที่ 08: การรับส่งข้อมูลระหว่างอุปกรณ์</span><span class="en-only">Chapter 08: Device Communication</span></a>
+    <a href="ch10-sensors.html" class="next"><span class="th-only">บทที่ 10: เซ็นเซอร์ และการใช้งาน</span><span class="en-only">Chapter 10: Sensors</span> →</a>
+  </div>
+</div>
+</main>
+<footer><strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong><strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong></footer>
+<script>
+const CURRENT_PAGE = 'ch09';
+function toggleAnswers(panelId, button) {
+  const panel = document.getElementById(panelId);
+  const isOpen = button.getAttribute('aria-expanded') === 'true';
+  panel.style.display = isOpen ? 'none' : 'block';
+  button.setAttribute('aria-expanded', String(!isOpen));
+}
+function copyCode(codeId, button) {
+  const code = document.getElementById(codeId).textContent;
+  const status = button.closest('.code-card').querySelector('.copy-status');
+  const report = copied => {
+    status.textContent = copied ? 'คัดลอกโค้ดแล้ว / Code copied.' : 'คัดลอกไม่สำเร็จ กรุณาเลือกและคัดลอกด้วยตนเอง / Copy failed; please copy manually.';
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(code).then(() => report(true)).catch(() => report(fallbackCopy(code)));
+  } else {
+    report(fallbackCopy(code));
+  }
+}
+function fallbackCopy(text) {
+  const temporary = document.createElement('textarea');
+  temporary.value = text;
+  temporary.setAttribute('readonly', '');
+  temporary.style.position = 'fixed';
+  temporary.style.opacity = '0';
+  document.body.appendChild(temporary);
+  temporary.select();
+  let copied = false;
+  try { copied = document.execCommand('copy'); } finally { temporary.remove(); }
+  return copied;
+}
+</script>
+<script src="js/nav.js"></script>
+</body>
+</html>

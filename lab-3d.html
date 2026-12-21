@@ -24,7 +24,9 @@
   .top-btn.run { background: #10b981; border-color: #10b981; }
   .top-btn.run.active { background: #ef4444; border-color: #ef4444; }
 
-  .lab-workspace { flex: 1; display: grid; grid-template-columns: 280px 1fr 340px; height: calc(100vh - 52px); }
+  .lab-workspace { flex: 1; display: grid; grid-template-columns: 280px minmax(0, 1fr) 340px; height: calc(100vh - 52px); }
+  body.code-panel-hidden .lab-workspace { grid-template-columns: 280px minmax(0, 1fr) 0; }
+  body.code-panel-hidden .panel-right { display: none; }
   .panel-left { background: #1e293b; border-right: 1px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
   .palette-header { padding: 0.65rem 0.8rem 0.45rem; border-bottom: 1px solid #334155; }
   .panel-title { font-size: 0.8rem; font-weight: 700; color: #fb923c; margin-bottom: 0.4rem; text-transform: uppercase; }
@@ -61,6 +63,10 @@
   .prop-row input[type="range"] { width: 100%; accent-color: #2563eb; }
   .prop-check { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; color: #1e3a8a; cursor: pointer; }
   .prop-readout { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 7px; padding: 0.38rem 0.55rem; font-size: 0.75rem; font-weight: 700; color: #1d4ed8; margin-top: 0.3rem; }
+  .dmm-auto-label { display: inline-block; margin-right: 0.35rem; padding: 0.05rem 0.32rem; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 0.65rem; }
+  .dmm-sockets { display: grid; grid-template-columns: 1fr 1fr; gap: 0.28rem; margin-top: 0.4rem; font-size: 0.68rem; }
+  .dmm-socket { display: flex; justify-content: space-between; gap: 0.3rem; padding: 0.28rem 0.35rem; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; }
+  .dmm-socket strong { color: #0f172a; white-space: nowrap; }
   .zoom-focus-btn { width: 100%; margin-top: 0.45rem; background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; padding: 0.3rem; border-radius: 7px; font-family: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
   .pin-list-mini { margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px dashed #cbd5e1; font-size: 0.7rem; color: #475569; max-height: 85px; overflow-y: auto; }
   .pin-list-mini div { display: flex; justify-content: space-between; padding: 0.1rem 0; }
@@ -99,6 +105,9 @@
   .serial-card { background: #0f172a; border: 1px solid #334155; border-radius: 11px; padding: 0.65rem; height: 175px; display: flex; flex-direction: column; }
   .serial-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem; }
   .serial-box { flex: 1; background: #020617; border: 1px solid #334155; border-radius: 7px; padding: 0.45rem; font-family: monospace; font-size: 0.74rem; color: #38bdf8; overflow-y: auto; line-height: 1.45; }
+  .code-panel-edge-toggle { display: none; position: fixed; top: 50%; right: 0; z-index: 25; transform: translateY(-50%); background: #1e3a8a; color: #fff; border: 1px solid #60a5fa; border-right: 0; border-radius: 8px 0 0 8px; padding: 0.65rem 0.5rem; font-family: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+  .code-panel-edge-toggle:hover { background: #f97316; border-color: #f97316; }
+  body.code-panel-hidden .code-panel-edge-toggle { display: block; }
 </style>
 </head>
 <body>
@@ -110,6 +119,7 @@
     <button class="top-btn" onclick="resetCamera(true)">มุม 2D</button>
     <button class="top-btn" onclick="toggleLabels()" id="lblToggleBtn">🏷️ ป้ายชื่อ: เปิด</button>
     <button class="top-btn" onclick="toggleCalibratorMode()" id="calToggleBtn">🎯 จัดตำแหน่งขา</button>
+    <button class="top-btn" onclick="toggleCodePanel()" id="codePanelToggleBtn" aria-controls="panelRight" aria-expanded="true">ซ่อนแถบโค้ด</button>
     <button class="top-btn" onclick="takeSnapshot()">📷 ถ่ายภาพ</button>
     <button class="top-btn" onclick="exportCircuitJson()">💾 บันทึก</button>
     <button class="top-btn" onclick="document.getElementById('importJsonInput').click()">📂 เปิดไฟล์</button>
@@ -146,7 +156,7 @@
       <div class="inspector-sub" id="inspDesc">คำอธิบาย</div>
       <div id="inspBody"></div>
       <div id="inspCalibrator"></div>
-      <button class="zoom-focus-btn" onclick="zoomToSelected()">🔍 ซูมไปที่อุปกรณ์นี้</button>
+      <button class="zoom-focus-btn" id="zoomFocusBtn" onclick="zoomToSelected()">🔍 ซูมไปที่อุปกรณ์นี้</button>
       <div class="pin-list-mini" id="inspPins"></div>
     </div>
 
@@ -165,7 +175,7 @@
     </div>
   </div>
 
-  <div class="panel-right">
+  <div class="panel-right" id="panelRight">
     <div class="editor-card">
       <div class="panel-title">💻 เขียนโค้ดควบคุม (Arduino C++)</div>
       <div class="code-toolbar">
@@ -208,6 +218,7 @@ void loop() {
     </div>
   </div>
 </div>
+<button class="code-panel-edge-toggle" id="codePanelEdgeToggle" onclick="toggleCodePanel()" aria-controls="panelRight" aria-expanded="true" aria-label="แสดงแถบโค้ด">◀ โค้ด</button>
 
 <script>
 const canvas = document.getElementById('canvas3d');
@@ -343,16 +354,32 @@ function enhanceOnboardLed(group, typeId) {
   const isBlueBoard = (typeId === 'nodemcu');
   const offHex = isEsp32 ? 0x7f1d1d : (isBlueBoard ? 0x1e3a8a : 0x78350f);
   const onHex = isEsp32 ? 0xff1e1e : (isBlueBoard ? 0x38bdf8 : 0xfbbf24);
-  const baseColor = mat.color.clone();
+  let ledMesh, ledMaterial;
 
-  if (!isEsp32) mat.color.setHex(offHex);
-  mat.emissive.setHex(isEsp32 ? onHex : 0x000000);
-  if (!isEsp32) mat.roughness = 0.25;
-
-  let ledMesh = group.userData._ledMesh || group.children.find(c => c.isMesh && c.material === mat);
-  if (!ledMesh) {
-    ledMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.05, 0.11), mat);
+  if (isEsp32) {
+    mat.emissive.setHex(0x000000);
+    mat.emissiveIntensity = 0;
+    ledMaterial = new THREE.MeshStandardMaterial({
+      color: offHex,
+      emissive: onHex,
+      emissiveIntensity: 0,
+      roughness: 0.35
+    });
+    ledMesh = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.025, 0.03), ledMaterial);
+    ledMesh.position.set(0.244, 0.367, -0.623);
     group.add(ledMesh);
+    group.userData._ledMesh = ledMesh;
+    group.userData.onboardLedMat = ledMaterial;
+  } else {
+    ledMaterial = mat;
+    ledMaterial.color.setHex(offHex);
+    ledMaterial.emissive.setHex(0x000000);
+    ledMaterial.roughness = 0.25;
+    ledMesh = group.userData._ledMesh || group.children.find(c => c.isMesh && c.material === ledMaterial);
+    if (!ledMesh) {
+      ledMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.05, 0.11), ledMaterial);
+      group.add(ledMesh);
+    }
   }
 
   const haloMat = new THREE.MeshBasicMaterial({
@@ -362,7 +389,7 @@ function enhanceOnboardLed(group, typeId) {
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
-  const halo = new THREE.Mesh(new THREE.SphereGeometry(isEsp32 ? 0.035 : 0.12, 16, 16), haloMat);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(isEsp32 ? 0.018 : 0.12, 16, 16), haloMat);
   const bounds = new THREE.Box3().setFromObject(ledMesh);
   const center = ledMesh.worldToLocal(bounds.getCenter(new THREE.Vector3()));
   halo.position.copy(center);
@@ -374,13 +401,14 @@ function enhanceOnboardLed(group, typeId) {
 
   group.userData.onboardLedSpec = {
     mesh: ledMesh,
-    mat: mat,
+    mat: ledMaterial,
     haloMat: haloMat,
     ptLight: ptLight,
     offHex: offHex,
     onHex: onHex,
-    baseColor: isEsp32 ? baseColor : null,
-    lightIntensity: isEsp32 ? 1.0 : 1.8,
+    baseColor: isEsp32 ? ledMaterial.color.clone() : null,
+    lightIntensity: isEsp32 ? 1.5 : 1.8,
+    emissiveIntensity: isEsp32 ? 4.5 : 3.2,
     snapped: isEsp32
   };
   applyOnboardLedState(group.userData.onboardLedSpec, Boolean(group.userData.onboardLedActive));
@@ -739,6 +767,7 @@ function openInspector(record) {
   const spec = window.LAB_COMPONENTS[record.typeId];
   document.getElementById('inspTitle').textContent = spec.name;
   document.getElementById('inspDesc').textContent = spec.desc;
+  document.getElementById('zoomFocusBtn').textContent = record.typeId === 'multimeter' ? '+ ซูมไปที่ชิ้นส่วน' : '🔍 ซูมไปที่อุปกรณ์นี้';
   const body = document.getElementById('inspBody');
   body.innerHTML = '';
 
@@ -784,7 +813,16 @@ function openInspector(record) {
   const readout = document.createElement('div');
   readout.className = 'prop-readout';
   readout.id = 'inspReadout';
+  if (record.typeId === 'multimeter') {
+    readout.innerHTML = '<span class="dmm-auto-label">Auto</span><span id="dmmValueLabel"></span>';
+  }
   body.appendChild(readout);
+  if (record.typeId === 'multimeter') {
+    const sockets = document.createElement('div');
+    sockets.id = 'dmmSocketStatus';
+    sockets.className = 'dmm-sockets';
+    body.appendChild(sockets);
+  }
   updateInspectorReadout(record);
   renderCalibratorUI(record);
 
@@ -797,7 +835,31 @@ function updateInspectorReadout(record) {
   if (record.typeId === 'multimeter') {
     const val = computeMultimeterValue(record);
     if (record.group.userData.updateLcd) record.group.userData.updateLcd(val, record.props.mode.split(' ')[0]);
-    if (el && selectedPart === record) { el.textContent = 'ค่าที่วัดได้: ' + (val || 'ปิดเครื่อง (OFF)'); el.style.display = 'block'; }
+    if (el && selectedPart === record) {
+      const valueEl = document.getElementById('dmmValueLabel');
+      if (valueEl) valueEl.textContent = 'ค่าที่วัดได้: ' + (val || 'ปิดเครื่อง (OFF)');
+      else el.textContent = 'Auto · ค่าที่วัดได้: ' + (val || 'ปิดเครื่อง (OFF)');
+      el.style.display = 'block';
+      const socketPanel = document.getElementById('dmmSocketStatus');
+      if (socketPanel) {
+        const mode = record.props.mode || '';
+        const isCurrentMode = mode.startsWith('DCA') || mode.startsWith('ACA');
+        const isVoltageMode = mode.startsWith('DCV') || mode.startsWith('ACV');
+        const currentJack = record.props.currentJack || 'mA';
+        const readings = {
+          '10A': isCurrentMode && currentJack === '10A' ? val : '-',
+          'mA': isCurrentMode && currentJack === 'mA' ? val : '-',
+          COM: mode === 'OFF' || !record.props.connected ? '-' : '0.00 V',
+          'VΩ': mode === 'OFF' || !record.props.connected ? '-' : (isVoltageMode || mode.startsWith('continuity') ? val : '0.00 V')
+        };
+        socketPanel.innerHTML = [
+          ['1. 10A', readings['10A']],
+          ['2. mA', readings.mA],
+          ['3. COM', readings.COM],
+          ['4. VΩ', readings['VΩ']]
+        ].map(entry => '<div class="dmm-socket"><span>' + entry[0] + '</span><strong>' + entry[1] + '</strong></div>').join('');
+      }
+    }
     return;
   }
   if (!el || selectedPart !== record) return;
@@ -907,7 +969,7 @@ function deleteSelected() {
 }
 
 const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2(), dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-let draggingPart = null, dragStarted = false, hoveredPin = null;
+let draggingPart = null, draggingProbe = null, dragStarted = false, hoveredPin = null, probeSnapPin = null;
 const tooltip = document.getElementById('pinTooltip');
 
 function updateMouse(e) {
@@ -916,8 +978,90 @@ function updateMouse(e) {
   mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 }
 
+function findProbeSnapPin(point, meterUid) {
+  let nearest = null, nearestDistance = 0.55;
+  placedParts.forEach(part => {
+    if (part.typeId === 'multimeter' || part.uid === meterUid) return;
+    part.group.updateMatrixWorld(true);
+    part.pinMeshes.forEach(pin => {
+      const pinPos = pin.localToWorld(new THREE.Vector3());
+      const distance = Math.hypot(point.x - pinPos.x, point.z - pinPos.z);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = pin;
+      }
+    });
+  });
+  return nearest;
+}
+
+function highlightProbeSnapPin(pin) {
+  if (probeSnapPin === pin) return;
+  if (probeSnapPin) refreshAllPinRingColors();
+  probeSnapPin = pin;
+  if (probeSnapPin) {
+    probeSnapPin.userData.ringMat.color.setHex(0x22c55e);
+    probeSnapPin.scale.setScalar(1.35);
+  }
+}
+
+function moveProbeTip(record, probe, worldTarget, snappedPin) {
+  record.group.updateMatrixWorld(true);
+  const target = record.group.worldToLocal(worldTarget.clone());
+  const direction = target.clone().sub(probe.origin);
+  if (direction.lengthSq() < 1e-8) direction.set(0, 0, 1);
+  else direction.normalize();
+  const cordEnd = target.clone().addScaledVector(direction, -0.55);
+  const exit = probe.origin.clone();
+  exit.z += 0.75;
+  exit.y += 0.2;
+  const mid = exit.clone().lerp(cordEnd, 0.5);
+  mid.z += 0.35;
+  mid.y += 0.2;
+
+  const previousGeometry = probe.cord.geometry;
+  probe.cord.geometry = new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3([probe.origin, exit, mid, cordEnd]), 24, 0.04, 8, false
+  );
+  previousGeometry.dispose();
+  probe.handle.position.copy(target).addScaledVector(direction, -0.34);
+  probe.handle.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+  probe.tip.position.copy(target).addScaledVector(direction, -probe.tipContact.y);
+  probe.tip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+  probe.hitArea.position.copy(target);
+  record.group.updateMatrixWorld(true);
+  const actualTipWorld = probe.tip.localToWorld(probe.tipContact.clone());
+  const actualTipLocal = record.group.worldToLocal(actualTipWorld);
+  probe.tip.position.add(target.clone().sub(actualTipLocal));
+  record.group.updateMatrixWorld(true);
+
+  const connections = record.group.userData.probeConnections;
+  if (snappedPin) {
+    connections[probe.id] = {
+      partUid: snappedPin.userData.partUid,
+      pinId: snappedPin.userData.pinId
+    };
+  } else {
+    delete connections[probe.id];
+  }
+  updateInspectorReadout(record);
+}
+
 renderer.domElement.addEventListener('pointermove', e => {
   updateMouse(e); raycaster.setFromCamera(mouse, camera);
+  if (draggingProbe) {
+    const point = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(dragPlane, point)) {
+      const snappedPin = findProbeSnapPin(point, draggingProbe.record.uid);
+      highlightProbeSnapPin(snappedPin);
+      if (snappedPin) point.copy(snappedPin.localToWorld(new THREE.Vector3()));
+      else point.y = 0.15;
+      moveProbeTip(draggingProbe.record, draggingProbe.probe, point, snappedPin);
+    }
+    tooltip.style.display = 'none';
+    renderer.domElement.style.cursor = 'grabbing';
+    return;
+  }
   if (draggingPart) {
     if (!dragStarted) { saveUndoSnapshot(); dragStarted = true; }
     const pt = new THREE.Vector3();
@@ -957,6 +1101,22 @@ renderer.domElement.addEventListener('pointermove', e => {
 renderer.domElement.addEventListener('pointerdown', e => {
   if (e.button !== 0) return;
   updateMouse(e); raycaster.setFromCamera(mouse, camera);
+
+  const probeTargets = placedParts
+    .filter(p => p.typeId === 'multimeter')
+    .flatMap(p => p.group.userData.probes.map(probe => probe.hitArea));
+  const probeHits = raycaster.intersectObjects(probeTargets, false);
+  if (probeHits.length > 0) {
+    const probe = probeHits[0].object.userData.probeRef;
+    const record = placedParts.find(p => p.typeId === 'multimeter' && p.group.userData.probes.includes(probe));
+    if (record) {
+      draggingProbe = { record: record, probe: probe };
+      controls.enabled = false;
+      renderer.domElement.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      return;
+    }
+  }
 
   // 1. คลิกที่วงแหวนขาพิน (ถ้าเปิดโหมดจัดขา จะเลือกขานั้นทันทีโดยไม่เริ่มลากสายไฟ)
   const pinHits = raycaster.intersectObjects(placedParts.flatMap(p => p.pinMeshes), false);
@@ -1049,7 +1209,23 @@ renderer.domElement.addEventListener('pointerdown', e => {
   }
 });
 
-window.addEventListener('pointerup', () => { if (draggingPart) { draggingPart = null; controls.enabled = true; } });
+function finishPointerDrag(e) {
+  if (draggingProbe) {
+    const record = draggingProbe.record;
+    draggingProbe = null;
+    controls.enabled = true;
+    updateInspectorReadout(record);
+  }
+  if (draggingPart) {
+    draggingPart = null;
+    controls.enabled = true;
+  }
+  if (e && e.pointerId !== undefined && renderer.domElement.hasPointerCapture(e.pointerId)) {
+    renderer.domElement.releasePointerCapture(e.pointerId);
+  }
+}
+window.addEventListener('pointerup', finishPointerDrag);
+window.addEventListener('pointercancel', finishPointerDrag);
 window.addEventListener('keydown', e => {
   if (document.activeElement && ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoAction(); }
@@ -1075,6 +1251,18 @@ function arePartPinsConnected(uidA, pinA, uidB, pinB) {
     (adj[k1] = adj[k1] || []).push(k2);
     (adj[k2] = adj[k2] || []).push(k1);
   });
+  placedParts.filter(p => p.typeId === 'multimeter').forEach(meter => {
+    const connections = meter.group.userData.probeConnections || {};
+    Object.keys(connections).forEach(probeId => {
+      const connection = connections[probeId];
+      const targetPart = placedParts.find(p => p.uid === connection.partUid);
+      if (!targetPart || !targetPart.pinMeshes.some(pin => pin.userData.pinId === connection.pinId)) return;
+      const from = normalizePartPinKey(meter.uid, probeId);
+      const to = normalizePartPinKey(targetPart.uid, connection.pinId);
+      (adj[from] = adj[from] || []).push(to);
+      (adj[to] = adj[to] || []).push(from);
+    });
+  });
   const visited = new Set([targetA]), queue = [targetA];
   while (queue.length > 0) {
     const curr = queue.shift();
@@ -1084,17 +1272,97 @@ function arePartPinsConnected(uidA, pinA, uidB, pinB) {
   return false;
 }
 
+function isDmmInputConnected(dmm, inputId) {
+  const connection = (dmm.group.userData.probeConnections || {})[inputId];
+  if (connection) {
+    const part = placedParts.find(p => p.uid === connection.partUid);
+    if (part && part.pinMeshes.some(pin => pin.userData.pinId === connection.pinId)) return true;
+  }
+  return placedParts.some(part => part.uid !== dmm.uid &&
+    part.pinMeshes.some(pin => arePartPinsConnected(dmm.uid, inputId, part.uid, pin.userData.pinId)));
+}
+
+function hasBothDmmInputsConnected(dmm) {
+  return isDmmInputConnected(dmm, 'VPLUS') && isDmmInputConnected(dmm, 'COM');
+}
+
+function getKnownPinVoltage(part, pinId) {
+  const boardTypes = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
+  if (boardTypes.includes(part.typeId)) {
+    if (!part.props.powerOn) return null;
+    const simulatedVoltages = part.group.userData.simulatedPinVoltages || {};
+    if (Object.prototype.hasOwnProperty.call(simulatedVoltages, pinId)) return simulatedVoltages[pinId];
+    if (/^GND\d*$/.test(pinId)) return 0;
+    const spec = window.LAB_COMPONENTS[part.typeId];
+    const pin = spec && spec.pins.find(p => p.id === pinId);
+    if (pin && pin.voltage !== undefined) {
+      const voltage = Number(pin.voltage);
+      return Number.isFinite(voltage) ? voltage : null;
+    }
+    if (pinId === '3V3') return 3.3;
+    if (pinId === '5V' || pinId === 'VIN' || pinId === 'VU') return 5.0;
+    return null;
+  }
+  if (part.typeId === 'psu-dc' && part.props.powerOn) {
+    if (pinId === 'VPLUS') {
+      const voltage = Number(part.props.voltage);
+      return Number.isFinite(voltage) ? voltage : null;
+    }
+    if (/^GND\d*$/.test(pinId)) return 0;
+  }
+  if (/^GND\d*$/.test(pinId)) {
+    if (part.typeId === 'battery-aa') return 0;
+    if (part.typeId === 'battery-9v' || part.typeId === 'battery-aa1') return 0;
+  }
+  if (part.typeId === 'battery-aa' && pinId === 'VPLUS') return 6.0;
+  if (part.typeId === 'battery-9v' && pinId === 'VCC') return 9.0;
+  if (part.typeId === 'battery-aa1' && pinId === 'VCC') return 1.5;
+  return null;
+}
+
+function getLiveDmmNodeVoltage(dmm, inputId) {
+  let voltage = null, conflictingSources = false;
+  placedParts.forEach(part => {
+    if (part.uid === dmm.uid) return;
+    part.pinMeshes.forEach(pin => {
+      if (!arePartPinsConnected(dmm.uid, inputId, part.uid, pin.userData.pinId)) return;
+      const pinVoltage = getKnownPinVoltage(part, pin.userData.pinId);
+      if (pinVoltage === null) return;
+      if (voltage === null) voltage = pinVoltage;
+      else if (Math.abs(voltage - pinVoltage) > 0.01) conflictingSources = true;
+    });
+  });
+  return conflictingSources ? 0 : voltage;
+}
+
+function getLedProbeVoltage(dmm) {
+  const leds = placedParts.filter(p => p.typeId === 'led' || p.typeId === 'led-5mm');
+  for (let i = 0; i < leds.length; i++) {
+    const led = leds[i];
+    const redAnode = arePartPinsConnected(dmm.uid, 'VPLUS', led.uid, 'ANODE');
+    const blackCathode = arePartPinsConnected(dmm.uid, 'COM', led.uid, 'CATHODE');
+    const redCathode = arePartPinsConnected(dmm.uid, 'VPLUS', led.uid, 'CATHODE');
+    const blackAnode = arePartPinsConnected(dmm.uid, 'COM', led.uid, 'ANODE');
+    if (redAnode && blackCathode) return led.group.userData.isLit ? 2.0 : 0;
+    if (redCathode && blackAnode) return led.group.userData.isLit ? -2.0 : 0;
+  }
+  return null;
+}
+
 function computeMultimeterValue(dmm) {
   const mode = (dmm && dmm.props && dmm.props.mode) || 'DCV';
   if (mode === 'OFF') return '';
+  if (!dmm.props.connected) return 'Disconnected';
+  const bothInputsConnected = hasBothDmmInputsConnected(dmm);
 
   if (mode.startsWith('Ω') || mode.startsWith('continuity')) {
+    if (!bothInputsConnected) return 'OL';
     const resistors = placedParts.filter(p => p.typeId === 'resistor');
     for (let i = 0; i < resistors.length; i++) {
       const res = resistors[i];
       if ((arePartPinsConnected(dmm.uid, 'VPLUS', res.uid, 'R1') && arePartPinsConnected(dmm.uid, 'COM', res.uid, 'R2')) ||
           (arePartPinsConnected(dmm.uid, 'VPLUS', res.uid, 'R2') && arePartPinsConnected(dmm.uid, 'COM', res.uid, 'R1'))) {
-        return mode.startsWith('continuity') ? (res.props.resistance <= 50 ? '0.0 Ω 🔔' : 'OL') : (res.props.resistance + ' Ω');
+        return mode.startsWith('continuity') ? (res.props.resistance <= 50 ? '0.00 Ω 🔔' : 'OL') : (Number(res.props.resistance).toFixed(1) + ' Ω');
       }
     }
     if (mode.startsWith('continuity')) {
@@ -1102,12 +1370,18 @@ function computeMultimeterValue(dmm) {
       for (let i = 0; i < diodes.length; i++) {
         if (arePartPinsConnected(dmm.uid, 'VPLUS', diodes[i].uid, 'A') && arePartPinsConnected(dmm.uid, 'COM', diodes[i].uid, 'K')) return '0.62 V 🔔';
       }
+      const leds = placedParts.filter(p => p.typeId === 'led-5mm');
+      for (let i = 0; i < leds.length; i++) {
+        if (arePartPinsConnected(dmm.uid, 'VPLUS', leds[i].uid, 'ANODE') &&
+            arePartPinsConnected(dmm.uid, 'COM', leds[i].uid, 'CATHODE')) return '1.8 V';
+      }
     }
-    if (arePartPinsConnected(dmm.uid, 'VPLUS', dmm.uid, 'COM')) return mode.startsWith('continuity') ? '0.0 Ω 🔔' : '0.0 Ω';
+    if (arePartPinsConnected(dmm.uid, 'VPLUS', dmm.uid, 'COM')) return mode.startsWith('continuity') ? '0.00 Ω 🔔' : '0.00 Ω';
     return 'OL';
   }
 
   if (mode.startsWith('µF')) {
+    if (!bothInputsConnected) return 'OL';
     const caps = placedParts.filter(p => p.typeId === 'capacitor');
     for (let i = 0; i < caps.length; i++) {
       const cap = caps[i];
@@ -1120,6 +1394,7 @@ function computeMultimeterValue(dmm) {
   }
 
   if (mode.startsWith('DCA') || mode.startsWith('ACA')) {
+    if (!bothInputsConnected) return 'OL';
     const resistors = placedParts.filter(p => p.typeId === 'resistor');
     const boards = placedParts.filter(p => ['esp32', 'uno', 'nano', 'mega', 'nodemcu'].includes(p.typeId) && p.props.powerOn);
     for (let b = 0; b < boards.length; b++) {
@@ -1138,6 +1413,7 @@ function computeMultimeterValue(dmm) {
   }
 
   if (mode.startsWith('ACV')) {
+    if (!bothInputsConnected) return 'OL';
     const psuAcs = placedParts.filter(p => p.typeId === 'psu-ac');
     for (let i = 0; i < psuAcs.length; i++) {
       const ac = psuAcs[i];
@@ -1150,36 +1426,23 @@ function computeMultimeterValue(dmm) {
     return '0.0 V~';
   }
 
-  const boardTypes = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
-  const boards = placedParts.filter(p => boardTypes.includes(p.typeId) && p.props.powerOn);
-  for (let i = 0; i < boards.length; i++) {
-    const b = boards[i];
-    if (arePartPinsConnected(dmm.uid, 'COM', b.uid, 'GND')) {
-      if (arePartPinsConnected(dmm.uid, 'VPLUS', b.uid, '3V3')) return '3.30 V';
-      if (arePartPinsConnected(dmm.uid, 'VPLUS', b.uid, '5V') || arePartPinsConnected(dmm.uid, 'VPLUS', b.uid, 'VIN') || arePartPinsConnected(dmm.uid, 'VPLUS', b.uid, 'VU')) return '5.00 V';
+  if (!bothInputsConnected) return 'OL';
+  const ledVoltage = getLedProbeVoltage(dmm);
+  if (ledVoltage !== null) return ledVoltage.toFixed(2) + ' V';
+  const redVoltage = getLiveDmmNodeVoltage(dmm, 'VPLUS');
+  const blackVoltage = getLiveDmmNodeVoltage(dmm, 'COM');
+  if (redVoltage !== null && blackVoltage !== null) return (redVoltage - blackVoltage).toFixed(2) + ' V';
+  if (arePartPinsConnected(dmm.uid, 'VPLUS', dmm.uid, 'COM')) return '0.00 V';
+
+  const resistors = placedParts.filter(p => p.typeId === 'resistor');
+  for (let i = 0; i < resistors.length; i++) {
+    const resistor = resistors[i];
+    if ((arePartPinsConnected(dmm.uid, 'VPLUS', resistor.uid, 'R1') && arePartPinsConnected(dmm.uid, 'COM', resistor.uid, 'R2')) ||
+        (arePartPinsConnected(dmm.uid, 'VPLUS', resistor.uid, 'R2') && arePartPinsConnected(dmm.uid, 'COM', resistor.uid, 'R1'))) {
+      return '0.00 V';
     }
   }
-  const psuDcs = placedParts.filter(p => p.typeId === 'psu-dc' && p.props.powerOn);
-  for (let i = 0; i < psuDcs.length; i++) {
-    const p = psuDcs[i];
-    if (arePartPinsConnected(dmm.uid, 'COM', p.uid, 'GND') && arePartPinsConnected(dmm.uid, 'VPLUS', p.uid, 'VPLUS')) return p.props.voltage.toFixed(2) + ' V';
-  }
-  const batAAs = placedParts.filter(p => p.typeId === 'battery-aa');
-  for (let i = 0; i < batAAs.length; i++) {
-    const b = batAAs[i];
-    if (arePartPinsConnected(dmm.uid, 'COM', b.uid, 'GND') && arePartPinsConnected(dmm.uid, 'VPLUS', b.uid, 'VPLUS')) return '6.00 V';
-  }
-  const bat9Vs = placedParts.filter(p => p.typeId === 'battery-9v');
-  for (let i = 0; i < bat9Vs.length; i++) {
-    const b = bat9Vs[i];
-    if (arePartPinsConnected(dmm.uid, 'COM', b.uid, 'GND') && arePartPinsConnected(dmm.uid, 'VPLUS', b.uid, 'VCC')) return '9.00 V';
-  }
-  const bat15s = placedParts.filter(p => p.typeId === 'battery-aa1');
-  for (let i = 0; i < bat15s.length; i++) {
-    const b = bat15s[i];
-    if (arePartPinsConnected(dmm.uid, 'COM', b.uid, 'GND') && arePartPinsConnected(dmm.uid, 'VPLUS', b.uid, 'VCC')) return '1.50 V';
-  }
-  return '0.00 V';
+  return 'OL';
 }
 
 function updateLineNumbers() {
@@ -1222,7 +1485,7 @@ function applyOnboardLedState(spec, active) {
   if (spec.baseColor) spec.mat.color.copy(spec.baseColor);
   else spec.mat.color.setHex(active ? 0xffffff : spec.offHex);
   spec.mat.emissive.setHex(active ? spec.onHex : 0x000000);
-  spec.mat.emissiveIntensity = active ? 3.2 : 0;
+  spec.mat.emissiveIntensity = active ? spec.emissiveIntensity : 0;
   spec.haloMat.opacity = active ? 0.65 : 0.0;
   spec.ptLight.intensity = active ? spec.lightIntensity : 0;
 }
@@ -1237,6 +1500,29 @@ function isPartPinConnectedToResistorThen(partUid, partPin, targetUid, targetPin
     }
   }
   return false;
+}
+
+function setSimulatedDigitalPinVoltage(pinNum, isHigh) {
+  const numericPin = Number(pinNum);
+  if (!Number.isFinite(numericPin)) return;
+  const pinId = 'D' + numericPin;
+  const boardTypes = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
+  placedParts.forEach(board => {
+    if (!boardTypes.includes(board.typeId) || !board.props.powerOn) return;
+    const spec = window.LAB_COMPONENTS[board.typeId];
+    if (!spec || !spec.pins.some(pin => pin.id === pinId)) return;
+    const states = board.group.userData.simulatedPinVoltages || (board.group.userData.simulatedPinVoltages = {});
+    const isEspFamily = board.typeId === 'esp32' || board.typeId === 'nodemcu';
+    const highVoltage = Number(board.props.logicV) || (isEspFamily ? 3.3 : 5.0);
+    states[pinId] = isHigh ? highVoltage : 0;
+  });
+}
+
+function clearSimulatedDigitalPinVoltages() {
+  const boardTypes = ['esp32', 'uno', 'nano', 'mega', 'nodemcu'];
+  placedParts.forEach(board => {
+    if (boardTypes.includes(board.typeId)) board.group.userData.simulatedPinVoltages = {};
+  });
 }
 
 function setLedVisualState(pinNum, isHigh) {
@@ -1262,10 +1548,11 @@ function setLedVisualState(pinNum, isHigh) {
       if (anodeOk && cathodeOk) connected = true;
     });
 
+    const lit = Boolean(connected && isHigh);
+    led.group.userData.isLit = lit;
     if (led.group.userData.glowMat) {
       const colMap = { 'แดง (Red)': 0xef4444, 'เขียว (Green)': 0x22c55e, 'เหลือง (Yellow)': 0xeab308, 'น้ำเงิน (Blue)': 0x3b82f6, 'ขาว (White)': 0xffffff };
       const hex = colMap[led.props.colorName] || 0xef4444;
-      const lit = Boolean(connected && isHigh);
       led.group.userData.glowMat.color.setHex(lit ? 0xffffff : hex);
       led.group.userData.glowMat.emissive.setHex(lit ? hex : 0x000000);
       led.group.userData.glowMat.emissiveIntensity = lit ? 2.8 : 0;
@@ -1273,10 +1560,15 @@ function setLedVisualState(pinNum, isHigh) {
   });
 }
 
+function refreshMultimeterReadouts() {
+  placedParts.filter(p => p.typeId === 'multimeter').forEach(updateInspectorReadout);
+}
+
 function toggleSimulation() {
   isSimulating = !isSimulating;
   const btn = document.getElementById('simBtn'), serial = document.getElementById('serialMonitor');
   if (isSimulating) {
+    clearSimulatedDigitalPinVoltages();
     btn.classList.add('active'); btn.textContent = '⏹ หยุดจำลอง';
     serial.innerHTML = '<span style="color:#10b981;">▶ เริ่มรันโค้ดจำลอง...</span><br>';
     startCodeExecution();
@@ -1286,8 +1578,10 @@ function toggleSimulation() {
     placedParts.forEach(p => setBoardOnboardLed(p, false));
     setLedVisualState(2, false);
     setLedVisualState(13, false);
+    clearSimulatedDigitalPinVoltages();
     serial.innerHTML += '<span style="color:#f87171;">⏹ หยุดการทำงานแล้ว</span><br>';
   }
+  refreshMultimeterReadouts();
 }
 
 function evaluateDigitalReadPin(pinNum) {
@@ -1331,7 +1625,8 @@ function evaluateAnalogReadPin(pinNum) {
   for (let i = 0; i < analogs.length; i++) {
     for (let b = 0; b < boards.length; b++) {
       if (arePartPinsConnected(boards[b].uid, pinName, analogs[i].uid, 'SIG') ||
-          arePartPinsConnected(boards[b].uid, pinName, analogs[i].uid, 'AO')) {
+          arePartPinsConnected(boards[b].uid, pinName, analogs[i].uid, 'AO') ||
+          arePartPinsConnected(boards[b].uid, pinName, analogs[i].uid, 'DO')) {
         return readVal(analogs[i]);
       }
     }
@@ -1396,7 +1691,11 @@ function startCodeExecution() {
 
     const dw = line.match(/digitalWrite\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)/);
     if (dw) {
-      setLedVisualState(resolveVal(dw[1]), resolveVal(dw[2]) === 1);
+      const pinNum = resolveVal(dw[1]);
+      const isHigh = resolveVal(dw[2]) === 1;
+      setSimulatedDigitalPinVoltage(pinNum, isHigh);
+      setLedVisualState(pinNum, isHigh);
+      refreshMultimeterReadouts();
     }
 
     const ar = line.match(/analogRead\s*\(\s*([^)]+)\s*\)/);
@@ -1434,6 +1733,15 @@ function zoomStep(f) {
 function zoomToSelected() { if (selectedPart) { const p = selectedPart.group.position; controls.target.set(p.x, 0.2, p.z); camera.position.set(p.x, 3.6, p.z + 3.6); } }
 function resetCamera(top) { controls.target.set(0, 0, 0); camera.position.set(0, top ? 15 : 10.5, top ? 0.01 : 10.5); }
 function toggleLabels() { showLabels = !showLabels; document.getElementById('labelsLayer').style.display = showLabels ? 'block' : 'none'; document.getElementById('lblToggleBtn').textContent = '🏷️ ป้ายชื่อ: ' + (showLabels ? 'เปิด' : 'ปิด'); }
+function toggleCodePanel() {
+  const isHidden = document.body.classList.toggle('code-panel-hidden');
+  document.getElementById('codePanelToggleBtn').textContent = isHidden ? 'แสดงแถบโค้ด' : 'ซ่อนแถบโค้ด';
+  document.getElementById('codePanelToggleBtn').setAttribute('aria-expanded', String(!isHidden));
+  const edgeToggle = document.getElementById('codePanelEdgeToggle');
+  edgeToggle.setAttribute('aria-expanded', String(!isHidden));
+  edgeToggle.setAttribute('aria-label', isHidden ? 'แสดงแถบโค้ด' : 'ซ่อนแถบโค้ด');
+  window.dispatchEvent(new Event('resize'));
+}
 function takeSnapshot() { renderer.render(scene, camera); const a = document.createElement('a'); a.href = renderer.domElement.toDataURL('image/png'); a.download = 'iot_circuit_3d.png'; a.click(); }
 function exportCircuitJson() {
   const data = { code: document.getElementById('codeEditor').value, parts: placedParts.map(p => ({ uid: p.uid, typeId: p.typeId, pos: { x: p.group.position.x, z: p.group.position.z }, rotY: p.group.rotation.y, scaleX: p.group.scale.x, props: p.props })), wires: wires.map(w => ({ fromUid: w.fromPin.userData.partUid, fromPinId: w.fromPin.userData.pinId, toUid: w.toPin.userData.partUid, toPinId: w.toPin.userData.pinId, color: w.color })) };

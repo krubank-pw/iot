@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="th" data-title-th="บทที่ 05: ขาอินพุต/เอาต์พุต GPIO | สื่อการเรียนการสอน IoT" data-title-en="Chapter 05: Digital Input/Output GPIO | IoT Teaching Materials">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 05: ขาอินพุต/เอาต์พุต GPIO</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔌</text></svg>">
+<script>!function(){var l=localStorage.getItem('lang');if(l==='en')document.documentElement.lang='en'}()</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .lesson-intro { max-width: 1000px; }
+  .objective-list { margin: 0.6rem 0 0 1.35rem; }
+  .objective-list li, .line-notes li { margin: 0.42rem 0; }
+  .lesson-table-wrap { overflow-x: auto; margin: 1rem 0 1.25rem; border-radius: 10px; }
+  .lesson-table { min-width: 700px; }
+  .lesson-table td, .lesson-table th { vertical-align: top; }
+  .code-card { overflow: hidden; border: 1px solid var(--border); border-radius: 14px; margin: 1.25rem 0; background: var(--card); box-shadow: var(--shadow); }
+  .code-card-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .code-card-header strong { color: var(--primary-dark); }
+  .copy-btn { background: #f97316; color: #fff; border: 0; border-radius: 8px; padding: 0.45rem 0.8rem; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .copy-btn:hover { background: #ea580c; }
+  .copy-status { min-height: 1.5rem; padding: 0 1rem; color: var(--secondary); font-size: 0.84rem; }
+  .code-card pre { margin: 0; padding: 1rem 1.15rem; overflow-x: auto; background: #0f172a; color: #e2e8f0; font: 0.88rem/1.65 Consolas, "Courier New", monospace; tab-size: 2; }
+  .code-card code { font: inherit; }
+  .line-notes { margin: 0.5rem 0 1.25rem 1.4rem; }
+  .record-table { min-width: 720px; }
+  .answer-panel { display: none; margin-top: 0.85rem; padding: 1rem 1.2rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
+  .answer-panel ol { margin-left: 1.2rem; }
+  .lab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+  .lab-actions .btn { margin-top: 0.25rem; }
+  .chapter-note { color: var(--text-light); font-size: 0.88rem; }
+  .diagram-wrap { margin: 1.25rem 0; padding: 0.75rem; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; }
+  .diagram-wrap svg { display: block; width: 100%; height: auto; min-width: 700px; margin: 0 auto; }
+  .diagram-caption { margin-top: 0.65rem; color: var(--text-light); font-size: 0.9rem; text-align: center; }
+  @media (max-width: 640px) {
+    .code-card-header { align-items: flex-start; flex-direction: column; }
+    .code-card pre { font-size: 0.78rem; }
+    .lesson-table { font-size: 0.84rem; }
+  }
+</style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main id="main-content" tabindex="-1">
+<div class="page-header">
+  <div class="page-header-inner">
+    <span class="page-header-icon">🔌</span>
+    <div>
+      <h1 class="th-only">บทที่ 05: ขาอินพุต/เอาต์พุต GPIO</h1>
+      <h1 class="en-only">Chapter 05: Digital Input/Output GPIO</h1>
+      <p class="th-only">อ่านสวิตช์ ควบคุม LED เข้าใจ Pull-up/Pull-down และคำนวณตัวต้านทานจำกัดกระแส</p>
+      <p class="en-only">Read switches, control LEDs, understand pull-up/pull-down circuits, and calculate current-limiting resistors.</p>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="section lesson-intro">
+    <div class="card">
+      <p class="th-only">GPIO (General-Purpose Input/Output) คือขาที่ผู้พัฒนากำหนดให้รับหรือส่งสัญญาณดิจิทัลได้ บทนี้เริ่มจากวงจรปุ่มกดและ LED ซึ่งเป็นพื้นฐานของระบบควบคุม ก่อนนำแนวคิดไปใช้กับเซนเซอร์และอุปกรณ์จริง</p>
+      <p class="en-only">General-Purpose Input/Output (GPIO) pins can be configured to read or drive digital signals. This chapter introduces switches and LEDs as the foundation for control systems and later sensor work.</p>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="ch5-objectives">
+    <h2 class="section-title" id="ch5-objectives"><span class="th-only">ส่วนที่ 1: จุดประสงค์การเรียนรู้</span><span class="en-only">Part 1: Learning Objectives</span></h2>
+    <div class="card">
+      <p class="th-only">เมื่อเรียนจบบทนี้ ผู้เรียนสามารถ:</p><p class="en-only">By the end of this chapter, learners can:</p>
+      <ol class="objective-list">
+        <li><span class="th-only">อธิบาย GPIO Input/Output, สถานะ HIGH/LOW และลักษณะ Active HIGH/LOW ได้</span><span class="en-only">Explain GPIO input/output, HIGH/LOW levels, and active-HIGH/LOW behavior.</span></li>
+        <li><span class="th-only">ต่อปุ่มกดด้วย Pull-up หรือ Pull-down เพื่อป้องกันอินพุตลอยได้</span><span class="en-only">Wire a switch with pull-up or pull-down bias to prevent a floating input.</span></li>
+        <li><span class="th-only">เขียนโปรแกรมอ่านปุ่มด้วย <code>digitalRead()</code> และควบคุมเอาต์พุตด้วย <code>digitalWrite()</code> ได้</span><span class="en-only">Read a button with digitalRead and control an output with digitalWrite.</span></li>
+        <li><span class="th-only">คำนวณค่าตัวต้านทาน LED จากแรงดันแหล่งจ่าย แรงดันตกคร่อม LED และกระแสเป้าหมายได้</span><span class="en-only">Calculate an LED series resistor from supply voltage, LED forward voltage, and target current.</span></li>
+        <li><span class="th-only">เลือกขา GPIO ของ ESP32 30-Pin โดยคำนึงถึงขา Input-only, ADC และขาที่สงวนไว้ได้</span><span class="en-only">Choose pins on a 30-pin ESP32 while accounting for input-only, ADC, and reserved pins.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch5-theory">
+    <h2 class="section-title" id="ch5-theory"><span class="th-only">ส่วนที่ 2: บทนำและหลักการทางทฤษฎี</span><span class="en-only">Part 2: Introduction and Theory</span></h2>
+    <div class="card">
+      <h3>5.1 GPIO ในฐานะอินพุตและเอาต์พุต</h3>
+      <p class="th-only">เมื่อกำหนดขาเป็น <code>INPUT</code> หรือ <code>INPUT_PULLUP</code> วงจรภายในจะอ่านแรงดันและแปลงเป็นสถานะดิจิทัลผ่าน <code>digitalRead()</code> ส่วน <code>OUTPUT</code> ใช้ขับระดับแรงดันผ่าน <code>digitalWrite()</code> การอ่าน HIGH/LOW เป็นการเปรียบเทียบแรงดันกับเกณฑ์ลอจิกของชิป ไม่ใช่การวัดแรงดันแบบละเอียด</p>
+      <p class="en-only">An INPUT pin samples voltage as a digital state through <code>digitalRead()</code>; an OUTPUT pin drives a logic level through <code>digitalWrite()</code>. HIGH/LOW is a threshold decision, not a precision voltage measurement.</p>
+      <p class="th-only">GPIO เป็นขาแบบ high-impedance เมื่อใช้เป็นอินพุต หากไม่มีวงจรกำหนดระดับแรงดัน ขาอาจรับสัญญาณรบกวนและอ่านสลับไปมาโดยไม่มีผู้กด เรียกว่าอินพุตลอย (floating input) จึงต้องกำหนดระดับเริ่มต้นด้วยตัวต้านทาน Pull-up หรือ Pull-down</p>
+      <p class="en-only">A high-impedance input without a defined voltage can pick up noise and fluctuate. This floating-input problem is prevented with a pull-up or pull-down resistor.</p>
+
+      <h3>5.2 Pull-up, Pull-down และ Active LOW</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>วงจร / Circuit</th><th>ขณะไม่กด / Idle</th><th>ขณะกด / Pressed</th><th>ข้อสังเกต / Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Pull-up ภายใน + ปุ่มต่อ GND</td><td>HIGH</td><td>LOW</td><td>นิยมใช้ <code>INPUT_PULLUP</code>; สัญญาณ Active LOW</td></tr>
+          <tr><td>Pull-down + ปุ่มต่อ 3V3</td><td>LOW</td><td>HIGH</td><td>ใช้ <code>INPUT_PULLDOWN</code> หากบอร์ดรองรับ</td></tr>
+          <tr><td>ไม่มีตัวกำหนดสถานะ</td><td>ไม่แน่นอน</td><td>ไม่แน่นอน</td><td>เกิด floating input; ไม่ควรต่อใช้งาน</td></tr>
+        </tbody>
+      </table></div>
+      <p class="th-only">ในวงจร Active LOW สถานะที่โปรแกรมมองเห็นขณะกดเป็น LOW แม้ชื่อ “กด” จะสื่อว่ากำลังทำงานอยู่ ดังนั้นให้เขียนเงื่อนไขตามสถานะไฟฟ้าจริง เช่น <code>digitalRead(BUTTON_PIN) == LOW</code> เมื่อใช้ <code>INPUT_PULLUP</code>.</p>
+      <p class="en-only">With an active-LOW input, pressing the button reads LOW. Code should test the actual electrical state, for example <code>digitalRead(BUTTON_PIN) == LOW</code> with <code>INPUT_PULLUP</code>.</p>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 900 330" role="img" aria-labelledby="ch5-pullup-title ch5-pullup-desc">
+          <title id="ch5-pullup-title">วงจรต่อปุ่มกดแบบ Internal Pull-up</title>
+          <desc id="ch5-pullup-desc">GPIO4 ใช้ INPUT_PULLUP เพื่อเชื่อมภายในกับ 3V3 เมื่อปล่อยปุ่มอ่าน HIGH และเมื่อกดปุ่มจะต่อ GPIO ลง GND ทำให้อ่าน LOW</desc>
+          <rect x="1" y="1" width="898" height="328" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="450" y="34" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">ปุ่มกดแบบ INPUT_PULLUP · Active LOW</text>
+          <rect x="62" y="97" width="230" height="142" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="177" y="132" font-family="sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#1e3a8a">ESP32 DevKit</text>
+          <text x="177" y="168" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#0f172a">GPIO4 · INPUT_PULLUP</text>
+          <text x="177" y="201" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#334155">ลอจิก 3.3 V</text>
+          <path d="M292 160H414" fill="none" stroke="#334155" stroke-width="3"/>
+          <circle cx="414" cy="160" r="6" fill="#334155"/>
+          <path d="M414 160V93" fill="none" stroke="#15803d" stroke-width="3"/>
+          <rect x="379" y="61" width="70" height="32" rx="7" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+          <text x="414" y="82" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#166534">Pull-up*</text>
+          <path d="M414 61V48" fill="none" stroke="#15803d" stroke-width="3"/><text x="414" y="43" font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#166534">3V3</text>
+          <path d="M414 160H541" fill="none" stroke="#334155" stroke-width="3"/>
+          <circle cx="552" cy="160" r="7" fill="#fff" stroke="#334155" stroke-width="3"/>
+          <circle cx="636" cy="160" r="7" fill="#fff" stroke="#334155" stroke-width="3"/>
+          <path d="M558 156L626 119" fill="none" stroke="#c2410c" stroke-width="4"/>
+          <path d="M636 160H718V212" fill="none" stroke="#334155" stroke-width="3"/>
+          <path d="M718 212V246" fill="none" stroke="#334155" stroke-width="3"/>
+          <path d="M700 246H736M706 254H730M712 262H724" fill="none" stroke="#334155" stroke-width="3"/>
+          <text x="594" y="201" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#334155">ปุ่มกด</text>
+          <text x="718" y="285" font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#334155">GND</text>
+          <rect x="113" y="258" width="675" height="44" rx="10" fill="#fff7ed" stroke="#c2410c"/>
+          <text x="450" y="277" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#7c2d12">ปล่อยปุ่ม: HIGH · กดปุ่ม: LOW</text>
+          <text x="450" y="295" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#7c2d12">* ตัวต้านทาน Pull-up อยู่ภายในชิปเมื่อกำหนด INPUT_PULLUP; GPIO4 ต่อกับปุ่มและ GND</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 5.1 ผังวงจรต่อสวิตช์ปุ่มกดแบบ Internal Pull-up โดยไม่ต้องเพิ่มตัวต้านทาน Pull-up ภายนอก</figcaption>
+      </figure>
+
+      <h3>5.3 LED และการคำนวณตัวต้านทาน</h3>
+      <p class="th-only">LED เป็นไดโอดที่เปล่งแสงเมื่อไบอัสตรง กระแสต้องไหลจาก Anode ไป Cathode และต้องจำกัดด้วยตัวต้านทานอนุกรมเพื่อป้องกัน LED และ GPIO เสียหาย กฎของโอห์มให้ค่าประมาณดังนี้ โดย <em>V<sub>GPIO</sub></em> คือแรงดันเอาต์พุต, <em>V<sub>F</sub></em> คือแรงดันตกคร่อม LED และ <em>I</em> คือกระแสที่ต้องการ</p>
+      <p class="en-only">An LED conducts from anode to cathode and needs a series resistor. Ohm’s law estimates the resistor using GPIO voltage, LED forward voltage, and target current.</p>
+      <div class="formula-box">
+        <div class="formula">R = (V<sub>GPIO</sub> − V<sub>F</sub>) / I</div>
+        <p>ตัวอย่าง: ESP32 3.3 V, LED แดง V<sub>F</sub> ≈ 2.0 V, ตั้งเป้า I = 5 mA → R ≈ (3.3 − 2.0) / 0.005 = 260 Ω เลือกค่ามาตรฐาน 270 Ω หรือ 330 Ω</p>
+        <p class="chapter-note">Example: at 3.3 V with a red LED (about 2.0 V) and 5 mA target current, R ≈ 260 Ω; choose a standard 270 Ω or 330 Ω resistor.</p>
+      </div>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 900 300" role="img" aria-labelledby="ch5-led-title ch5-led-desc">
+          <title id="ch5-led-title">วงจร LED ต่อจาก GPIO ผ่านตัวต้านทาน 220 โอห์มลงกราวด์</title>
+          <desc id="ch5-led-desc">GPIO23 ต่ออนุกรมกับตัวต้านทาน 220 โอห์มและ LED โดย Anode หันเข้าหาตัวต้านทาน และ Cathode ต่อ GND</desc>
+          <rect x="1" y="1" width="898" height="298" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="450" y="35" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">วงจรเอาต์พุต LED แบบ Active HIGH</text>
+          <rect x="48" y="103" width="178" height="92" rx="13" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="137" y="139" font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#1e3a8a">ESP32</text>
+          <text x="137" y="168" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#0f172a">GPIO23</text>
+          <path d="M226 149H325" stroke="#334155" stroke-width="4"/>
+          <rect x="325" y="126" width="142" height="46" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+          <path d="M339 149H353L365 135L383 163L401 135L419 163L437 135L451 149H467" fill="none" stroke="#92400e" stroke-width="3"/>
+          <text x="396" y="111" font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#92400e">220 Ω</text>
+          <path d="M467 149H548" stroke="#334155" stroke-width="4"/>
+          <path d="M548 119L604 149L548 179Z" fill="#fecaca" stroke="#b91c1c" stroke-width="3"/>
+          <path d="M608 116V182" stroke="#b91c1c" stroke-width="5"/>
+          <path d="M608 149H755V214" fill="none" stroke="#334155" stroke-width="4"/>
+          <path d="M737 214H773M743 223H767M749 232H761" fill="none" stroke="#334155" stroke-width="3"/>
+          <text x="569" y="202" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#334155">Anode (+)</text>
+          <text x="675" y="202" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#334155">Cathode (−)</text>
+          <text x="755" y="257" font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#334155">GND</text>
+          <text x="450" y="280" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#334155">GPIO23 → R 220 Ω → Anode LED → Cathode → GND</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 5.2 ผังวงจรต่อ LED ผ่านตัวต้านทานจำกัดกระแส 220 Ω จาก GPIO23 ไป GND</figcaption>
+      </figure>
+      <p class="chapter-note">ตัวอย่าง LED สีแดงที่มี V<sub>F</sub> ประมาณ 2.0 V จะมีกระแสราว 5.9 mA ผ่านตัวต้านทาน 220 Ω; ค่าจริงขึ้นกับ LED และแรงดันเอาต์พุต</p>
+      <div class="warn-box">
+        <strong class="th-only">ข้อห้ามและความปลอดภัย</strong><strong class="en-only">Electrical safety</strong>
+        <ul class="content-list">
+          <li>ESP32 GPIO เป็นลอจิก 3.3 V และไม่ทน 5 V; ห้ามต่อสัญญาณ 5 V เข้าขาโดยตรง</li>
+          <li>อย่าต่อ LED เข้าขา GPIO โดยไม่มีตัวต้านทาน ยกเว้นโมดูลที่ระบุว่ามีตัวต้านทานจำกัดกระแสในตัว</li>
+          <li>ห้ามลัดวงจร 3V3 กับ GND และอย่าให้ GPIO รับกระแสโหลดสูงโดยตรง</li>
+          <li>เมื่อต่อวงจรจริง ให้ถอด USB ก่อนเปลี่ยนสาย และตรวจขั้ว LED/ไฟเลี้ยงก่อนจ่ายไฟ</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch5-pinout">
+    <h2 class="section-title" id="ch5-pinout"><span class="th-only">ส่วนที่ 3: ตารางสรุปข้อมูลและขาเชื่อมต่อ (Pinout)</span><span class="en-only">Part 3: ESP32 Specifications and Pinout</span></h2>
+    <div class="card">
+      <h3>5.4 คุณสมบัติที่เกี่ยวข้องกับงาน GPIO</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>คุณสมบัติ</th><th>ข้อมูล / Data</th><th>ผลต่อการออกแบบ</th></tr></thead>
+        <tbody>
+          <tr><td>แรงดันลอจิก</td><td>3.3 V; ไม่ทน 5 V</td><td>ใช้ level shifter กับอุปกรณ์สัญญาณ 5 V</td></tr>
+          <tr><td>GPIO34–39</td><td>Input-only; ไม่มี internal pull-up/down</td><td>ใช้รับสัญญาณเท่านั้น และต้องจัด bias ภายนอกเมื่อจำเป็น</td></tr>
+          <tr><td>GPIO32–39</td><td>กลุ่ม ADC1 ของ ESP32 รุ่นดั้งเดิม</td><td>มักเลือก ADC1 เมื่อใช้ Wi-Fi ร่วมด้วย</td></tr>
+          <tr><td>GPIO25/26</td><td>รองรับ DAC ใน ESP32 รุ่นดั้งเดิม</td><td>เป็น GPIO/PWM ได้ด้วย แต่ DAC เป็นอีกหน้าที่หนึ่ง</td></tr>
+          <tr><td>GPIO6–11</td><td>เชื่อมต่อหน่วยความจำ Flash ภายใน</td><td>หลีกเลี่ยงการนำมาใช้</td></tr>
+          <tr><td>GPIO0/2/5/12/15</td><td>เกี่ยวข้องกับสถานะ boot-strapping</td><td>วงจรภายนอกอาจรบกวนการบูต; ระวังการดึงระดับตอนเปิดเครื่อง</td></tr>
+          <tr><td>GPIO1/3</td><td>TX0/RX0 ของ USB Serial โดยทั่วไป</td><td>หลีกเลี่ยงใช้ซ้ำหากต้องอัปโหลด/ดู Serial Monitor</td></tr>
+        </tbody>
+      </table></div>
+      <h3>5.5 ตาราง Pinout อ้างอิงบอร์ด ESP32 DevKit V1 แบบ 30-Pin</h3>
+      <p class="th-only">ตารางเรียงตามป้ายขาที่ใช้ในบอร์ดทดลอง 3D; บอร์ดผู้ผลิตอื่นอาจจัดตำแหน่งต่างกัน ให้ยึดหมายเลข GPIO บนบอร์ดจริง</p>
+      <p class="en-only">This table follows the labels used by the 3D lab board. Other vendors may arrange pins differently; follow the GPIO numbers printed on your board.</p>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>ฝั่งที่ 1 / Side 1</th><th>หน้าที่และข้อจำกัด / Role</th><th>ฝั่งที่ 2 / Side 2</th><th>หน้าที่และข้อจำกัด / Role</th></tr></thead>
+        <tbody>
+          <tr><td>3V3</td><td>แหล่งจ่าย 3.3 V</td><td>VIN</td><td>ไฟเข้า/5 V ตามรุ่นบอร์ด</td></tr>
+          <tr><td>GND</td><td>กราวด์ร่วม</td><td>GND</td><td>กราวด์ร่วม</td></tr>
+          <tr><td>D15</td><td>GPIO15; strapping pin</td><td>D13</td><td>GPIO13; digital/PWM</td></tr>
+          <tr><td>D2 (LED)</td><td>GPIO2; LED บนบอร์ดหลายรุ่น; strapping</td><td>D12</td><td>GPIO12; strapping pin</td></tr>
+          <tr><td>D4</td><td>GPIO4; ใช้อ่านปุ่มตัวอย่างได้</td><td>D14</td><td>GPIO14; digital/PWM</td></tr>
+          <tr><td>RX2</td><td>GPIO16; UART2 RX</td><td>D27</td><td>GPIO27; digital/ADC2</td></tr>
+          <tr><td>TX2</td><td>GPIO17; UART2 TX</td><td>D26</td><td>GPIO26; DAC2/ADC2</td></tr>
+          <tr><td>D5</td><td>GPIO5; strapping pin</td><td>D25</td><td>GPIO25; DAC1/ADC2</td></tr>
+          <tr><td>D18</td><td>GPIO18; SPI SCK โดยทั่วไป</td><td>D33</td><td>GPIO33; ADC1/input/output</td></tr>
+          <tr><td>D19</td><td>GPIO19; SPI MISO โดยทั่วไป</td><td>D32</td><td>GPIO32; ADC1/input/output</td></tr>
+          <tr><td>D21</td><td>GPIO21; I²C SDA โดยทั่วไป</td><td>D35</td><td>GPIO35; ADC1, input-only/no internal pull</td></tr>
+          <tr><td>RX0</td><td>GPIO3; UART0 RX / USB serial</td><td>D34</td><td>GPIO34; ADC1, input-only/no internal pull</td></tr>
+          <tr><td>TX0</td><td>GPIO1; UART0 TX / USB serial</td><td>VN</td><td>GPIO39; ADC1, input-only</td></tr>
+          <tr><td>D22</td><td>GPIO22; I²C SCL โดยทั่วไป</td><td>VP</td><td>GPIO36; ADC1, input-only</td></tr>
+          <tr><td>D23</td><td>GPIO23; SPI MOSI โดยทั่วไป</td><td>EN</td><td>Enable/Reset ของโมดูล</td></tr>
+        </tbody>
+      </table></div>
+      <div class="info-box">
+        <strong>ขาแนะนำสำหรับใบงาน:</strong> GPIO4 เป็นอินพุตปุ่มกด, GPIO2 เป็น LED บนบอร์ดหลายรุ่น, GPIO23 เป็นเอาต์พุตทั่วไป หากใช้บอร์ดต่างรุ่นให้ตรวจผังขาและสถานะ LED ก่อนทดลอง
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch5-examples">
+    <h2 class="section-title" id="ch5-examples"><span class="th-only">ส่วนที่ 4: ตัวอย่างการเขียนโปรแกรม (Arduino IDE)</span><span class="en-only">Part 4: Arduino IDE Programming Examples</span></h2>
+    <div class="card">
+      <h3>ตัวอย่างที่ 1: อ่านปุ่มกดด้วย INPUT_PULLUP</h3>
+      <p class="th-only">ต่อปุ่มจาก GPIO4 ลง GND แล้วเปิด Pull-up ภายใน เมื่อปล่อยปุ่มจะอ่าน HIGH และเมื่อกดจะอ่าน LOW โค้ดรายงานเฉพาะตอนสถานะเปลี่ยน ลดข้อความซ้ำใน Serial Monitor</p>
+      <p class="en-only">Connect a button between GPIO4 and GND, then enable the internal pull-up. The input reads HIGH when released and LOW when pressed. The sketch reports only state changes.</p>
+      <div class="code-card">
+        <div class="code-card-header"><strong>ตัวอย่าง 5.1 — Button input / Example 5.1</strong><button class="copy-btn" type="button" onclick="copyCode('ch5-code1', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div>
+        <pre><code id="ch5-code1">#define BUTTON_PIN 4
+int previousState = HIGH;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+}
+
+void loop() {
+  int state = digitalRead(BUTTON_PIN);
+  if (state != previousState) {
+    if (state == LOW) {
+      Serial.println("PRESSED");
+    } else {
+      Serial.println("RELEASED");
+    }
+    previousState = state;
+  }
+  delay(20);
+}</code></pre>
+        <div class="copy-status" aria-live="polite"></div>
+      </div>
+      <h4>อธิบายโค้ดทีละบรรทัด / Line-by-line guide</h4>
+      <ol class="line-notes">
+        <li><code>BUTTON_PIN</code> กำหนดหมายเลข GPIO4 สำหรับสวิตช์</li>
+        <li><code>previousState = HIGH</code> กำหนดสถานะเริ่มต้นขณะปล่อยปุ่ม</li>
+        <li><code>Serial.begin(115200)</code> เริ่ม Serial เพื่อดูข้อความ</li>
+        <li><code>INPUT_PULLUP</code> เปิดตัวต้านทาน pull-up ภายในของขาที่รองรับ</li>
+        <li><code>digitalRead()</code> อ่านระดับจริงจากปุ่ม</li>
+        <li>เปรียบเทียบกับสถานะก่อนหน้าเพื่อพิมพ์เฉพาะเมื่อมีการเปลี่ยน</li>
+        <li>LOW หมายถึงกด และ HIGH หมายถึงปล่อยในวงจรนี้</li>
+        <li><code>delay(20)</code> ลดการอ่านถี่เกินไป แต่ยังไม่ใช่การกรอง bounce ที่สมบูรณ์</li>
+      </ol>
+
+      <h3>ตัวอย่างที่ 2: ควบคุม LED พร้อม Debounce</h3>
+      <p class="th-only">ปุ่มเชิงกลอาจเปลี่ยนสถานะหลายครั้งในช่วงสั้น ๆ ขณะหน้าสัมผัสเด้ง (contact bounce) ตัวอย่างนี้ยอมรับสถานะใหม่เมื่อคงที่อย่างน้อย 30 ms และให้ LED ติดขณะกด</p>
+      <p class="en-only">Mechanical contacts can bounce. This sketch accepts a new state only after it remains stable for 30 ms, and lights the LED while the button is pressed.</p>
+      <div class="code-card">
+        <div class="code-card-header"><strong>ตัวอย่าง 5.2 — Debounced button and LED / Example 5.2</strong><button class="copy-btn" type="button" onclick="copyCode('ch5-code2', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div>
+        <pre><code id="ch5-code2">#define BUTTON_PIN 4
+#define LED_PIN 2
+const unsigned long debounceMs = 30;
+int lastReading = HIGH;
+int stableState = HIGH;
+unsigned long lastChangeTime = 0;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
+}
+
+void loop() {
+  int reading = digitalRead(BUTTON_PIN);
+  if (reading != lastReading) {
+    lastChangeTime = millis();
+  }
+  if (millis() - lastChangeTime &gt;= debounceMs) {
+    if (reading != stableState) {
+      stableState = reading;
+      digitalWrite(LED_PIN, stableState == LOW ? HIGH : LOW);
+      Serial.println(stableState == LOW ? "LED ON" : "LED OFF");
+    }
+  }
+  lastReading = reading;
+}</code></pre>
+        <div class="copy-status" aria-live="polite"></div>
+      </div>
+      <h4>อธิบายโค้ดทีละบรรทัด / Line-by-line guide</h4>
+      <ol class="line-notes">
+        <li>กำหนด GPIO4 เป็นอินพุตปุ่ม และ GPIO2 เป็นเอาต์พุต LED</li>
+        <li><code>debounceMs</code> คือเวลาที่ต้องคงสถานะก่อนยอมรับการเปลี่ยน</li>
+        <li><code>lastReading</code> เก็บค่าดิบรอบก่อน; <code>stableState</code> เก็บค่าที่ผ่าน debounce แล้ว</li>
+        <li>กำหนด INPUT_PULLUP และ OUTPUT ใน <code>setup()</code></li>
+        <li>อ่านค่าดิบจากปุ่มด้วย <code>digitalRead()</code></li>
+        <li>เมื่อค่าดิบเปลี่ยน ให้บันทึกเวลาปัจจุบันด้วย <code>millis()</code></li>
+        <li>ใช้การลบเวลาแบบ unsigned เพื่อตรวจว่าค่าคงที่ครบ 30 ms แล้ว</li>
+        <li>เมื่อสถานะที่เสถียรเปลี่ยน ให้ปรับ LED: กด (LOW) ติด, ปล่อย (HIGH) ดับ</li>
+        <li>บันทึกค่าอ่านล่าสุดไว้เทียบในรอบถัดไป</li>
+      </ol>
+      <div class="warn-box"><strong>หมายเหตุ:</strong> LED บนบอร์ดบางรุ่นเป็น Active LOW ให้สลับระดับ HIGH/LOW ใน <code>digitalWrite()</code> หากผลจริงกลับด้าน</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch5-lab">
+    <h2 class="section-title" id="ch5-lab"><span class="th-only">ส่วนที่ 5: ใบงานฝึกปฏิบัติ (Lab Practice)</span><span class="en-only">Part 5: Laboratory Practice</span></h2>
+    <div class="card">
+      <h3>ใบงาน 5.1: ปุ่มกดควบคุม LED ด้วย Pull-up</h3>
+      <p><strong>วัตถุประสงค์:</strong> ทดลองสถานะอินพุตขณะกด/ปล่อย ตรวจการป้องกันอินพุตลอย และควบคุมเอาต์พุตอย่างปลอดภัย</p>
+      <h4>อุปกรณ์</h4>
+      <ul class="content-list">
+        <li>ESP32 DevKit V1 (30-Pin), สาย USB data และคอมพิวเตอร์ที่มี Arduino IDE</li>
+        <li>ปุ่มกด 4 ขา หรือโมดูลปุ่มกด, breadboard และสาย jumper</li>
+        <li>LED และตัวต้านทาน 220–330 Ω หากใช้ LED แยก; ไม่ต้องเพิ่มตัวต้านทานเมื่อใช้โมดูล LED ที่มีวงจรจำกัดกระแสในตัว</li>
+      </ul>
+      <h4>ขั้นตอนต่อวงจรจริง</h4>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content">ถอด USB ก่อนต่อวงจร วางปุ่มคร่อมร่องกลาง breadboard เพื่อแยกขาคนละฝั่ง</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content">ต่อขาหนึ่งของปุ่มเข้ากับ GPIO4 และอีกขาเข้ากับ GND; ใช้ <code>INPUT_PULLUP</code> จึงไม่ต้องติดตัวต้านทาน pull-up ภายนอกในวงจรปุ่มแบบหน้าสัมผัสธรรมดา</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content">ต่อ LED เอาต์พุตจาก GPIO2 (LED บนบอร์ดหลายรุ่น) หรือใช้ GPIO23 → ตัวต้านทานอนุกรม 220–330 Ω → Anode LED; ต่อ Cathode ไป GND</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content">ตรวจว่ากราวด์ร่วมและไม่มีสายลัดระหว่าง 3V3/GND จากนั้นเสียบ USB และอัปโหลดตัวอย่าง 5.2</div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content">เปิด Serial Monitor ที่ 115200 baud ทดลองกด/ปล่อยหลายครั้ง สังเกตข้อความและ LED; เปลี่ยนค่า debounce เป็น 10, 30 และ 80 ms แล้วเปรียบเทียบ</div></div>
+      </div>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 960 390" role="img" aria-labelledby="ch5-combined-title ch5-combined-desc">
+          <title id="ch5-combined-title">ผังวงจรใบงานควบคุม LED และอ่านค่าสวิตช์ร่วมกัน</title>
+          <desc id="ch5-combined-desc">GPIO4 อ่านปุ่มกดต่อ GND ด้วย INPUT_PULLUP ส่วน GPIO23 ขับ LED ผ่านตัวต้านทาน 220 โอห์มลง GND โดยใช้กราวด์ร่วมกับ ESP32</desc>
+          <rect x="1" y="1" width="958" height="388" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="480" y="35" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">ใบงาน: อ่านปุ่ม GPIO4 และควบคุม LED ที่ GPIO23</text>
+          <rect x="48" y="112" width="220" height="148" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="158" y="148" font-family="sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#1e3a8a">ESP32 DevKit</text>
+          <text x="158" y="185" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#0f172a">GPIO4 · Input</text>
+          <text x="158" y="218" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#0f172a">GPIO23 · Output</text>
+          <path d="M268 174H360V122H484" fill="none" stroke="#0369a1" stroke-width="3"/>
+          <rect x="378" y="82" width="118" height="40" rx="7" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="437" y="107" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#1e3a8a">ปุ่มกด → GND</text>
+          <path d="M484 122V151M484 174V220" fill="none" stroke="#0369a1" stroke-width="3"/>
+          <circle cx="484" cy="158" r="5" fill="#fff" stroke="#0369a1" stroke-width="3"/><circle cx="484" cy="168" r="5" fill="#fff" stroke="#0369a1" stroke-width="3"/>
+          <path d="M488 158L516 140" stroke="#c2410c" stroke-width="3"/>
+          <text x="430" y="141" font-family="sans-serif" font-size="11" fill="#334155">INPUT_PULLUP</text>
+          <path d="M268 218H350V290H500" fill="none" stroke="#c2410c" stroke-width="3"/>
+          <rect x="500" y="268" width="94" height="44" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+          <path d="M509 290H519L529 278L541 302L553 278L565 302L575 278L585 290H594" fill="none" stroke="#92400e" stroke-width="2.5"/>
+          <text x="547" y="259" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#92400e">220 Ω</text>
+          <path d="M594 290H644" stroke="#c2410c" stroke-width="3"/>
+          <path d="M644 268L685 290L644 312Z" fill="#fecaca" stroke="#b91c1c" stroke-width="2.5"/>
+          <path d="M689 266V314M689 290H779V326" fill="none" stroke="#334155" stroke-width="3"/>
+          <path d="M760 326H798M767 335H791M774 344H784" fill="none" stroke="#334155" stroke-width="3"/>
+          <path d="M484 220V326H779" fill="none" stroke="#475569" stroke-width="2.5" stroke-dasharray="7 5"/>
+          <text x="484" y="205" font-family="sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#075985">GPIO4</text>
+          <text x="779" y="370" font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#334155">GND ร่วม</text>
+          <text x="675" y="248" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#334155">LED</text>
+          <text x="480" y="372" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#334155">กดปุ่มอ่าน LOW · ปล่อยอ่าน HIGH · ห้ามต่อ LED โดยไม่มีตัวต้านทาน</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 5.3 ผังวงจรรวมสำหรับใบงาน: ปุ่มกดแบบ INPUT_PULLUP ที่ GPIO4 และ LED ที่ GPIO23</figcaption>
+      </figure>
+      <h4>การทดลองในห้อง Lab 3D</h4>
+      <div class="info-box lab-actions">
+        <span class="th-only">เพิ่ม ESP32, โมดูลปุ่มกด และ LED ในห้องทดลอง: ต่อ D4 ของ ESP32 ไป SIG ของปุ่ม, 3V3 ไป VCC, GND ไป GND; ใช้ LED บนบอร์ด D2 หรือเพิ่มโมดูล LED แล้วต่อ ANODE กับ D2 และ CATHODE กับ GND วางโค้ดตัวอย่าง 5.2 ใน Code Editor แล้วกดรันเพื่อเปลี่ยนสถานะปุ่มในแผงอุปกรณ์</span>
+        <span class="en-only">In the 3D lab, add an ESP32, push-button module, and LED. Connect D4 to button SIG, 3V3 to VCC, and GND to GND. Use onboard D2 or wire LED ANODE to D2 and CATHODE to GND; paste Example 5.2 and run.</span>
+        <a class="btn" href="lab-3d.html">🧪 <span class="th-only">เปิดห้องทดลอง 3D</span><span class="en-only">Open 3D Lab</span></a>
+      </div>
+      <p class="chapter-note">โมดูลปุ่มใน Lab 3D มีขา VCC, SIG และ GND; การเชื่อมต่อ D4→SIG คือเส้นทางสัญญาณที่ตัวจำลองใช้ตรวจสถานะปุ่ม</p>
+      <h4>ตารางบันทึกผลการทดลอง</h4>
+      <div class="lesson-table-wrap"><table class="record-table">
+        <thead><tr><th>สถานะปุ่ม</th><th>ค่าที่อ่าน (INPUT_PULLUP)</th><th>LED ที่คาดหมาย</th><th>ผลจริง / หมายเหตุ</th></tr></thead>
+        <tbody>
+          <tr><td>ปล่อยปุ่ม</td><td>HIGH</td><td>ดับ</td><td>________________________________</td></tr>
+          <tr><td>กดปุ่ม</td><td>LOW</td><td>ติด</td><td>________________________________</td></tr>
+          <tr><td>กดถี่หลายครั้ง</td><td>เปลี่ยนตามการกด โดยไม่เกิดสัญญาณรบกวนซ้ำ</td><td>ตอบสนองตามปุ่ม</td><td>________________________________</td></tr>
+          <tr><td>ค่า debounce ______ ms</td><td>เวลาหน่วงที่ใช้</td><td>ความรู้สึกตอบสนอง</td><td>________________________________</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch5-review">
+    <h2 class="section-title" id="ch5-review"><span class="th-only">ส่วนที่ 6: สรุปสาระสำคัญและคำถามทบทวน</span><span class="en-only">Part 6: Summary and Review Questions</span></h2>
+    <div class="card">
+      <h3>สรุปสาระสำคัญ / Key points</h3>
+      <ul class="content-list">
+        <li>ใช้ <code>pinMode()</code> กำหนดหน้าที่ GPIO; อ่านอินพุตด้วย <code>digitalRead()</code> และส่งเอาต์พุตด้วย <code>digitalWrite()</code></li>
+        <li>อินพุตต้องมีระดับที่กำหนดแน่นอน; Pull-up และ Pull-down ป้องกันขาลอย</li>
+        <li>วงจร <code>INPUT_PULLUP</code> ต่อสวิตช์ลง GND ทำให้ปล่อย = HIGH และกด = LOW</li>
+        <li>LED ต้องมีตัวต้านทานอนุกรม โดยประมาณจาก <code>R = (VGPIO − VF) / I</code></li>
+        <li>GPIO ESP32 เป็น 3.3 V; GPIO34–39 เป็น input-only และไม่มี internal pull-up/down</li>
+        <li>ปุ่มจริงอาจเกิด contact bounce; ใช้ debounce ก่อนนำไปควบคุมงานสำคัญ</li>
+      </ul>
+      <h3>คำถามทบทวน / Review questions</h3>
+      <ol class="objective-list">
+        <li>เหตุใดอินพุตที่ไม่ต่อ Pull-up/Pull-down จึงอาจอ่านค่าไม่แน่นอน?</li>
+        <li>เมื่อใช้ <code>INPUT_PULLUP</code> ปุ่มต่อระหว่าง GPIO กับ GND ขณะกดอ่านค่าใด เพราะเหตุใด?</li>
+        <li>คำนวณตัวต้านทานสำหรับ LED แดง V<sub>F</sub> = 2.0 V ที่ GPIO 3.3 V และกระแสเป้าหมาย 5 mA พร้อมเลือกค่ามาตรฐาน</li>
+        <li>GPIO34 สามารถใช้เป็นเอาต์พุตหรือเปิด internal pull-up ได้หรือไม่?</li>
+        <li>Debounce ช่วยแก้ปัญหาใดในวงจรปุ่มกด?</li>
+      </ol>
+      <button class="btn btn-green" type="button" aria-expanded="false" aria-controls="ch5-answers" onclick="toggleAnswers('ch5-answers', this)"><span class="th-only">ดูแนวคำตอบ</span><span class="en-only">Show suggested answers</span></button>
+      <div class="answer-panel" id="ch5-answers">
+        <ol>
+          <li><span class="th-only">ขา high-impedance ไม่มีระดับแรงดันอ้างอิง จึงรับสัญญาณรบกวนและเปลี่ยน HIGH/LOW ได้</span><span class="en-only">A high-impedance input without a bias can pick up noise and fluctuate.</span></li>
+          <li><span class="th-only">อ่าน LOW เพราะปุ่มเชื่อม GPIO ลงกราวด์; Pull-up ทำให้สถานะปกติเป็น HIGH</span><span class="en-only">It reads LOW because the pressed switch connects the pin to ground; the pull-up sets idle HIGH.</span></li>
+          <li><span class="th-only">R = (3.3 − 2.0) / 0.005 = 260 Ω เลือกค่ามาตรฐาน 270 Ω หรือ 330 Ω</span><span class="en-only">R ≈ 260 Ω; choose a standard 270 Ω or 330 Ω resistor.</span></li>
+          <li><span class="th-only">ไม่ได้ GPIO34 เป็นอินพุตเท่านั้นและไม่มี internal pull-up/down</span><span class="en-only">No. GPIO34 is input-only and has no internal pull-up/down.</span></li>
+          <li><span class="th-only">ลดผลจากหน้าสัมผัสเด้งที่ทำให้สัญญาณเปลี่ยนหลายครั้งขณะกดหรือปล่อยหนึ่งครั้ง</span><span class="en-only">It filters rapid contact transitions so one press is not interpreted as multiple presses.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-nav">
+    <a href="ch04-upload-serial.html">← <span class="th-only">บทที่ 04: การทดสอบและอัปโหลดโปรแกรม</span><span class="en-only">Chapter 04: Testing &amp; Uploading Code</span></a>
+    <a href="ch06-adc-dac.html" class="next"><span class="th-only">บทที่ 06: การเชื่อมต่อ ADC และ DAC</span><span class="en-only">Chapter 06: ADC &amp; DAC Interfacing</span> →</a>
+  </div>
+</div>
+</main>
+<footer><strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong><strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong></footer>
+<script>
+const CURRENT_PAGE = 'ch05';
+
+function toggleAnswers(panelId, button) {
+  const panel = document.getElementById(panelId);
+  const isOpen = button.getAttribute('aria-expanded') === 'true';
+  panel.style.display = isOpen ? 'none' : 'block';
+  button.setAttribute('aria-expanded', String(!isOpen));
+}
+
+function copyCode(codeId, button) {
+  const code = document.getElementById(codeId).textContent;
+  const status = button.closest('.code-card').querySelector('.copy-status');
+  const report = copied => {
+    status.textContent = copied ? 'คัดลอกโค้ดแล้ว / Code copied.' : 'คัดลอกไม่สำเร็จ กรุณาเลือกและคัดลอกด้วยตนเอง / Copy failed; please copy manually.';
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(code).then(() => report(true)).catch(() => report(fallbackCopy(code)));
+  } else {
+    report(fallbackCopy(code));
+  }
+}
+
+function fallbackCopy(text) {
+  const temporary = document.createElement('textarea');
+  temporary.value = text;
+  temporary.setAttribute('readonly', '');
+  temporary.style.position = 'fixed';
+  temporary.style.opacity = '0';
+  document.body.appendChild(temporary);
+  temporary.select();
+  let copied = false;
+  try { copied = document.execCommand('copy'); } finally { temporary.remove(); }
+  return copied;
+}
+</script>
+<script src="js/nav.js"></script>
+</body>
+</html>

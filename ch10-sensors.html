@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="th" data-title-th="บทที่ 10: เซนเซอร์และการใช้งาน | สื่อการเรียนการสอน IoT" data-title-en="Chapter 10: Sensors & Applications | IoT Teaching Materials">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 10: เซนเซอร์และการใช้งาน</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌡️</text></svg>">
+<script>!function(){var l=localStorage.getItem('lang');if(l==='en')document.documentElement.lang='en'}()</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .lesson-intro { max-width: 1000px; }
+  .objective-list { margin: 0.6rem 0 0 1.35rem; }
+  .objective-list li, .line-notes li { margin: 0.42rem 0; }
+  .lesson-table-wrap { overflow-x: auto; margin: 1rem 0 1.25rem; border-radius: 10px; }
+  .lesson-table { min-width: 700px; }
+  .lesson-table td, .lesson-table th { vertical-align: top; }
+  .code-card { overflow: hidden; border: 1px solid var(--border); border-radius: 14px; margin: 1.25rem 0; background: var(--card); box-shadow: var(--shadow); }
+  .code-card-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .code-card-header strong { color: var(--primary-dark); }
+  .copy-btn { background: #c2410c; color: #fff; border: 0; border-radius: 8px; padding: 0.45rem 0.8rem; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .copy-btn:hover { background: #9a3412; }
+  .copy-status { min-height: 1.5rem; padding: 0 1rem; color: #047857; font-size: 0.84rem; }
+  .code-card pre { margin: 0; padding: 1rem 1.15rem; overflow-x: auto; background: #0f172a; color: #e2e8f0; font: 0.88rem/1.65 Consolas, "Courier New", monospace; tab-size: 2; }
+  .code-card code { font: inherit; }
+  .line-notes { margin: 0.5rem 0 1.25rem 1.4rem; }
+  .record-table { min-width: 720px; }
+  .answer-panel { display: none; margin-top: 0.85rem; padding: 1rem 1.2rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
+  .answer-panel ol { margin-left: 1.2rem; }
+  .lab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+  .lab-actions .btn { margin-top: 0.25rem; }
+  .chapter-note { color: var(--text-light); font-size: 0.88rem; }
+  .diagram-wrap { margin: 1.2rem 0; padding: 1rem; overflow-x: auto; text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+  .diagram-wrap svg { display: block; width: 100%; height: auto; max-width: 1000px; margin: 0 auto; }
+  .diagram-caption { margin-top: 0.7rem; color: var(--text-light); font-size: 0.9rem; }
+  .btn.btn-green { background: linear-gradient(135deg, #047857, #065f46); color: #fff; }
+  .btn.btn-green:hover { background: linear-gradient(135deg, #065f46, #064e3b); }
+  [data-theme="dark"] .copy-status { color: #6ee7b7; }
+  [data-theme="dark"] .code-card-header strong { color: #93c5fd; }
+  @media (max-width: 640px) {
+    .code-card-header { align-items: flex-start; flex-direction: column; }
+    .code-card pre { font-size: 0.78rem; }
+    .lesson-table { font-size: 0.84rem; }
+    .diagram-wrap { padding: 0.5rem; }
+    .diagram-wrap svg { min-width: 760px; }
+  }
+</style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main id="main-content" tabindex="-1">
+<div class="page-header">
+  <div class="page-header-inner">
+    <span class="page-header-icon">🌡️</span>
+    <div>
+      <h1 class="th-only">บทที่ 10: เซนเซอร์และการใช้งาน</h1>
+      <h1 class="en-only">Chapter 10: Sensors &amp; Applications</h1>
+      <p class="th-only">อ่านสภาพแวดล้อมด้วย DHT, LDR, Ultrasonic และ PIR พร้อมส่งข้อมูลผ่าน Wi-Fi/MQTT</p>
+      <p class="en-only">Measure the environment with DHT, LDR, ultrasonic and PIR sensors; publish readings over Wi-Fi/MQTT.</p>
+    </div>
+  </div>
+</div>
+<div class="container">
+  <div class="section lesson-intro"><div class="card">
+    <p>เซนเซอร์ทำหน้าที่แปลงสิ่งที่เกิดขึ้นในโลกจริง เช่น อุณหภูมิ ความชื้น แสง ระยะทาง หรือการเคลื่อนไหว ให้เป็นสัญญาณที่ไมโครคอนโทรลเลอร์อ่านและนำไปตัดสินใจได้ บทนี้เริ่มจากการจำแนกสัญญาณและเลือกวงจรอินพุตที่ปลอดภัย จากนั้นฝึกอ่านค่า DHT และ LDR/Ultrasonic บน ESP32 และส่งข้อมูลตรวจวัดไปยัง MQTT broker ผ่านเครือข่าย Wi-Fi 2.4 GHz</p>
+  </div></div>
+
+  <section class="section" aria-labelledby="ch10-objectives">
+    <h2 class="section-title" id="ch10-objectives"><span class="th-only">ส่วนที่ 1: จุดประสงค์การเรียนรู้</span><span class="en-only">Part 1: Learning Objectives</span></h2>
+    <div class="card"><p>เมื่อเรียนจบบทนี้ ผู้เรียนสามารถ:</p>
+      <ol class="objective-list">
+        <li>จำแนกเซนเซอร์แบบแอนะล็อก ดิจิทัล และบัสข้อมูล พร้อมยกตัวอย่าง DHT, LDR, HC-SR04, PIR, Touch และ Hall effect ได้</li>
+        <li>ต่อเซนเซอร์กับ ESP32 DevKit V1 รุ่น 30-Pin โดยเลือกขา ADC/GPIO และแรงดันที่ปลอดภัยได้</li>
+        <li>อ่านอุณหภูมิ/ความชื้นจาก DHT11 และอ่านค่าแสงจากวงจรแบ่งแรงดัน LDR ด้วย Arduino IDE ได้</li>
+        <li>อธิบายการวัดระยะด้วยเวลาสะท้อนของ HC-SR04 และข้อจำกัดระดับแรงดันขา ECHO ได้</li>
+        <li>ส่งข้อมูลเซนเซอร์ไปยัง MQTT broker บนเครือข่าย 2.4 GHz และวางแนวทางเก็บข้อมูลรับรองอย่างปลอดภัยได้</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch10-theory">
+    <h2 class="section-title" id="ch10-theory"><span class="th-only">ส่วนที่ 2: บทนำและหลักการทางทฤษฎี</span><span class="en-only">Part 2: Introduction and Theory</span></h2>
+    <div class="card">
+      <h3>10.1 จากปริมาณทางกายภาพสู่ข้อมูล</h3>
+      <p>เซนเซอร์ตรวจจับปริมาณทางกายภาพ (measurand) แล้วสร้างสัญญาณไฟฟ้า สัญญาณนั้นอาจเป็นแรงดันต่อเนื่อง (แอนะล็อก), สถานะ HIGH/LOW (ดิจิทัล) หรือข้อมูลที่เข้ารหัสบนบัส เช่น I²C/1-Wire ขั้นตอนการใช้งานที่เป็นระบบคือ (1) ระบุค่าที่ต้องการวัดและช่วงใช้งาน (2) ตรวจเอกสารรุ่นจริงและแรงดันไฟเลี้ยง (3) เลือกอินเทอร์เฟซ/ขา ESP32 (4) อ่านค่าและตรวจสถานะผิดพลาด (5) แปลงหน่วย/กรองสัญญาณ (6) ใช้ค่าตัดสินใจหรือส่งไปแสดงผล/เครือข่าย</p>
+      <h3>10.2 ชนิดเอาต์พุตและการแปลงเป็นค่าที่อ่านได้</h3>
+      <ul class="content-list">
+        <li><strong>แอนะล็อก:</strong> เช่น LDR ในวงจรแบ่งแรงดัน ส่งแรงดันเข้า ADC แล้วแปลงเป็นเลขดิจิทัล ค่า ADC ขึ้นกับแรงดันอ้างอิง การลดสัญญาณรบกวน และการต่อวงจร ไม่ได้เป็นหน่วย lux โดยอัตโนมัติ</li>
+        <li><strong>ดิจิทัล:</strong> PIR หรือ Touch ให้สถานะ/พัลส์ GPIO อ่านด้วย <code>digitalRead()</code> หรือ interrupt; ต้องรู้ active HIGH/LOW และเวลาคงสถานะของโมดูล</li>
+        <li><strong>ข้อมูลดิจิทัลแบบโปรโตคอล:</strong> DHT ส่งบิตตาม timing เฉพาะ ส่วนเซนเซอร์อื่นอาจใช้ I²C/SPI/UART การใช้ไลบรารีต้องตรงกับชิป/รุ่นและต้องตรวจค่าที่อ่านผิดพลาด</li>
+      </ul>
+      <div class="formula-box"><div class="formula">V<sub>ADC</sub> ≈ (raw / 4095) × 3.3 V</div><p>ESP32 Arduino core โดยทั่วไปอ่าน ADC 12 บิตได้ตั้งแต่ 0–4095 เมื่อกำหนดความละเอียด 12 บิต ตัวอย่างคำนวณแรงดันเป็นค่าประมาณเท่านั้น ความเป็นเชิงเส้นและช่วงวัดจริงขึ้นกับ attenuation, บอร์ด และการคาลิเบรต</p></div>
+      <h3>10.3 รู้จักเซนเซอร์ที่พบในงาน IoT</h3>
+      <p><strong>DHT11/DHT22:</strong> วัดอุณหภูมิและความชื้นผ่านสายข้อมูลดิจิทัล DHT22 มีช่วง/ความละเอียดสูงกว่าโดยทั่วไป แต่ทั้งคู่มีอัตราการอ่านจำกัด ให้เว้นช่วงตาม datasheet (ตัวอย่างใช้ 2 วินาที) และตรวจ <code>isnan()</code> ก่อนใช้ค่า</p>
+      <p><strong>LDR:</strong> ความต้านทานเปลี่ยนตามความสว่าง ต้องต่อร่วมกับตัวต้านทานคงที่เป็น voltage divider แล้วอ่านจุดกึ่งกลางด้วย ADC1 (ตัวอย่าง GPIO34 ซึ่งเป็น input-only) การกลับตำแหน่ง LDR กับตัวต้านทานทำให้ทิศทางค่า ADC เปลี่ยน</p>
+      <p><strong>HC-SR04:</strong> ส่งพัลส์ TRIG สั้น ๆ แล้วจับช่วง HIGH ที่ ECHO ซึ่งแทนเวลาเดินทางไป-กลับของคลื่นเสียง ระยะโดยประมาณเป็น <code>เวลาไมโครวินาที × 0.0343 / 2</code> เซนติเมตร ต้องกำหนด timeout เพราะเมื่อไม่มีวัตถุสะท้อนอาจไม่มีขอบสัญญาณที่คาดไว้ โมดูลทั่วไปจ่าย 5 V และ ECHO อาจเป็น 5 V; ใช้ตัวแบ่งแรงดัน/level shifter ก่อน GPIO ESP32</p>
+      <p><strong>PIR, Touch และ Hall effect:</strong> PIR ตรวจการเปลี่ยนแปลงรังสีอินฟราเรดจากวัตถุอุ่น, Touch ใช้การเปลี่ยนแปลงความจุไฟฟ้า (ESP32 มี touch-capable pins บางรุ่น), Hall effect ตรวจสนามแม่เหล็ก ส่วนเซนเซอร์ฝุ่น PM2.5 อาจใช้ UART/I²C และต้องพิจารณาการไหลอากาศ/การสอบเทียบ รุ่นและขาแตกต่างกัน จึงห้ามเดา pinout จากรูปร่างภายนอก</p>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 960 340" role="img" aria-labelledby="ch10-arch-title ch10-arch-desc">
+          <title id="ch10-arch-title">สถาปัตยกรรมระบบตรวจวัดและส่งข้อมูล MQTT</title>
+          <desc id="ch10-arch-desc">เซนเซอร์ต่อเข้าขา ESP32 จากนั้น ESP32 ส่งข้อมูลผ่านเราเตอร์ Wi-Fi 2.4 GHz ไปยัง MQTT broker และแอปแดชบอร์ด</desc>
+          <defs><marker id="ch10-arrow-a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L0 6L9 3z" fill="#334155"/></marker></defs>
+          <rect x="1" y="1" width="958" height="338" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <g font-family="sans-serif" text-anchor="middle" fill="#0f172a">
+            <rect x="30" y="100" width="190" height="136" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="125" y="130" font-size="18" font-weight="700">เซนเซอร์</text><text x="125" y="160" font-size="14">DHT / LDR / PIR</text><text x="125" y="184" font-size="14">Ultrasonic</text><text x="125" y="212" font-size="12">วัดค่า → สัญญาณ</text>
+            <rect x="270" y="100" width="190" height="136" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+            <text x="365" y="135" font-size="18" font-weight="700">ESP32 30-Pin</text><text x="365" y="165" font-size="14">ADC / GPIO / Data bus</text><text x="365" y="190" font-size="14">กรอง / ตรวจค่า</text><text x="365" y="215" font-size="13">Wi-Fi 2.4 GHz</text>
+            <rect x="510" y="100" width="190" height="136" rx="14" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+            <text x="605" y="137" font-size="18" font-weight="700">เราเตอร์</text><text x="605" y="167" font-size="14">Wi-Fi 2.4 GHz</text><text x="605" y="194" font-size="13">เครือข่าย LAN</text>
+            <rect x="750" y="58" width="180" height="94" rx="14" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+            <text x="840" y="91" font-size="17" font-weight="700">MQTT broker</text><text x="840" y="118" font-size="13">topic: iot/sensor/#</text><text x="840" y="139" font-size="12">LAN / Cloud server</text>
+            <rect x="750" y="184" width="180" height="94" rx="14" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+            <text x="840" y="218" font-size="17" font-weight="700">แอป / Dashboard</text><text x="840" y="245" font-size="13">subscribe → แสดงผล</text><text x="840" y="265" font-size="12">ผู้ใช้เฝ้าดูข้อมูล</text>
+          </g>
+          <g fill="none" stroke="#334155" stroke-width="3" marker-end="url(#ch10-arrow-a)">
+            <path d="M220 168H268"/><path d="M460 168H508"/><path d="M700 142L748 112"/><path d="M700 192L748 226"/><path d="M840 154V182"/>
+          </g>
+          <g font-family="sans-serif" font-size="12" font-weight="700" fill="#334155"><text x="230" y="157">GPIO</text><text x="468" y="157">publish</text><text x="705" y="117">MQTT</text><text x="704" y="222">LAN/WAN</text><text x="853" y="173">subscribe</text></g>
+          <text x="30" y="315" font-family="sans-serif" font-size="13" fill="#334155">ทิศทางข้อมูล: สิ่งแวดล้อม → เซนเซอร์ → ESP32 → เราเตอร์ → broker → แอปผู้ใช้</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 10.1 สถาปัตยกรรมอ่านเซนเซอร์และเผยแพร่ค่าด้วย MQTT ผ่านเราเตอร์ Wi-Fi 2.4 GHz</figcaption>
+      </figure>
+      <div class="warn-box"><strong>เครือข่ายและข้อมูลลับ:</strong> ESP32 รุ่นในบทนี้รองรับ Wi-Fi 2.4 GHz ไม่รองรับการเชื่อมต่อกับ SSID ที่มีเฉพาะ 5 GHz ตรวจย่านความถี่/การตั้งค่า WPA ของเราเตอร์ก่อน ตัวอย่างโค้ดต้องแทนค่าด้วย <code>YOUR_WIFI_SSID</code>, <code>YOUR_WIFI_PASSWORD</code>, <code>YOUR_MQTT_BROKER</code>, <code>YOUR_MQTT_USERNAME</code> และ <code>YOUR_MQTT_PASSWORD</code> เท่านั้น ห้ามใส่ข้อมูลจริงในไฟล์ตัวอย่างหรืออัปโหลด Token/รหัสผ่านขึ้น GitHub สาธารณะ; ใช้ broker ที่ยืนยันตัวตนและ TLS เมื่อนำไปใช้งานจริง</div>
+      <div class="info-box"><strong>แก้ปัญหาเบื้องต้น:</strong> Wi-Fi ไม่ต่อให้ตรวจ SSID 2.4 GHz, รหัสผ่าน, ระยะสัญญาณ และสิทธิ์ DHCP; ต่อ Wi-Fi ได้แต่ MQTT ไม่ได้ให้ตรวจ hostname/IP และพอร์ตของ broker, firewall, username/password และ TLS; ค่าเซนเซอร์ผิดให้ตรวจ GND ร่วม, ขา/ไฟเลี้ยง, pull-up ของ DHT, ตัวแบ่งแรงดัน ADC และ timeout ของ ultrasonic ก่อนแก้โค้ด</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch10-pinout">
+    <h2 class="section-title" id="ch10-pinout"><span class="th-only">ส่วนที่ 3: ตารางสรุปข้อมูลและขาเชื่อมต่อ (Pinout)</span><span class="en-only">Part 3: ESP32 Specifications and Pinout</span></h2>
+    <div class="card">
+      <h3>10.1 ตารางคุณสมบัติเซนเซอร์และการตั้งค่าที่ควรรู้</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>อุปกรณ์</th><th>สัญญาณ/ไฟเลี้ยงทั่วไป</th><th>การอ่าน/พารามิเตอร์</th><th>ข้อควรระวัง</th></tr></thead>
+        <tbody>
+          <tr><td>DHT11 / DHT22</td><td>VCC, DATA, GND; ตรวจรุ่นว่าใช้ 3V3 ได้</td><td>ข้อมูลอุณหภูมิ °C และ RH%; DHT11 เว้นช่วงอ่านอย่างน้อยราว 1 s, ตัวอย่างตั้ง 2 s</td><td>DATA อาจต้องมี pull-up 4.7–10 kΩ; โมดูลสำเร็จรูปอาจมีแล้ว; ตรวจ NaN</td></tr>
+          <tr><td>LDR + ตัวต้านทาน</td><td>ตัวแบ่งแรงดันจาก 3V3 ลง GND</td><td>ADC 12-bit raw 0–4095; อ่าน GPIO34</td><td>ห้ามป้อนแรงดันเกิน 3.3 V; ค่า ADC ไม่ใช่ lux จนกว่าจะคาลิเบรต</td></tr>
+          <tr><td>HC-SR04</td><td>VCC มัก 5 V, TRIG, ECHO, GND</td><td>พัลส์ TRIG 10 µs; Echo timeout เช่น 30,000 µs</td><td>ECHO 5 V ต้องลดระดับด้วยตัวแบ่ง/level shifter ก่อนเข้า ESP32</td></tr>
+          <tr><td>PIR HC-SR501</td><td>VCC ตามรุ่น, OUT ดิจิทัล, GND</td><td>GPIO input; ปรับ sensitivity/time delay ที่โมดูล</td><td>เวลาวอร์มอัปและ active level แตกต่างกัน; ตรวจคู่มือและแรงดัน OUT</td></tr>
+          <tr><td>Touch / Hall / PM2.5</td><td>GPIO, ADC, I²C หรือ UART ตามโมดูล</td><td>เลือกไลบรารี/baud/address ให้ตรงรุ่น</td><td>ขาและแรงดันไม่เหมือนกันทุกอุปกรณ์; ตรวจ datasheet ก่อนต่อ</td></tr>
+        </tbody>
+      </table></div>
+      <h3>10.2 ESP32 DevKit V1 (30-Pin): ขาที่ใช้ในวงจรและตัวอย่าง</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>ขาบอร์ด</th><th>หน้าที่ในตัวอย่าง</th><th>การต่อภายนอก</th><th>ข้อควรระวัง</th></tr></thead>
+        <tbody>
+          <tr><td>GPIO34 (D34)</td><td>ADC1 input-only</td><td>จุดกึ่งกลางวงจรแบ่งแรงดัน LDR</td><td>ไม่มี internal pull-up/down; ใช้เป็นอินพุตเท่านั้น</td></tr>
+          <tr><td>GPIO4 (D4)</td><td>สัญญาณ DATA DHT</td><td>ต่อ DHT DATA; pull-up ไป 3V3 หากจำเป็น</td><td>ห้ามดึง DATA ขึ้น 5 V; รักษา GND ร่วม</td></tr>
+          <tr><td>GPIO27 (D27)</td><td>HC-SR04 TRIG</td><td>ส่งพัลส์ trigger 3.3 V</td><td>GPIO เป็น 3.3 V logic</td></tr>
+          <tr><td>GPIO26 (D26)</td><td>HC-SR04 ECHO input</td><td>รับ ECHO ผ่านตัวแบ่งแรงดัน</td><td>ตัวอย่างตัวแบ่ง: ECHO→1 kΩ→GPIO26, GPIO26→2 kΩ→GND (ประมาณ 3.3 V จาก 5 V)</td></tr>
+          <tr><td>GPIO25 (D25)</td><td>PIR digital input (ทางเลือก)</td><td>PIR OUT → GPIO25</td><td>ตรวจแรงดัน OUT ก่อน; ห้ามส่งสัญญาณ 5 V เข้า GPIO</td></tr>
+          <tr><td>3V3 / 5V / GND</td><td>ไฟและจุดอ้างอิง</td><td>DHT/LDR ใช้ 3V3; HC-SR04 ใช้ไฟตามรุ่น; รวม GND</td><td>แยกไฟเลี้ยงตามสเปก, ห้ามต่อขา 5V ไป GPIO</td></tr>
+        </tbody>
+      </table></div>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 980 440" role="img" aria-labelledby="ch10-wire-title ch10-wire-desc">
+          <title id="ch10-wire-title">ผังต่อ ESP32 กับ DHT11, LDR และ HC-SR04</title>
+          <desc id="ch10-wire-desc">DHT data ต่อ GPIO4 และไฟ 3V3; จุดแบ่งแรงดัน LDR ต่อ GPIO34; TRIG ultrasonic ต่อ GPIO27; ECHO ผ่านตัวแบ่งแรงดันไป GPIO26; ทุกวงจรใช้กราวด์ร่วม</desc>
+          <rect x="1" y="1" width="978" height="438" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="30" y="36" font-family="sans-serif" font-size="20" font-weight="700" fill="#0f172a">ESP32 DevKit V1 30-Pin — จุดต่อสัญญาณในบทนี้</text>
+          <rect x="34" y="70" width="250" height="320" rx="16" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/>
+          <text x="159" y="103" font-family="sans-serif" font-size="20" text-anchor="middle" font-weight="700" fill="#0f172a">ESP32</text>
+          <g font-family="sans-serif" font-size="14" font-weight="700" fill="#0f172a">
+            <text x="56" y="145">3V3</text><text x="56" y="190">GND</text><text x="56" y="235">GPIO34 / ADC</text><text x="56" y="280">GPIO4 / DATA</text><text x="56" y="325">GPIO27 / TRIG</text><text x="56" y="370">GPIO26 / ECHO</text>
+          </g>
+          <g fill="#fff" stroke="#1d4ed8" stroke-width="2"><circle cx="266" cy="140" r="7"/><circle cx="266" cy="185" r="7"/><circle cx="266" cy="230" r="7"/><circle cx="266" cy="275" r="7"/><circle cx="266" cy="320" r="7"/><circle cx="266" cy="365" r="7"/></g>
+          <g font-family="sans-serif" text-anchor="middle" fill="#0f172a">
+            <rect x="680" y="77" width="250" height="94" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><text x="805" y="108" font-size="17" font-weight="700">DHT11 / DHT22</text><text x="805" y="135" font-size="14">DATA ← GPIO4 · VCC ← 3V3</text><text x="805" y="157" font-size="13">GND ร่วม / pull-up ตามรุ่น</text>
+            <rect x="680" y="197" width="250" height="94" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><text x="805" y="227" font-size="17" font-weight="700">วงจร LDR divider</text><text x="805" y="253" font-size="13">3V3 → LDR → ● → R 10kΩ → GND</text><text x="805" y="277" font-size="13">จุด ● → GPIO34 (ADC)</text>
+            <rect x="680" y="317" width="250" height="94" rx="12" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/><text x="805" y="346" font-size="17" font-weight="700">HC-SR04</text><text x="805" y="370" font-size="13">TRIG ← GPIO27 · VCC ตามรุ่น</text><text x="805" y="393" font-size="12">ECHO → 1kΩ → GPIO26; 2kΩ → GND</text>
+          </g>
+          <g fill="none" stroke-width="3">
+            <path d="M273 140H630V120H678" stroke="#dc2626"/><path d="M273 275H620V145H678" stroke="#16a34a"/>
+            <path d="M273 230H650V267H678" stroke="#2563eb"/><path d="M273 320H635V360H678" stroke="#7c3aed"/>
+            <path d="M273 365H600V390H678" stroke="#ea580c"/><path d="M273 185H650V165H678M650 185V285H678M650 305V405H678" stroke="#334155" stroke-dasharray="6 5"/>
+          </g>
+          <g font-family="sans-serif" font-size="12" font-weight="700" fill="#334155"><text x="455" y="111">3V3</text><text x="480" y="266">ADC raw</text><text x="465" y="352">TRIG</text><text x="455" y="383">ECHO ผ่าน divider</text><text x="585" y="181">GND ร่วม</text></g>
+          <text x="34" y="423" font-family="sans-serif" font-size="12" fill="#334155">ปิดไฟก่อนต่อสาย ตรวจแรงดันด้วย datasheet; ECHO 5 V ห้ามเข้าขา ESP32 โดยตรง</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 10.2 ผังต่ออุปกรณ์จริง: GPIO และแหล่งจ่ายสอดคล้องกับตาราง Pinout; ECHO ลดระดับแรงดันก่อนเข้า GPIO26</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch10-examples">
+    <h2 class="section-title" id="ch10-examples"><span class="th-only">ส่วนที่ 4: ตัวอย่างการเขียนโปรแกรม (Arduino IDE)</span><span class="en-only">Part 4: Arduino IDE Programming Examples</span></h2>
+    <div class="card">
+      <h3>ติดตั้งไลบรารี</h3>
+      <ol class="objective-list">
+        <li>ใน Arduino IDE เปิด <strong>Tools → Manage Libraries…</strong> (IDE 2: ไอคอน Library Manager)</li>
+        <li>ค้นหาและติดตั้ง <strong>DHT sensor library by Adafruit</strong> และยอมรับติดตั้ง dependency <strong>Adafruit Unified Sensor</strong> หากมีหน้าต่างถาม</li>
+        <li>สำหรับตัวอย่าง MQTT ค้นหาและติดตั้ง <strong>PubSubClient by Nick O'Leary</strong> จาก Library Manager</li>
+        <li>เลือกบอร์ด ESP32 Dev Module และพอร์ต COM ให้ถูกต้อง; ไลบรารี <code>WiFi.h</code>, <code>math</code> และ <code>Wire</code> มากับ ESP32 Arduino core</li>
+      </ol>
+      <h3>ตัวอย่าง 10.1: อ่านอุณหภูมิ/ความชื้น DHT11</h3>
+      <p>ต่อ DATA ที่ GPIO4, VCC ที่ 3V3 และ GND ร่วม โค้ดอ่านทุก 2 วินาที ตรวจค่าผิดพลาดและแสดงผลใน Serial Monitor ที่ 115200 baud</p>
+      <div class="code-card"><div class="code-card-header"><strong>ตัวอย่าง 10.1 — DHT11 basic reader</strong><button class="copy-btn" type="button" onclick="copyCode('ch10-code1', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div><pre><code id="ch10-code1">#include &lt;DHT.h&gt; // เรียกไลบรารี DHT
+
+const int DHT_PIN = 4; // กำหนดขา DATA ให้ตรงกับวงจร GPIO4
+#define DHT_TYPE DHT11 // ระบุรุ่นเซนเซอร์ (เปลี่ยนเป็น DHT22 เมื่อใช้รุ่นนั้น)
+DHT dht(DHT_PIN, DHT_TYPE); // สร้างออบเจ็กต์สำหรับอ่านเซนเซอร์
+unsigned long lastRead = 0; // เก็บเวลาอ่านครั้งล่าสุด
+const unsigned long READ_INTERVAL_MS = 2000; // เว้นช่วงอ่าน 2 วินาที
+
+void setup() {
+  Serial.begin(115200); // เปิด Serial Monitor
+  dht.begin(); // เริ่มต้นไลบรารีและเซนเซอร์
+}
+
+void loop() {
+  if (millis() - lastRead &lt; READ_INTERVAL_MS) return; // ยังไม่ถึงเวลาให้อ่านรอบใหม่
+  lastRead = millis(); // บันทึกเวลาเริ่มอ่านรอบนี้
+  const float humidity = dht.readHumidity(); // อ่านความชื้นสัมพัทธ์เป็นเปอร์เซ็นต์
+  const float temperatureC = dht.readTemperature(); // อ่านอุณหภูมิหน่วยองศาเซลเซียส
+  if (isnan(humidity) || isnan(temperatureC)) { // ตรวจว่าการอ่านล้มเหลวหรือไม่
+    Serial.println("DHT read failed; check wiring and sensor type"); // แจ้งข้อผิดพลาดให้ผู้ใช้
+    return; // ข้ามรอบนี้ ไม่ใช้ค่าที่ไม่ถูกต้อง
+  }
+  Serial.print("Temperature: "); // พิมพ์ป้ายกำกับอุณหภูมิ
+  Serial.print(temperatureC, 1); // แสดงทศนิยมหนึ่งตำแหน่ง
+  Serial.print(" C, Humidity: "); // คั่นข้อมูลและระบุหน่วยความชื้น
+  Serial.print(humidity, 1); // แสดงความชื้นทศนิยมหนึ่งตำแหน่ง
+  Serial.println(" %RH"); // จบข้อมูลหนึ่งบรรทัด
+}</code></pre><div class="copy-status" aria-live="polite"></div></div>
+      <h4>อธิบายโค้ดทีละบรรทัด/กลุ่มคำสั่ง</h4>
+      <ol class="line-notes">
+        <li>บรรทัด include และ <code>DHT_TYPE</code> เลือกไดรเวอร์ให้ตรงชิ้นส่วนจริง หากใช้ DHT22 ให้เปลี่ยนเป็น <code>DHT22</code></li>
+        <li><code>DHT_PIN</code> คือ GPIO4; วัตถุ <code>dht</code> รวมหมายเลขขาและรุ่นเซนเซอร์เพื่อให้เมธอดอ่านทำงานถูกแบบ</li>
+        <li><code>lastRead</code> และ <code>READ_INTERVAL_MS</code> จำกัดอัตราการอ่านโดยใช้ <code>millis()</code> แทนการหน่วงค้าง</li>
+        <li><code>setup()</code> เปิด USB Serial และเรียก <code>dht.begin()</code> เพียงครั้งเดียวเมื่อเริ่มโปรแกรม</li>
+        <li>เมื่อครบเวลา <code>readHumidity()</code> และ <code>readTemperature()</code> อ่านค่าตามลำดับ; <code>isnan()</code> ตรวจกรณีไม่มีข้อมูล/อ่านผิด</li>
+        <li>คำสั่ง <code>Serial.print()</code> ส่งค่าพร้อมหน่วย; เปิด Serial Monitor ที่ baud 115200</li>
+      </ol>
+      <h3>ตัวอย่าง 10.2: ส่งข้อมูล DHT ไป MQTT broker</h3>
+      <p>ต่อ DHT เช่นเดิม และกำหนด broker/credential เป็น placeholder ก่อนอัปโหลด ใช้ MQTT publish topic สำหรับอุณหภูมิและความชื้น โดยเชื่อมต่อเราเตอร์ Wi-Fi 2.4 GHz กับ broker ที่ผู้เรียนควบคุมเท่านั้น</p>
+      <div class="code-card"><div class="code-card-header"><strong>ตัวอย่าง 10.2 — DHT telemetry over MQTT</strong><button class="copy-btn" type="button" onclick="copyCode('ch10-code2', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div><pre><code id="ch10-code2">#include &lt;WiFi.h&gt; // ใช้ Wi-Fi ของ ESP32 Arduino core
+#include &lt;PubSubClient.h&gt; // ใช้ MQTT client
+#include &lt;DHT.h&gt; // ใช้ไลบรารีอ่าน DHT
+
+const char* WIFI_SSID = "YOUR_WIFI_SSID"; // ใส่ชื่อ Wi-Fi 2.4 GHz ของห้องทดลอง
+const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD"; // ใส่รหัสผ่านของเครือข่ายส่วนตัว
+const char* MQTT_BROKER = "YOUR_MQTT_BROKER"; // ใส่ hostname หรือ IP ของ broker
+const char* MQTT_USERNAME = "YOUR_MQTT_USERNAME"; // ใช้บัญชีทดสอบที่จำกัดสิทธิ์
+const char* MQTT_PASSWORD = "YOUR_MQTT_PASSWORD"; // เก็บรหัสผ่านไว้เป็นความลับ
+const int MQTT_PORT = 1883; // ใช้พอร์ต broker ในเครือข่ายทดลอง
+const int DHT_PIN = 4; // DATA ต่อ GPIO4
+#define DHT_TYPE DHT11 // ตั้งชนิดให้ตรงกับเซนเซอร์จริง
+DHT dht(DHT_PIN, DHT_TYPE); // สร้างตัวอ่าน DHT
+WiFiClient networkClient; // สร้าง TCP client สำหรับเครือข่าย
+PubSubClient mqtt(networkClient); // สร้าง MQTT client บน TCP
+unsigned long lastPublish = 0; // เวลาเผยแพร่ข้อมูลครั้งล่าสุด
+
+void connectWiFi() {
+  WiFi.mode(WIFI_STA); // ตั้ง ESP32 เป็นสถานี Wi-Fi
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD); // เริ่มเชื่อมต่อเราเตอร์
+  Serial.print("Connecting to Wi-Fi"); // แจ้งสถานะใน Serial Monitor
+  while (WiFi.status() != WL_CONNECTED) { // รอจนได้ IP จากเราเตอร์
+    delay(500); // หน่วงสั้น ๆ ก่อนตรวจใหม่
+    Serial.print("."); // แสดงความคืบหน้าการเชื่อมต่อ
+  }
+  Serial.println(); // ขึ้นบรรทัดใหม่
+  Serial.print("Wi-Fi connected; IP: "); // แสดงสถานะสำเร็จ
+  Serial.println(WiFi.localIP()); // พิมพ์ IP ที่ได้รับ
+}
+
+void connectMqtt() {
+  while (!mqtt.connected()) { // เชื่อมใหม่เมื่อ broker ยังไม่รับการเชื่อมต่อ
+    Serial.print("Connecting to MQTT..."); // แจ้งสถานะก่อนเชื่อมต่อ
+    if (mqtt.connect("esp32-sensor-node", MQTT_USERNAME, MQTT_PASSWORD)) { // ใช้ client ID และบัญชี broker
+      Serial.println("connected"); // แสดงเมื่อเชื่อมต่อสำเร็จ
+    } else { // จัดการกรณีเชื่อมต่อไม่สำเร็จ
+      Serial.print("failed, state="); // แจ้งค่ารหัสสถานะ
+      Serial.println(mqtt.state()); // แสดงเหตุผลจาก MQTT client
+      delay(3000); // รอแล้วลองใหม่
+    }
+  }
+}
+
+void setup() {
+  Serial.begin(115200); // เปิด Serial Monitor สำหรับสถานะและค่าที่อ่าน
+  dht.begin(); // เริ่มต้น DHT
+  connectWiFi(); // เชื่อมต่อเครือข่ายก่อนใช้งาน MQTT
+  mqtt.setServer(MQTT_BROKER, MQTT_PORT); // กำหนดปลายทาง MQTT
+}
+
+void loop() {
+  if (WiFi.status() != WL_CONNECTED) connectWiFi(); // เชื่อม Wi-Fi ใหม่หากหลุด
+  if (!mqtt.connected()) connectMqtt(); // เชื่อม MQTT ใหม่หาก broker หลุด
+  mqtt.loop(); // ดูแลแพ็กเก็ตและสถานะของ MQTT client
+  if (millis() - lastPublish &lt; 5000) return; // เผยแพร่ข้อมูลทุก 5 วินาที
+  lastPublish = millis(); // บันทึกเวลารอบปัจจุบัน
+  const float humidity = dht.readHumidity(); // อ่านความชื้นสัมพัทธ์
+  const float temperatureC = dht.readTemperature(); // อ่านอุณหภูมิองศาเซลเซียส
+  if (isnan(humidity) || isnan(temperatureC)) { // ตรวจความผิดพลาดของเซนเซอร์
+    Serial.println("DHT read failed; telemetry skipped"); // แจ้งความผิดพลาดชัดเจน
+    return; // ไม่ส่งค่าที่ผิดพลาดขึ้น broker
+  }
+  char temperatureText[16]; // เตรียม buffer สำหรับตัวเลขอุณหภูมิ
+  char humidityText[16]; // เตรียม buffer สำหรับตัวเลขความชื้น
+  snprintf(temperatureText, sizeof(temperatureText), "%.1f", temperatureC); // จัดรูปแบบอุณหภูมิ
+  snprintf(humidityText, sizeof(humidityText), "%.1f", humidity); // จัดรูปแบบความชื้น
+  const bool tempSent = mqtt.publish("classroom/esp32/temperature_c", temperatureText); // publish อุณหภูมิ
+  const bool humiditySent = mqtt.publish("classroom/esp32/humidity_rh", humidityText); // publish ความชื้น
+  if (tempSent &amp;&amp; humiditySent) Serial.println("Sensor values published"); // แจ้งเมื่อส่งทั้งสองค่าได้
+  else Serial.println("MQTT publish failed; check broker connection"); // แจ้งกรณี publish ไม่สำเร็จ
+}</code></pre><div class="copy-status" aria-live="polite"></div></div>
+      <h4>อธิบายโค้ดตัวอย่างประยุกต์</h4>
+      <ol class="line-notes">
+        <li>บรรทัด include ใช้ Wi-Fi, MQTT และไดรเวอร์ DHT; ต้องติดตั้ง PubSubClient และ DHT library ตามขั้นตอนด้านบน</li>
+        <li>ค่าคงที่เครือข่ายทุกตัวเป็น placeholder; ใช้ broker address จริงเฉพาะในเครื่องทดลองและอย่าเผยแพร่ credential</li>
+        <li><code>connectWiFi()</code> ตั้งโหมดสถานีและตรวจจนเชื่อมต่อได้; หากค่า SSID ใช้คลื่น 5 GHz อย่างเดียว ESP32 จะเชื่อมต่อไม่ได้</li>
+        <li><code>connectMqtt()</code> ส่ง client ID และบัญชีไป broker พร้อมรายงาน <code>mqtt.state()</code> เมื่อผิดพลาด</li>
+        <li>ใน <code>loop()</code> ดูแลการเชื่อมต่อ/แพ็กเก็ต MQTT ก่อนตั้งรอบ publish 5 วินาที</li>
+        <li>เมื่ออ่าน DHT ไม่สำเร็จจะไม่ส่งค่า; <code>snprintf()</code> แปลงตัวเลขเป็นข้อความและ publish ไปคนละ topic</li>
+        <li>ค่า <code>publish()</code> เป็นผลการส่งแต่ละ topic; ตรวจ Serial Monitor และ subscriber ว่าได้รับทั้งสอง topic</li>
+      </ol>
+      <div class="warn-box"><strong>โหมดตัวอย่างในห้องเรียน:</strong> โค้ด MQTT ตัวอย่างใช้ TCP port 1883 เพื่อสาธิตบน broker ที่ผู้สอนกำหนดเท่านั้น ข้อมูลไม่ได้เข้ารหัส ให้ใช้เครือข่ายปิดและบัญชีจำกัดสิทธิ์ ห้ามใช้กับข้อมูลสำคัญหรือ broker สาธารณะ; งานจริงควรใช้ TLS/พอร์ตที่กำหนดพร้อม certificate validation และเก็บ credential แยกจาก source code</div>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 920 410" role="img" aria-labelledby="ch10-flow-title ch10-flow-desc">
+          <title id="ch10-flow-title">ผังงานโปรแกรมอ่าน DHT และเผยแพร่ MQTT</title>
+          <desc id="ch10-flow-desc">เริ่ม Serial และ DHT เชื่อม Wi-Fi และ MQTT อ่านค่าเป็นรอบ ตรวจความผิดพลาด หากค่าถูกต้องแปลงเป็นข้อความและ publish สอง topic แล้ววนทำซ้ำ</desc>
+          <defs><marker id="ch10-arrow-f" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L0 6L9 3z" fill="#334155"/></marker></defs>
+          <rect x="1" y="1" width="918" height="408" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <g font-family="sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a" stroke="#1d4ed8" stroke-width="2">
+            <rect x="340" y="20" width="240" height="48" rx="24" fill="#dbeafe"/><text x="460" y="50" stroke="none">เริ่มต้น setup()</text>
+            <rect x="300" y="88" width="320" height="60" rx="10" fill="#e0f2fe"/><text x="460" y="113" stroke="none">Serial + DHT เริ่มทำงาน</text><text x="460" y="135" stroke="none">เชื่อม Wi-Fi → MQTT broker</text>
+            <rect x="315" y="169" width="290" height="58" rx="10" fill="#ede9fe"/><text x="460" y="193" stroke="none">ครบช่วงเวลา publish?</text><text x="460" y="215" stroke="none">ตรวจทุก 5 วินาที</text>
+            <rect x="315" y="250" width="290" height="58" rx="10" fill="#dcfce7"/><text x="460" y="274" stroke="none">อ่านอุณหภูมิ / ความชื้น</text><text x="460" y="296" stroke="none">ตรวจ isnan()</text>
+            <path d="M460 326L540 363L460 400L380 363Z" fill="#fef3c7"/><text x="460" y="368" font-size="13" stroke="none">ข้อมูลถูกต้อง?</text>
+            <rect x="650" y="336" width="235" height="56" rx="10" fill="#ffedd5"/><text x="767" y="359" font-size="13" stroke="none">publish 2 MQTT topics</text><text x="767" y="380" font-size="12" stroke="none">แสดงสถานะ / วนรอบใหม่</text>
+            <rect x="35" y="336" width="235" height="56" rx="10" fill="#fee2e2"/><text x="152" y="359" font-size="13" stroke="none">แจ้งอ่านผิดพลาด</text><text x="152" y="380" font-size="12" stroke="none">ข้ามข้อมูลและอ่านรอบถัดไป</text>
+          </g>
+          <g fill="none" stroke="#334155" stroke-width="3" marker-end="url(#ch10-arrow-f)"><path d="M460 68V86"/><path d="M460 148V167"/><path d="M460 227V248"/><path d="M460 308V324"/><path d="M380 363H272"/><path d="M540 363H648"/><path d="M767 336V197H607"/><path d="M152 336V197H313"/></g>
+          <g font-family="sans-serif" font-size="12" font-weight="700" fill="#334155"><text x="300" y="353">ไม่</text><text x="565" y="353">ใช่</text><text x="774" y="320">ส่ง / รอบต่อไป</text><text x="165" y="320">ไม่ส่งค่าผิด</text></g>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 10.3 ผังงานตัวอย่าง MQTT: ตรวจการเชื่อมต่อ อ่านค่า ตรวจความถูกต้อง แล้วจึงเผยแพร่ข้อมูล</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch10-lab">
+    <h2 class="section-title" id="ch10-lab"><span class="th-only">ส่วนที่ 5: ใบงานฝึกปฏิบัติ (Lab Practice)</span><span class="en-only">Part 5: Laboratory Practice</span></h2>
+    <div class="card">
+      <h3>ใบงาน 10.1: สถานีตรวจวัดอุณหภูมิ ความชื้น แสง และระยะ</h3>
+      <p><strong>วัตถุประสงค์:</strong> ประกอบอินพุตหลายชนิด อ่านค่าอย่างปลอดภัย ตรวจข้อผิดพลาด และเปรียบเทียบการส่งค่าผ่าน Serial กับ MQTT</p>
+      <h4>รายการอุปกรณ์</h4>
+      <ul class="content-list">
+        <li>ESP32 DevKit V1 30-Pin, สาย USB data, breadboard และ jumper</li>
+        <li>DHT11 หรือ DHT22 module, LDR, ตัวต้านทาน 10 kΩ สำหรับ voltage divider</li>
+        <li>HC-SR04 (อุปกรณ์เสริม) และตัวต้านทาน 1 kΩ + 2 kΩ สำหรับลด ECHO 5 V เป็นประมาณ 3.3 V</li>
+        <li>มัลติมิเตอร์ และคอมพิวเตอร์ที่ติดตั้ง Arduino IDE/ไลบรารีตามตัวอย่าง</li>
+        <li>สำหรับ MQTT: access point 2.4 GHz และ broker ส่วนตัวที่ผู้สอนจัดเตรียม (ไม่ใช้บัญชีจริง)</li>
+      </ul>
+      <h4>ขั้นตอนต่อวงจรและตั้งค่า</h4>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content">ถอด USB ก่อนเดินสาย วาง ESP32 และต่อกราวด์ของวงจรที่ต้องใช้ร่วมกัน ตรวจหมายเลข GPIO บนบอร์ดจริง ไม่ยึดตำแหน่งขาอย่างเดียว</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content">ต่อ DHT VCC→3V3, GND→GND, DATA→GPIO4; ถ้าเป็นตัวเซนเซอร์เปล่าหรือรุ่นที่ไม่มี pull-up ให้ต่อ DATA ผ่านตัวต้านทาน 4.7–10 kΩ ไป 3V3 โดยตรวจ datasheet ก่อน</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content">ต่อ LDR และตัวต้านทาน 10 kΩ เป็นตัวแบ่งแรงดัน: 3V3→LDR→จุดร่วม→ตัวต้านทาน→GND; ต่อจุดร่วมไป GPIO34 ห้ามจ่ายแรงดันเกิน 3V3 ให้ ADC</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content">ถ้าใช้ HC-SR04 ให้ต่อ VCC ตามสเปก (โดยทั่วไป 5 V), GND ร่วม, TRIG→GPIO27; ต่อ ECHO ผ่าน divider 1 kΩ/2 kΩ ตามรูปที่ 10.2 แล้ววัดแรงดันที่ GPIO26 ก่อนเสียบ ESP32</div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content">ตรวจการลัดวงจรและแรงดันทุกจุด จึงเสียบ USB เปิด Arduino IDE เลือก ESP32 board/COM และติดตั้ง Adafruit DHT library กับ dependency</div></div>
+        <div class="step"><div class="step-num">6</div><div class="step-content">อัปโหลดตัวอย่าง 10.1 เปิด Serial Monitor 115200 baud จดค่าทุกช่วง 2 วินาที ทดลองบัง/เปิดแสงที่ LDR และเปรียบเทียบค่า ADC ที่ GPIO34</div></div>
+        <div class="step"><div class="step-num">7</div><div class="step-content">สำหรับ MQTT ติดตั้ง PubSubClient กรอก placeholder ในไฟล์สำเนาเฉพาะเครื่องให้ตรงกับ broker 2.4 GHz แล้ว subscribe topic <code>classroom/esp32/#</code>; ห้ามบันทึกรหัสจริงในไฟล์ที่แชร์/commit</div></div>
+        <div class="step"><div class="step-num">8</div><div class="step-content">ทดสอบการถอดสายเซนเซอร์/หยุด broker อย่างปลอดภัย สังเกตข้อความ error และ reconnect จากนั้นปิดแหล่งจ่ายก่อนถอดวงจร</div></div>
+      </div>
+      <div class="info-box lab-actions">
+        <span>ใน Lab 3D สามารถวาง ESP32 และโมเดล DHT11/DHT22, LDR, HC-SR04 หรือ PIR เพื่อฝึกดูตำแหน่งและจัดสายตาม GPIO ในตารางได้ ตัวจำลองใช้ช่วยเรียนรู้เท่านั้น ไม่จำลองความแม่นยำ ADC, pull-up, ระดับ ECHO 5 V, Wi-Fi/MQTT หรือข้อจำกัดไฟเลี้ยงจริง</span>
+        <a class="btn" href="lab-3d.html">🧪 <span class="th-only">เปิดห้องทดลอง 3D</span><span class="en-only">Open 3D Lab</span></a>
+      </div>
+      <h4>ตารางบันทึกผลการทดลอง</h4>
+      <div class="lesson-table-wrap"><table class="record-table">
+        <thead><tr><th>การทดลอง</th><th>เงื่อนไข/การตั้งค่า</th><th>ผลที่วัด/สังเกต</th><th>สรุปและข้อเสนอแนะ</th></tr></thead>
+        <tbody>
+          <tr><td>DHT11/22 รอบที่ 1</td><td>ช่วงอ่าน 2 s; อุณหภูมิห้อง</td><td>________ °C / ________ %RH</td><td>________________</td></tr>
+          <tr><td>LDR ในที่สว่าง</td><td>อ่าน GPIO34, ADC 12-bit</td><td>raw = __________ / 4095</td><td>________________</td></tr>
+          <tr><td>LDR ในที่มืด</td><td>ใช้วงจรแบ่งแรงดันเดิม</td><td>raw = __________ / 4095</td><td>ทิศทางค่าเปลี่ยน: ______</td></tr>
+          <tr><td>HC-SR04 (ถ้ามี)</td><td>วัตถุห่าง ______ cm; divider ECHO</td><td>ระยะที่โปรแกรมอ่าน ______ cm</td><td>คลาดเคลื่อน/สาเหตุ: ______</td></tr>
+          <tr><td>MQTT</td><td>broker ______; topic classroom/esp32/#</td><td>เชื่อมต่อ/ข้อมูลที่ได้รับ: ______</td><td>ปัญหา/วิธีแก้: ______</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch10-review">
+    <h2 class="section-title" id="ch10-review"><span class="th-only">ส่วนที่ 6: สรุปสาระสำคัญและคำถามทบทวน</span><span class="en-only">Part 6: Summary and Review Questions</span></h2>
+    <div class="card">
+      <h3>สรุปสาระสำคัญ / Key points</h3>
+      <ul class="content-list">
+        <li>เซนเซอร์แปลงค่าทางกายภาพเป็นสัญญาณแอนะล็อก ดิจิทัล หรือข้อมูลบนบัส; ตรวจรุ่นจริงและ datasheet ก่อนต่อ</li>
+        <li>DHT ให้ค่าอุณหภูมิ/ความชื้น ต้องเว้นช่วงอ่านและตรวจ NaN; LDR ต้องใช้วงจรแบ่งแรงดันและ ADC</li>
+        <li>HC-SR04 วัดเวลาสะท้อน ECHO อาจเป็น 5 V จึงต้องลดระดับก่อนต่อ GPIO ESP32</li>
+        <li>ESP32 ใช้ Wi-Fi 2.4 GHz; MQTT ช่วย publish/subscribe ข้อมูลผ่าน broker และ topic</li>
+        <li>credential ในตัวอย่างเป็น placeholder; งานจริงใช้ TLS, สิทธิ์เท่าที่จำเป็น และไม่เผยแพร่รหัสผ่าน/Token สู่ GitHub สาธารณะ</li>
+      </ul>
+      <h3>คำถามทบทวน / Review questions</h3>
+      <ol class="objective-list">
+        <li>LDR ต้องใช้ตัวต้านทานร่วมอย่างไรจึงอ่านแรงดันได้ และเหตุใดค่า ADC จึงไม่เท่ากับ lux โดยตรง?</li>
+        <li>เหตุใดจึงต้องตรวจ <code>isnan()</code> หลังอ่าน DHT และเว้นช่วงอ่านตามชนิดเซนเซอร์?</li>
+        <li>คำนวณระยะ HC-SR04 จากเวลาพัลส์ ECHO อย่างไร และเพราะเหตุใดจึงต้องลดแรงดัน ECHO?</li>
+        <li>การ publish MQTT ผ่านเราเตอร์และ broker มีลำดับข้อมูลอย่างไร และ Wi-Fi ที่ ESP32 รองรับคือย่านใด?</li>
+        <li>ควรทำอย่างไรเพื่อป้องกัน Wi-Fi password/MQTT credential รั่วไหลจาก source code?</li>
+      </ol>
+      <button class="btn btn-green" type="button" aria-expanded="false" aria-controls="ch10-answers" onclick="toggleAnswers('ch10-answers', this)"><span class="th-only">ดูแนวคำตอบ</span><span class="en-only">Show suggested answers</span></button>
+      <div class="answer-panel" id="ch10-answers"><ol>
+        <li>ต่อ LDR กับตัวต้านทานเป็น voltage divider และอ่านแรงดันจุดร่วม; ADC แปลงแรงดันเป็นตัวเลข ยังต้องมี calibration/วงจรสัมพันธ์จึงแปลงเป็น lux</li>
+        <li>DHT อาจไม่มีข้อมูลหรือสื่อสารผิดพลาดจึงคืนค่า NaN; การอ่านถี่เกินข้อกำหนดอาจได้ค่าไม่เสถียร/ผิดพลาด</li>
+        <li>ระยะเซนติเมตรโดยประมาณ = เวลา ECHO (µs) × 0.0343 ÷ 2; ECHO ของ HC-SR04 ทั่วไปเป็น 5 V ซึ่งเกินระดับ GPIO 3.3 V จึงต้องใช้ divider/level shifter</li>
+        <li>เซนเซอร์→ESP32→Wi-Fi router→MQTT broker→แอปที่ subscribe; บอร์ด ESP32 ในบทใช้ Wi-Fi 2.4 GHz ไม่ใช่ 5 GHz</li>
+        <li>ใช้ placeholder ในตัวอย่าง, เก็บค่าจริงนอก source code/ไฟล์แชร์, จำกัดสิทธิ์บัญชี, ใช้ TLS และห้าม commit หรืออัปโหลด credential ไป GitHub สาธารณะ</li>
+      </ol></div>
+    </div>
+  </section>
+  <div class="page-nav">
+    <a href="ch09-led-displays.html">← <span class="th-only">บทที่ 09: 7 Segment และ LED Matrix</span><span class="en-only">Chapter 09: 7-Segment &amp; LED Matrix</span></a>
+    <a href="ch11-actuators.html" class="next"><span class="th-only">บทที่ 11: การควบคุม Actuators</span><span class="en-only">Chapter 11: Controlling Actuators</span> →</a>
+  </div>
+</div>
+</main>
+<footer><strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong><strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong></footer>
+<script>
+const CURRENT_PAGE = 'ch10';
+function toggleAnswers(panelId, button) {
+  const panel = document.getElementById(panelId);
+  const isOpen = button.getAttribute('aria-expanded') === 'true';
+  panel.style.display = isOpen ? 'none' : 'block';
+  button.setAttribute('aria-expanded', String(!isOpen));
+}
+function copyCode(codeId, button) {
+  const code = document.getElementById(codeId).textContent;
+  const status = button.closest('.code-card').querySelector('.copy-status');
+  function report(copied) {
+    status.textContent = copied ? 'คัดลอกโค้ดแล้ว / Code copied.' : 'คัดลอกไม่สำเร็จ กรุณาเลือกและคัดลอกด้วยตนเอง / Copy failed; please copy manually.';
+  }
+  function fallbackCopy(text) {
+    const temporary = document.createElement('textarea');
+    temporary.value = text;
+    temporary.setAttribute('readonly', '');
+    temporary.style.position = 'fixed';
+    temporary.style.opacity = '0';
+    document.body.appendChild(temporary);
+    temporary.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } finally { temporary.remove(); }
+    return copied;
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(code).then(() => report(true)).catch(() => report(fallbackCopy(code)));
+  } else {
+    report(fallbackCopy(code));
+  }
+}
+</script>
+<script src="js/nav.js"></script>
+</body>
+</html>

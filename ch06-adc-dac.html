@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="th" data-title-th="บทที่ 06: การเชื่อมต่อ ADC และ DAC | สื่อการเรียนการสอน IoT" data-title-en="Chapter 06: ADC & DAC Interfacing | IoT Teaching Materials">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 06: การเชื่อมต่อ ADC และ DAC</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<script>!function(){var l=localStorage.getItem('lang');if(l==='en')document.documentElement.lang='en'}()</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .lesson-intro { max-width: 1000px; }
+  .objective-list { margin: 0.6rem 0 0 1.35rem; }
+  .objective-list li, .line-notes li { margin: 0.42rem 0; }
+  .lesson-table-wrap { overflow-x: auto; margin: 1rem 0 1.25rem; border-radius: 10px; }
+  .lesson-table { min-width: 700px; }
+  .lesson-table td, .lesson-table th { vertical-align: top; }
+  .code-card { overflow: hidden; border: 1px solid var(--border); border-radius: 14px; margin: 1.25rem 0; background: var(--card); box-shadow: var(--shadow); }
+  .code-card-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .code-card-header strong { color: var(--primary-dark); }
+  .copy-btn { background: #f97316; color: #fff; border: 0; border-radius: 8px; padding: 0.45rem 0.8rem; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .copy-btn:hover { background: #ea580c; }
+  .copy-status { min-height: 1.5rem; padding: 0 1rem; color: var(--secondary); font-size: 0.84rem; }
+  .code-card pre { margin: 0; padding: 1rem 1.15rem; overflow-x: auto; background: #0f172a; color: #e2e8f0; font: 0.88rem/1.65 Consolas, "Courier New", monospace; tab-size: 2; }
+  .code-card code { font: inherit; }
+  .line-notes { margin: 0.5rem 0 1.25rem 1.4rem; }
+  .record-table { min-width: 720px; }
+  .answer-panel { display: none; margin-top: 0.85rem; padding: 1rem 1.2rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
+  .answer-panel ol { margin-left: 1.2rem; }
+  .lab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+  .lab-actions .btn { margin-top: 0.25rem; }
+  .chapter-note { color: var(--text-light); font-size: 0.88rem; }
+  .diagram-wrap { margin: 1.25rem 0; padding: 0.75rem; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; }
+  .diagram-wrap svg { display: block; width: 100%; height: auto; min-width: 700px; margin: 0 auto; }
+  .diagram-caption { margin-top: 0.65rem; color: var(--text-light); font-size: 0.9rem; text-align: center; }
+  [data-theme="dark"] .code-card-header strong { color: #93c5fd; }
+  @media (max-width: 640px) {
+    .code-card-header { align-items: flex-start; flex-direction: column; }
+    .code-card pre { font-size: 0.78rem; }
+    .lesson-table { font-size: 0.84rem; }
+  }
+</style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main id="main-content" tabindex="-1">
+<div class="page-header">
+  <div class="page-header-inner">
+    <span class="page-header-icon">📈</span>
+    <div>
+      <h1 class="th-only">บทที่ 06: การเชื่อมต่อ ADC และ DAC</h1>
+      <h1 class="en-only">Chapter 06: ADC &amp; DAC Interfacing</h1>
+      <p class="th-only">อ่านค่าแอนะล็อกจากโพเทนชิโอมิเตอร์ แปลงเป็นตัวเลข และสร้างแรงดันเอาต์พุตด้วย DAC</p>
+      <p class="en-only">Read analog inputs, scale measurements, and generate voltage with the ESP32 DAC.</p>
+    </div>
+  </div>
+</div>
+<div class="container">
+  <div class="section lesson-intro"><div class="card">
+    <p>บทนี้ต่อยอดจาก GPIO ดิจิทัลไปสู่สัญญาณที่เปลี่ยนแปลงได้ต่อเนื่อง เช่น ตำแหน่งลูกบิดหรือระดับแสง เรียนรู้เส้นทางแปลงแรงดันเป็นตัวเลขด้วย ADC และแปลงตัวเลขกลับเป็นแรงดันด้วย DAC โดยใช้ขา ADC1 เพื่อให้ทำงานร่วมกับ Wi-Fi ได้เหมาะสมบน ESP32 รุ่นดั้งเดิม</p>
+  </div></div>
+
+  <section class="section" aria-labelledby="ch6-objectives">
+    <h2 class="section-title" id="ch6-objectives"><span class="th-only">ส่วนที่ 1: จุดประสงค์การเรียนรู้</span><span class="en-only">Part 1: Learning Objectives</span></h2>
+    <div class="card"><p>เมื่อเรียนจบบทนี้ ผู้เรียนสามารถ:</p>
+      <ol class="objective-list">
+        <li>อธิบายความแตกต่างระหว่างสัญญาณแอนะล็อก การสุ่มตัวอย่าง และความละเอียดของ ADC ได้</li>
+        <li>ต่อโพเทนชิโอมิเตอร์เข้ากับ ADC1 ของ ESP32 30-Pin และอ่านค่าด้วย <code>analogRead()</code> ได้อย่างปลอดภัย</li>
+        <li>แปลงค่าดิบเป็นแรงดันโดยประมาณและร้อยละ โดยใช้ <code>analogReadResolution()</code>, attenuation และ <code>map()</code> อย่างถูกต้อง</li>
+        <li>อธิบายข้อจำกัด ADC2 เมื่อเปิด Wi-Fi และเลือก GPIO25/GPIO26 เป็น DAC output บน ESP32 รุ่นดั้งเดิมได้</li>
+        <li>เขียนโปรแกรมสร้างสัญญาณ DAC และบันทึกผลการทดลองพร้อมเปรียบเทียบค่าทฤษฎีกับการวัดจริงได้</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch6-theory">
+    <h2 class="section-title" id="ch6-theory"><span class="th-only">ส่วนที่ 2: บทนำและหลักการทางทฤษฎี</span><span class="en-only">Part 2: Introduction and Theory</span></h2>
+    <div class="card">
+      <h3>6.1 จากแรงดันต่อเนื่องสู่ข้อมูลดิจิทัล</h3>
+      <p>แรงดันจากโพเทนชิโอมิเตอร์เปลี่ยนได้ต่อเนื่องระหว่างปลายช่วง ADC (Analog-to-Digital Converter) วัดแรงดันเป็นช่วงเวลาและแทนด้วยจำนวนเต็ม กระบวนการมีสามแนวคิด: (1) กำหนดช่วงแรงดันที่วงจรวัดได้ (2) quantize หรือแบ่งช่วงเป็นระดับตามจำนวนบิต และ (3) ส่งค่าดิบให้โปรแกรมคำนวณต่อ ความละเอียด 12 บิตมีระดับรหัส <code>2^12 = 4096</code> ระดับ ตั้งแต่ 0 ถึง 4095 ไม่ได้หมายความว่าความแม่นยำจริงเท่ากับ 12 บิต เพราะสัญญาณรบกวน ความไม่เป็นเชิงเส้น และความคลาดเคลื่อนของชิปยังมีผล</p>
+      <div class="formula-box">
+        <div class="formula">รหัส ADC ≈ V<sub>in</sub> / V<sub>ช่วง</sub> × (2<sup>N</sup> − 1)</div>
+        <p>ตัวอย่างเพื่อทำความเข้าใจ: หากช่วงวัดที่ตั้งไว้ประมาณ 3.3 V, ความละเอียด 12 บิต และอินพุต 1.65 V จะได้รหัสดิบประมาณ 1.65/3.3 × 4095 ≈ 2048</p>
+        <p>คำนวณแรงดันประมาณจากรหัสดิบได้ด้วย <code>V ≈ raw × 3.3 / 4095</code> แต่ค่า 3.3 V เป็นเพียงการประมาณสำหรับอธิบาย ไม่ควรใช้แทนการสอบเทียบแรงดันอ้างอิงจริงของบอร์ด</p>
+      </div>
+
+      <h3>6.2 ADC, attenuation และการเลือกช่อง ADC</h3>
+      <p><code>analogRead(pin)</code> คืนค่าตัวเลข ไม่ได้คืนค่าเป็นโวลต์ เมื่อกำหนดความละเอียดเป็น 12 บิต ช่วงรหัสโดยทั่วไปคือ 0–4095 สำหรับ Arduino-ESP32 รุ่นปัจจุบัน ใช้ <code>analogSetPinAttenuation(pin, ADC_11db)</code> เพื่อเลือกช่วงอินพุตกว้างขึ้น; ช่วงแรงดันที่แปลงได้จริงขึ้นกับชิป/บอร์ดและ attenuation ไม่ควรป้อนเกิน 3.3 V ที่ขา GPIO แม้ว่าตั้ง attenuation สูงก็ตาม</p>
+      <p>ESP32 รุ่นดั้งเดิมแบ่ง ADC เป็น ADC1 และ ADC2: ADC1 อยู่ GPIO32–39 และใช้งานได้ขณะ Wi-Fi ทำงาน ส่วน ADC2 บางช่องใช้ทรัพยากรร่วมกับ Wi-Fi จึงอ่านไม่ได้หรือไม่เสถียรขณะวิทยุ Wi-Fi ทำงาน งาน IoT ควรเลือก ADC1 เช่น GPIO34, GPIO35, GPIO32 หรือ GPIO33 เป็นหลัก</p>
+
+      <h3>6.3 โพเทนชิโอมิเตอร์เป็นวงจรแบ่งแรงดัน</h3>
+      <p>โพเทนชิโอมิเตอร์ 3 ขาทำหน้าที่เป็นตัวแบ่งแรงดัน: ต่อปลายสองด้านกับ 3V3 และ GND แล้วต่อขากลาง (wiper) ไปยัง ADC เมื่อหมุน แรงดันขากลางเปลี่ยนระหว่างใกล้ 0 V ถึงใกล้ 3.3 V ค่าความต้านทานรวม เช่น 10 kΩ ไม่ใช่แรงดันเอาต์พุต และต้องใช้กราวด์ร่วมกับ ESP32 เสมอ</p>
+      <div class="warn-box"><strong>ความปลอดภัย:</strong> ESP32 เป็นลอจิก 3.3 V และขา GPIO ไม่ทน 5 V ห้ามต่อขากลางโพเทนชิโอมิเตอร์ที่จ่ายจาก 5 V เข้า ADC โดยตรง ใช้ 3V3 จากบอร์ดเท่านั้น หลีกเลี่ยงการต่อสายขณะจ่ายไฟ และตรวจไม่ให้ 3V3 ลัดวงจรกับ GND</div>
+
+      <h3>6.4 DAC: เปลี่ยนรหัสดิจิทัลเป็นแรงดัน</h3>
+      <p>DAC (Digital-to-Analog Converter) ของ ESP32 รุ่นดั้งเดิมเป็น DAC 8 บิตที่ GPIO25 (DAC1) และ GPIO26 (DAC2) คำสั่ง <code>dacWrite(pin, value)</code> รับค่า 0–255 โดย 0 ให้แรงดันใกล้ 0 V และ 255 ให้แรงดันใกล้แรงดันอ้างอิงของวงจร (โดยประมาณใกล้ 3.3 V) ความละเอียดจริงและค่าแรงดันปลายช่วงมีความคลาดเคลื่อน ไม่ใช่แหล่งจ่ายไฟสำหรับโหลด</p>
+      <p>DAC ใช้ทำแรงดันแอนะล็อกขั้นบันไดหรือรูปคลื่นอย่างง่าย ไม่สามารถจ่ายกระแสโหลดสูง ควรต่อกับอินพุตความต้านทานสูงหรือวงจร buffer และวัดแรงดันเทียบ GND ด้วยมัลติมิเตอร์ DAC บน ESP32 รุ่นดั้งเดิมไม่เหมือนกันกับ ESP32-S2/S3/C3 ซึ่งอาจไม่มี DAC แบบเดียวกัน</p>
+      <div class="info-box"><strong>ทำความเข้าใจ <code>map()</code>:</strong> ฟังก์ชันนี้ปรับสเกลจำนวนเต็มแบบเชิงเส้นและตัดเศษ ไม่ได้จำกัดค่าที่เกินช่วงให้อัตโนมัติ ควรใช้ <code>constrain()</code> ก่อน หากค่าขาเข้าอาจอยู่นอกช่วง เช่น <code>map(constrain(raw, 0, 4095), 0, 4095, 0, 255)</code></div>
+      <figure class="diagram-wrap">
+        <svg viewBox="0 0 980 390" role="img" aria-labelledby="ch6-adc-title ch6-adc-desc">
+          <title id="ch6-adc-title">เส้นทางสัญญาณจากโพเทนชิโอมิเตอร์ผ่าน ADC ของ ESP32</title>
+          <desc id="ch6-adc-desc">โพเทนชิโอมิเตอร์ต่อระหว่าง 3V3 และ GND ส่งแรงดันขากลางเข้า GPIO34 เพื่อสุ่มตัวอย่างและแปลงเป็นรหัสดิจิทัลก่อนแสดงผลทาง Serial</desc>
+          <defs><marker id="ch6-adc-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L0 6L9 3z" fill="#334155"/></marker></defs>
+          <rect x="1" y="1" width="978" height="388" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <text x="490" y="35" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">จากแรงดันแอนะล็อกสู่ค่าดิจิทัลที่โปรแกรมอ่านได้</text>
+          <rect x="42" y="91" width="240" height="193" rx="14" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+          <text x="162" y="121" font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#78350f">โพเทนชิโอมิเตอร์</text>
+          <text x="162" y="153" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#0f172a">ปลายบน → 3V3</text>
+          <rect x="128" y="164" width="68" height="65" rx="7" fill="#fff" stroke="#b45309" stroke-width="2"/>
+          <path d="M139 211L151 180L164 211L177 180L188 211" fill="none" stroke="#92400e" stroke-width="2.5"/>
+          <path d="M162 153V164M162 229V251" stroke="#334155" stroke-width="2.5"/>
+          <path d="M197 195H249" stroke="#0369a1" stroke-width="3" marker-end="url(#ch6-adc-arrow)"/>
+          <text x="219" y="185" font-family="sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#075985">wiper</text>
+          <text x="162" y="269" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#0f172a">ปลายล่าง → GND</text>
+          <path d="M282 195H326" fill="none" stroke="#0369a1" stroke-width="3" marker-end="url(#ch6-adc-arrow)"/>
+          <text x="303" y="180" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#075985">0–3.3 V</text>
+          <rect x="333" y="111" width="244" height="155" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="455" y="143" font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#1e3a8a">ESP32 · GPIO34 (ADC1)</text>
+          <rect x="363" y="165" width="184" height="67" rx="9" fill="#fff" stroke="#2563eb"/>
+          <text x="455" y="192" font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">สุ่มตัวอย่าง + Quantize</text>
+          <text x="455" y="216" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#334155">12-bit · 0–4095</text>
+          <path d="M577 190H624" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#ch6-adc-arrow)"/>
+          <rect x="632" y="111" width="153" height="155" rx="14" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+          <text x="708" y="145" font-family="sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#4c1d95">ค่าดิจิทัล</text>
+          <text x="708" y="183" font-family="monospace" font-size="16" font-weight="700" text-anchor="middle" fill="#0f172a">raw = 2048</text>
+          <text x="708" y="211" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#334155">≈ 1.65 V*</text>
+          <path d="M785 190H824" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#ch6-adc-arrow)"/>
+          <rect x="831" y="111" width="110" height="155" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+          <text x="886" y="145" font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#166534">Serial</text>
+          <text x="886" y="182" font-family="monospace" font-size="11" text-anchor="middle" fill="#0f172a">raw=2048</text>
+          <text x="886" y="205" font-family="monospace" font-size="11" text-anchor="middle" fill="#0f172a">V≈1.65</text>
+          <rect x="170" y="313" width="640" height="42" rx="10" fill="#fff7ed" stroke="#c2410c"/>
+          <text x="490" y="339" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#7c2d12">ต้องต่อ GND ร่วม · GPIO34 เป็น input-only · ห้ามป้อนแรงดันเกิน 3.3 V · *ค่าแรงดันเป็นค่าประมาณ</text>
+        </svg>
+        <figcaption class="diagram-caption">รูปที่ 6.1 แผนภาพวงจรโพเทนชิโอมิเตอร์และการแปลงสัญญาณผ่าน ADC1 ของ ESP32</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch6-pinout">
+    <h2 class="section-title" id="ch6-pinout"><span class="th-only">ส่วนที่ 3: ตารางสรุปข้อมูลและขาเชื่อมต่อ (Pinout)</span><span class="en-only">Part 3: ESP32 Specifications and Pinout</span></h2>
+    <div class="card">
+      <h3>6.5 ข้อมูล ADC/DAC ที่ควรรู้</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>รายการ</th><th>ค่า/ขาอ้างอิง</th><th>การใช้งานและข้อจำกัด</th></tr></thead>
+        <tbody>
+          <tr><td>ความละเอียด ADC ที่ตั้งได้</td><td>สูงสุด 12 บิต; รหัส 0–4095</td><td>ตั้งด้วย <code>analogReadResolution(12)</code>; ความแม่นยำจริงต่ำกว่าค่าทฤษฎี</td></tr>
+          <tr><td>ADC1</td><td>GPIO32–39</td><td>แนะนำเมื่อใช้ Wi-Fi; GPIO34–39 เป็นอินพุตเท่านั้น</td></tr>
+          <tr><td>ADC2</td><td>GPIO0, 2, 4, 12–15, 25–27 (ขึ้นกับชิป/บอร์ด)</td><td>ทรัพยากรใช้ร่วมกับ Wi-Fi บน ESP32 รุ่นดั้งเดิม จึงควรหลีกเลี่ยงสำหรับงานอ่านต่อเนื่องขณะเชื่อมต่อ Wi-Fi</td></tr>
+          <tr><td>ช่วงอินพุต</td><td>ขึ้นกับ attenuation; สัญญาณ GPIO ต้องไม่เกิน 3.3 V</td><td>ค่าแรงดันเต็มสเกลและความเป็นเชิงเส้นขึ้นกับบอร์ด; สอบเทียบก่อนใช้งานจริง</td></tr>
+          <tr><td>DAC</td><td>GPIO25 = DAC1; GPIO26 = DAC2</td><td>8 บิต, <code>dacWrite()</code> รับ 0–255; เฉพาะ ESP32 รุ่นดั้งเดิมที่มี DAC</td></tr>
+          <tr><td>สัญญาณอ้างอิง</td><td>3V3 และ GND</td><td>วงจรภายนอกต้องใช้กราวด์ร่วม; ห้ามจ่ายแรงดัน 5 V เข้า ADC</td></tr>
+        </tbody>
+      </table></div>
+      <h3>6.6 ผังขาที่เหมาะกับการทดลองบน DevKit V1 30-Pin</h3>
+      <div class="lesson-table-wrap"><table class="lesson-table">
+        <thead><tr><th>ขาบอร์ด</th><th>ความสามารถที่เกี่ยวข้อง</th><th>ข้อควรพิจารณา</th></tr></thead>
+        <tbody>
+          <tr><td>GPIO34 (VP)</td><td>ADC1_CH6; input-only</td><td>เหมาะอ่าน wiper; ไม่มี internal pull-up/down และห้ามใช้เป็น output</td></tr>
+          <tr><td>GPIO35</td><td>ADC1_CH7; input-only</td><td>เหมาะอ่าน analog; ต้องกำหนดแรงดันจากวงจรภายนอก</td></tr>
+          <tr><td>GPIO32/33</td><td>ADC1 และ GPIO input/output</td><td>ใช้ได้หลายหน้าที่ แต่ตรวจการใช้งานร่วมของอุปกรณ์อื่น</td></tr>
+          <tr><td>GPIO25</td><td>DAC1; ADC2; GPIO/PWM</td><td>ใช้ DAC ได้ใน ESP32 ดั้งเดิม; ADC2 มีข้อจำกัดร่วมกับ Wi-Fi</td></tr>
+          <tr><td>GPIO26</td><td>DAC2; ADC2; GPIO/PWM</td><td>ข้อจำกัดเช่นเดียวกับ GPIO25; อย่าต่อเอาต์พุตชนกับแหล่งแรงดันอื่น</td></tr>
+          <tr><td>3V3 / GND</td><td>ไฟอ้างอิงโพเทนชิโอมิเตอร์</td><td>ต่อปลาย pot ไป 3V3/GND และขากลางไป GPIO34</td></tr>
+        </tbody>
+      </table></div>
+      <div class="info-box"><strong>ข้อสังเกต:</strong> ตารางอ้างอิง ESP32 DevKit V1/ESP32-WROOM-32 แบบ 30-Pin ทั่วไป ชื่อขาและความสามารถอาจต่างกันใน ESP32 รุ่นอื่น ตรวจรุ่นชิปและ silk-screen ก่อนใช้โค้ด</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch6-examples">
+    <h2 class="section-title" id="ch6-examples"><span class="th-only">ส่วนที่ 4: ตัวอย่างการเขียนโปรแกรม (Arduino IDE)</span><span class="en-only">Part 4: Arduino IDE Programming Examples</span></h2>
+    <div class="card">
+      <h3>ตัวอย่าง 6.1: อ่านแรงดันจาก ADC1</h3>
+      <p>ต่อขากลางของโพเทนชิโอมิเตอร์เข้ากับ GPIO34 ใช้ค่าดิบ 12 บิตคำนวณแรงดันโดยประมาณและแสดงผลทุก 500 ms เหมาะกับการเริ่มทดลองและตรวจสาย</p>
+      <div class="code-card"><div class="code-card-header"><strong>ตัวอย่าง 6.1 — ADC voltage read</strong><button class="copy-btn" type="button" onclick="copyCode('ch6-code1', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div><pre><code id="ch6-code1">const int ADC_PIN = 34;
+const float ADC_REFERENCE_V = 3.3f;
+const int ADC_MAX = 4095;
+
+void setup() {
+  Serial.begin(115200);
+  analogReadResolution(12);
+  analogSetPinAttenuation(ADC_PIN, ADC_11db);
+}
+
+void loop() {
+  int raw = analogRead(ADC_PIN);
+  float voltage = (raw * ADC_REFERENCE_V) / ADC_MAX;
+  Serial.print("raw=");
+  Serial.print(raw);
+  Serial.print(", approx_V=");
+  Serial.println(voltage, 3);
+  delay(500);
+}</code></pre><div class="copy-status" aria-live="polite"></div></div>
+      <h4>อธิบายคำสั่งทีละส่วน</h4>
+      <ol class="line-notes">
+        <li><code>ADC_PIN</code> ระบุ GPIO34 ซึ่งเป็น ADC1 และเป็น input-only</li>
+        <li><code>ADC_REFERENCE_V</code> เป็นค่าประมาณสำหรับแปลงหน่วย ไม่ใช่ค่าที่สอบเทียบจากชิป</li>
+        <li><code>Serial.begin(115200)</code> เปิด Serial Monitor ที่ baud rate 115200</li>
+        <li><code>analogReadResolution(12)</code> ตั้งช่วงรหัสอ่านเป็น 0–4095 บน core ที่รองรับ</li>
+        <li><code>analogSetPinAttenuation()</code> ตั้งช่วงอินพุตของขานี้; ใช้ 3V3 เป็นแรงดันสูงสุดที่ต่อเข้าขา</li>
+        <li><code>analogRead()</code> อ่านค่าดิบ แล้วนำไปคูณอัตราส่วนเพื่อแสดงแรงดันโดยประมาณ</li>
+        <li><code>Serial.println(voltage, 3)</code> แสดงทศนิยมสามตำแหน่ง; <code>delay(500)</code> หน่วงครึ่งวินาที</li>
+      </ol>
+
+      <h3>ตัวอย่าง 6.2: โพเทนชิโอมิเตอร์ควบคุมเอาต์พุต DAC</h3>
+      <p>อ่านค่า ADC1 แล้วแปลงช่วง 0–4095 เป็นรหัส DAC 0–255 ที่ GPIO25 พร้อมจำกัดช่วงด้วย <code>constrain()</code> สามารถวัด GPIO25 เทียบ GND ด้วยมัลติมิเตอร์เพื่อสังเกตแรงดันที่เปลี่ยนตามลูกบิด</p>
+      <div class="code-card"><div class="code-card-header"><strong>ตัวอย่าง 6.2 — ADC to DAC control</strong><button class="copy-btn" type="button" onclick="copyCode('ch6-code2', this)">📋 <span class="th-only">คัดลอกโค้ด</span><span class="en-only">Copy code</span></button></div><pre><code id="ch6-code2">const int ADC_PIN = 34;
+const int DAC_PIN = 25;
+
+void setup() {
+  Serial.begin(115200);
+  analogReadResolution(12);
+  analogSetPinAttenuation(ADC_PIN, ADC_11db);
+}
+
+void loop() {
+  int raw = analogRead(ADC_PIN);
+  int boundedRaw = constrain(raw, 0, 4095);
+  int dacValue = map(boundedRaw, 0, 4095, 0, 255);
+  dacWrite(DAC_PIN, dacValue);
+
+  Serial.print("ADC=");
+  Serial.print(raw);
+  Serial.print(", DAC=");
+  Serial.println(dacValue);
+  delay(50);
+}</code></pre><div class="copy-status" aria-live="polite"></div></div>
+      <h4>อธิบายคำสั่งทีละส่วน</h4>
+      <ol class="line-notes">
+        <li><code>ADC_PIN</code> เป็นอินพุตจากขากลาง pot; <code>DAC_PIN</code> เลือก GPIO25 (DAC1)</li>
+        <li>ตั้ง Serial, ความละเอียด 12 บิต และ attenuation เช่นเดียวกับตัวอย่างแรก</li>
+        <li><code>constrain(raw, 0, 4095)</code> ป้องกันค่าหลุดช่วงก่อนนำไปปรับสเกล</li>
+        <li><code>map(..., 0, 4095, 0, 255)</code> แปลงค่าดิบ ADC ให้ตรงกับ DAC 8 บิต</li>
+        <li><code>dacWrite()</code> ตั้งระดับเอาต์พุต DAC; การเปลี่ยนค่าเร็ว 50 ms ทำให้ตอบสนองต่อการหมุนได้ต่อเนื่อง</li>
+        <li>คาดหมายแรงดันเพิ่ม/ลดตามลูกบิด แต่ค่าจริงไม่จำเป็นต้องเท่ากับสูตรอุดมคติทุกจุด</li>
+      </ol>
+      <div class="warn-box"><strong>ความเข้ากันได้:</strong> ตัวอย่าง DAC นี้สำหรับ Arduino-ESP32 บนชิป ESP32 รุ่นดั้งเดิมที่มี DAC เท่านั้น ไม่สามารถย้ายไป ESP32-S2/S3/C3 โดยสมมติว่ามี <code>dacWrite()</code> และ DAC เหมือนกัน</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch6-lab">
+    <h2 class="section-title" id="ch6-lab"><span class="th-only">ส่วนที่ 5: ใบงานฝึกปฏิบัติ (Lab Practice)</span><span class="en-only">Part 5: Laboratory Practice</span></h2>
+    <div class="card">
+      <h3>ใบงาน 6.1: อ่านค่าโพเทนชิโอมิเตอร์และควบคุม DAC</h3>
+      <p><strong>วัตถุประสงค์:</strong> ทดลองตัวแบ่งแรงดัน อ่าน ADC1 สังเกตผลของการหมุน และเปรียบเทียบระดับแรงดัน DAC</p>
+      <h4>อุปกรณ์</h4>
+      <ul class="content-list">
+        <li>ESP32 DevKit V1 (30-Pin) ที่ใช้ ESP32 รุ่นดั้งเดิม, สาย USB data และ Arduino IDE พร้อม ESP32 board package</li>
+        <li>โพเทนชิโอมิเตอร์ 10 kΩ (3 ขา), breadboard และสาย jumper</li>
+        <li>มัลติมิเตอร์สำหรับวัดแรงดัน DAC (แนะนำ), สายวัด และตัวต้านทาน 1 kΩ สำหรับต่ออนุกรมเป็นอุปกรณ์ป้องกันเสริม</li>
+      </ul>
+      <h4>ขั้นตอนต่อวงจรจริง</h4>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content">ถอด USB ก่อนต่อวงจร วางโพเทนชิโอมิเตอร์บน breadboard โดยแยกขาไม่ให้สัมผัสกัน</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content">ต่อปลายข้างหนึ่งของ pot ไป 3V3 และปลายอีกข้างไป GND; ต่อขากลาง (wiper) ไป GPIO34 (ADC1) ตรวจว่าไม่มีแรงดัน 5 V เข้าขา</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content">ต่อสายวัดมัลติมิเตอร์ขณะวงจรยังไม่จ่ายไฟ: วัด GPIO25 เทียบ GND สำหรับตัวอย่าง 6.2 ห้ามต่อ GPIO25 เข้ากับแหล่งแรงดันหรือเอาต์พุตอื่น</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content">จ่ายไฟ เลือกบอร์ดและพอร์ตให้ตรง เปิด Serial Monitor ที่ 115200 baud แล้วอัปโหลดตัวอย่าง 6.1 สังเกตค่าเมื่อหมุน pot ช้า ๆ จากปลายหนึ่งไปอีกปลาย</div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content">อัปโหลดตัวอย่าง 6.2 บันทึกค่ารหัส DAC และแรงดันที่ GPIO25 ที่ตำแหน่งต่ำ กลาง และสูง ทำซ้ำโดยปิด Wi-Fi/เปิด Wi-Fi เพื่ออภิปรายเหตุผลที่เลือก ADC1</div></div>
+      </div>
+      <div class="info-box lab-actions">
+        <span>ในห้อง Lab 3D ให้เพิ่ม ESP32 และโมดูล Potentiometer 10 kΩ จากรายการอุปกรณ์ ต่อขากลางสัญญาณไปอินพุตแอนะล็อกที่ตัวจำลองแสดง (โดยทั่วไป D34) และต่อไฟเลี้ยง/กราวด์ตามป้ายอุปกรณ์ จากนั้นวางโค้ดตัวอย่าง 6.1 ใน Code Editor เพื่อสังเกตค่าที่เปลี่ยนเมื่อหมุนตัวปรับ ทั้งนี้การจำลอง DAC และแรงดันจริงขึ้นกับความสามารถที่เปิดใช้ใน Lab 3D; ใช้บอร์ดและมัลติมิเตอร์จริงเพื่อยืนยันแรงดัน DAC</span>
+        <a class="btn" href="lab-3d.html">🧪 <span class="th-only">เปิดห้องทดลอง 3D</span><span class="en-only">Open 3D Lab</span></a>
+      </div>
+      <h4>ตารางบันทึกผลการทดลอง</h4>
+      <div class="lesson-table-wrap"><table class="record-table">
+        <thead><tr><th>ตำแหน่ง Pot</th><th>ค่า ADC (0–4095)</th><th>ค่า DAC (0–255)</th><th>แรงดัน GPIO25 เทียบ GND</th><th>ข้อสังเกต</th></tr></thead>
+        <tbody>
+          <tr><td>ต่ำสุด</td><td>____________</td><td>____________</td><td>____________ V</td><td>________________</td></tr>
+          <tr><td>ประมาณกึ่งกลาง</td><td>____________</td><td>____________</td><td>____________ V</td><td>________________</td></tr>
+          <tr><td>สูงสุด</td><td>____________</td><td>____________</td><td>____________ V</td><td>________________</td></tr>
+          <tr><td>เปิด Wi-Fi / ปิด Wi-Fi</td><td>ADC1 เปลี่ยนหรือไม่: ____________</td><td>—</td><td>—</td><td>________________</td></tr>
+        </tbody>
+      </table></div>
+      <p class="chapter-note">ผลจริงอาจคลาดจากค่าทฤษฎี ให้จดค่าที่วัดได้ ไม่ปรับตัวเลขให้ตรงตามสูตร และระบุเครื่องมือ/ย่านวัดที่ใช้</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ch6-review">
+    <h2 class="section-title" id="ch6-review"><span class="th-only">ส่วนที่ 6: สรุปสาระสำคัญและคำถามทบทวน</span><span class="en-only">Part 6: Summary and Review Questions</span></h2>
+    <div class="card">
+      <h3>สรุปสาระสำคัญ / Key points</h3>
+      <ul class="content-list">
+        <li>ADC แปลงแรงดันต่อเนื่องเป็นค่าดิจิทัล; 12 บิตให้รหัส 0–4095 แต่ความละเอียดไม่เท่ากับความแม่นยำ</li>
+        <li>ใช้โพเทนชิโอมิเตอร์เป็นวงจรแบ่งแรงดัน โดยต่อปลายกับ 3V3/GND และขากลางเข้า ADC; ห้ามป้อน 5 V เข้าขา</li>
+        <li>ใช้ ADC1 (GPIO32–39) เมื่อจำเป็นต้องทำงานร่วมกับ Wi-Fi บน ESP32 รุ่นดั้งเดิม</li>
+        <li><code>analogRead()</code> ให้ค่าดิบ, <code>analogReadResolution()</code> ตั้งจำนวนบิต, attenuation เลือกช่วงอ่าน และ <code>map()</code> ปรับสเกล</li>
+        <li>DAC 8 บิตของ ESP32 ดั้งเดิมอยู่ GPIO25/26; <code>dacWrite()</code> รับ 0–255 และไม่เหมาะขับโหลดกำลัง</li>
+        <li>การแปลงเป็นแรงดันด้วยสูตรเป็นค่าประมาณ ควรสอบเทียบและวัดจริงในงานที่ต้องการความแม่นยำ</li>
+      </ul>
+      <h3>คำถามทบทวน / Review questions</h3>
+      <ol class="objective-list">
+        <li>ADC 12 บิตให้ค่ารหัสตั้งแต่เท่าใดถึงเท่าใด และจำนวนระดับทั้งหมดเท่าใด?</li>
+        <li>เหตุใดจึงแนะนำ ADC1 แทน ADC2 เมื่อต้องอ่านค่าระหว่างใช้ Wi-Fi บน ESP32 รุ่นดั้งเดิม?</li>
+        <li>หากอ่าน ADC ได้ 2048 จากช่วง 0–4095 และสมมติช่วงอ้างอิง 3.3 V จงประมาณแรงดันที่วัดได้</li>
+        <li>โพเทนชิโอมิเตอร์สามขาต้องต่ออย่างไรเพื่อให้ขากลางส่งค่าแปรผันไป GPIO34?</li>
+        <li>DAC ของ ESP32 ดั้งเดิมอยู่ที่ขาใด รับค่าช่วงใด และเพราะเหตุใดจึงไม่ควรใช้ขับโหลดโดยตรง?</li>
+      </ol>
+      <button class="btn btn-green" type="button" aria-expanded="false" aria-controls="ch6-answers" onclick="toggleAnswers('ch6-answers', this)"><span class="th-only">ดูแนวคำตอบ</span><span class="en-only">Show suggested answers</span></button>
+      <div class="answer-panel" id="ch6-answers"><ol>
+        <li>0–4095 รวม 4096 ระดับ</li>
+        <li>ADC2 ใช้ทรัพยากรร่วมกับ Wi-Fi จึงอาจอ่านไม่ได้/ไม่เสถียรเมื่อเปิดวิทยุ Wi-Fi; ADC1 ใช้งานร่วมได้</li>
+        <li>ประมาณ 2048 × 3.3 / 4095 ≈ 1.65 V ทั้งนี้เป็นค่าประมาณ ไม่ใช่ค่าที่สอบเทียบ</li>
+        <li>ต่อปลายด้านหนึ่งกับ 3V3 อีกด้านกับ GND และต่อขากลางไป GPIO34 โดยทุกส่วนใช้กราวด์ร่วม</li>
+        <li>GPIO25 (DAC1) หรือ GPIO26 (DAC2), ค่าดิจิทัล 0–255; เอาต์พุตมีข้อจำกัดกระแส/ความแม่นยำ จึงควรใช้กับอินพุตความต้านทานสูงหรือ buffer ไม่ใช่โหลดกำลัง</li>
+      </ol></div>
+    </div>
+  </section>
+  <div class="page-nav">
+    <a href="ch05-gpio.html">← <span class="th-only">บทที่ 05: ขาอินพุต/เอาต์พุต GPIO</span><span class="en-only">Chapter 05: Digital GPIO</span></a>
+    <a href="ch07-pwm.html" class="next"><span class="th-only">บทที่ 07: สัญญาณ PWM</span><span class="en-only">Chapter 07: PWM</span> →</a>
+  </div>
+</div>
+</main>
+<footer><strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong><strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong></footer>
+<script>
+const CURRENT_PAGE = 'ch06';
+function toggleAnswers(panelId, button) {
+  const panel = document.getElementById(panelId);
+  const isOpen = button.getAttribute('aria-expanded') === 'true';
+  panel.style.display = isOpen ? 'none' : 'block';
+  button.setAttribute('aria-expanded', String(!isOpen));
+}
+function copyCode(codeId, button) {
+  const code = document.getElementById(codeId).textContent;
+  const status = button.closest('.code-card').querySelector('.copy-status');
+  const report = copied => {
+    status.textContent = copied ? 'คัดลอกโค้ดแล้ว / Code copied.' : 'คัดลอกไม่สำเร็จ กรุณาเลือกและคัดลอกด้วยตนเอง / Copy failed; please copy manually.';
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(code).then(() => report(true)).catch(() => report(fallbackCopy(code)));
+  } else {
+    report(fallbackCopy(code));
+  }
+}
+function fallbackCopy(text) {
+  const temporary = document.createElement('textarea');
+  temporary.value = text;
+  temporary.setAttribute('readonly', '');
+  temporary.style.position = 'fixed';
+  temporary.style.opacity = '0';
+  document.body.appendChild(temporary);
+  temporary.select();
+  let copied = false;
+  try { copied = document.execCommand('copy'); } finally { temporary.remove(); }
+  return copied;
+}
+</script>
+<script src="js/nav.js"></script>
+</body>
+</html>
