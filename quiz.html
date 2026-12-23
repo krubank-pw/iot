@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="th" data-title-th="แบบทดสอบทบทวน" data-title-en="Review Quizzes">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบทบทวน</title>
+<script>try { if (localStorage.getItem('lang') === 'en') document.documentElement.lang = 'en'; } catch (error) { console.warn('Language preference is unavailable.', error); }</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<header class="page-header">
+  <div class="page-header-inner">
+    <span class="page-header-icon" aria-hidden="true">📝</span>
+    <div>
+      <h1><span class="th-only">แบบทดสอบทบทวน</span><span class="en-only">Review Quizzes</span></h1>
+      <p><span class="th-only">เลือกเรื่องและทำข้อสอบได้ตามลำดับที่ต้องการ</span><span class="en-only">Choose a topic and answer questions in any order.</span></p>
+    </div>
+  </div>
+</header>
+<main id="main-content" tabindex="-1">
+  <div class="container quiz-page">
+    <p class="quiz-storage-notice" id="storageNotice" role="status" hidden></p>
+    <section id="topicSelection" aria-labelledby="topicsHeading">
+      <h2 class="section-title" id="topicsHeading"><span class="th-only">เลือกเรื่องที่ต้องการทบทวน</span><span class="en-only">Choose a review topic</span></h2>
+      <div class="quiz-topic-grid" id="topicList"></div>
+    </section>
+    <section id="quizSession" aria-labelledby="quizHeading" hidden>
+      <button class="quiz-back" id="backToTopics" type="button"><span class="th-only">← เลือกเรื่องอื่น</span><span class="en-only">← Choose another topic</span></button>
+      <div class="quiz-session-heading">
+        <div>
+          <p class="quiz-topic-group" id="activeGroup"></p>
+          <h2 id="quizHeading"></h2>
+          <p id="activeDescription"></p>
+        </div>
+        <p class="quiz-best" id="activeBest"></p>
+      </div>
+      <div class="quiz-navigator-wrap">
+        <h3><span class="th-only">เลือกข้อที่ต้องการทำ</span><span class="en-only">Choose a question</span></h3>
+        <div class="quiz-navigator" id="questionNavigator" aria-label="Question navigator"></div>
+        <div class="quiz-legend">
+          <span><i class="legend-dot unanswered"></i><span class="th-only">ยังไม่ตอบ</span><span class="en-only">Unanswered</span></span>
+          <span><i class="legend-dot pending"></i><span class="th-only">ตอบแล้ว รอตรวจ</span><span class="en-only">Answered, not checked</span></span>
+          <span><i class="legend-dot correct"></i><span class="th-only">ตรวจแล้วถูก</span><span class="en-only">Correct</span></span>
+          <span><i class="legend-dot incorrect"></i><span class="th-only">ตรวจแล้วผิด</span><span class="en-only">Incorrect</span></span>
+        </div>
+      </div>
+      <div class="quiz-question-card" id="questionCard" aria-live="polite"></div>
+      <div class="quiz-controls">
+        <button class="quiz-action secondary" id="previousQuestion" type="button"><span class="th-only">← ข้อก่อนหน้า</span><span class="en-only">← Previous</span></button>
+        <button class="quiz-action" id="checkQuestion" type="button"><span class="th-only">ตรวจข้อนี้</span><span class="en-only">Check this answer</span></button>
+        <button class="quiz-action secondary" id="nextQuestion" type="button"><span class="th-only">ข้อถัดไป →</span><span class="en-only">Next →</span></button>
+      </div>
+      <div class="quiz-submit-row">
+        <button class="quiz-action submit" id="submitQuiz" type="button"><span class="th-only">ส่งคำตอบทั้งชุด</span><span class="en-only">Submit all answers</span></button>
+        <button class="quiz-action secondary" id="retryQuiz" type="button" hidden><span class="th-only">ทำเรื่องนี้ใหม่</span><span class="en-only">Retry this topic</span></button>
+      </div>
+      <div class="quiz-summary" id="quizSummary" role="status" tabindex="-1" hidden></div>
+    </section>
+  </div>
+</main>
+<footer><strong class="th-only">สื่อการเรียนการสอน วิชา Internet of Things (IoT)</strong><strong class="en-only">Teaching Materials: Internet of Things (IoT)</strong></footer>
+<script>const CURRENT_PAGE = 'quiz';</script>
+<script src="js/quiz-data.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/nav.js"></script>
+</body>
+</html>

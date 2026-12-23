@@ -32,9 +32,11 @@ document.addEventListener('DOMContentLoaded', function () {
               '</div>' +
             '</div>' +
             '<div class="nav-dropdown">' +
-              '<button class="nav-dropdown-toggle ' + (['projects', 'downloads', 'quiz', 'appendix', 'c-programming'].includes(page) ? 'active' : '') + '" type="button"><span class="th-only">คลังความรู้</span><span class="en-only">Resources</span> <span class="nav-chevron">▼</span></button>' +
+              '<button class="nav-dropdown-toggle ' + (['projects', 'showcase-2-69', 'sensors-library', 'downloads', 'quiz', 'appendix', 'c-programming'].includes(page) ? 'active' : '') + '" type="button"><span class="th-only">คลังความรู้</span><span class="en-only">Resources</span> <span class="nav-chevron">▼</span></button>' +
               '<div class="nav-dropdown-menu">' +
                 '<a href="projects.html">💡 <span class="th-only">รวมไอเดียโปรเจกต์ IoT</span><span class="en-only">IoT Project Ideas</span></a>' +
+                '<a href="showcase-2-69.html">🏆 <span class="th-only">ผลงานนักศึกษา</span><span class="en-only">Student Showcase</span></a>' +
+                '<a href="sensors-library.html">🧰 <span class="th-only">คลังเซนเซอร์และโค้ด ESP32</span><span class="en-only">ESP32 Sensor Library</span></a>' +
                 '<a href="appendix-ide2.html">🛠️ <span class="th-only">ภาคผนวก: Arduino IDE 2.0</span><span class="en-only">Appendix: IDE 2.0</span></a>' +
                 '<a href="downloads.html">📥 <span class="th-only">ดาวน์โหลดใบงาน PDF</span><span class="en-only">Download PDF Labs</span></a>' +
                 '<a href="quiz.html">📝 <span class="th-only">แบบทดสอบทบทวน</span><span class="en-only">Review Quizzes</span></a>' +
