@@ -63,6 +63,9 @@
   .prop-row input[type="range"] { width: 100%; accent-color: #2563eb; }
   .prop-check { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; color: #1e3a8a; cursor: pointer; }
   .prop-readout { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 7px; padding: 0.38rem 0.55rem; font-size: 0.75rem; font-weight: 700; color: #1d4ed8; margin-top: 0.3rem; }
+  .resistor-band-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem; margin-top: 0.28rem; color: #475569; font-size: 0.68rem; font-weight: 600; line-height: 1.4; }
+  .resistor-band-entry { display: inline-flex; align-items: center; gap: 0.16rem; white-space: nowrap; }
+  .resistor-band-swatch { width: 8px; height: 8px; display: inline-block; border: 1px solid rgba(15,23,42,0.28); border-radius: 50%; flex: 0 0 auto; }
   .dmm-auto-label { display: inline-block; margin-right: 0.35rem; padding: 0.05rem 0.32rem; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 0.65rem; }
   .dmm-sockets { display: grid; grid-template-columns: 1fr 1fr; gap: 0.28rem; margin-top: 0.4rem; font-size: 0.68rem; }
   .dmm-socket { display: flex; justify-content: space-between; gap: 0.3rem; padding: 0.28rem 0.35rem; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; }
@@ -505,7 +508,8 @@ function spawnComponent(typeId, customPos, customRotY, customScaleX, customProps
   const props = Object.assign({}, spec.defaultProps || {}, customProps || {});
   const record = { uid, typeId, group, pinMeshes, props, labelEl };
   if (typeId === 'resistor' && group.userData.updateResistorBands) {
-    group.userData.updateResistorBands(props.resistance);
+    props.bandCount = Number(props.bandCount) === 4 ? 4 : 5;
+    group.userData.updateResistorBands(props.resistance, props.bandCount);
     labelEl.textContent = 'ตัวต้านทาน ' + props.resistance + 'Ω';
   }
   placedParts.push(record);
@@ -763,6 +767,29 @@ function renderCalibratorUI(record) {
     </div>`;
 }
 
+function updateResistorBandSummary(record, summaryElement) {
+  const el = summaryElement || document.getElementById('resistorBandSummary');
+  if (!el || record.typeId !== 'resistor') return;
+  const bandCount = Number(record.props.bandCount) === 4 ? 4 : 5;
+  const bands = window.getResistorBandColors(record.props.resistance, bandCount);
+  el.textContent = '';
+  bands.forEach((band, index) => {
+    if (index > 0) el.appendChild(document.createTextNode(' • '));
+    const entry = document.createElement('span');
+    entry.className = 'resistor-band-entry';
+    const swatch = document.createElement('span');
+    swatch.className = 'resistor-band-swatch';
+    swatch.style.backgroundColor = '#' + band.hex.toString(16).padStart(6, '0');
+    swatch.setAttribute('aria-label', band.name);
+    entry.appendChild(swatch);
+    entry.appendChild(document.createTextNode(band.name));
+    el.appendChild(entry);
+  });
+  el.appendChild(document.createTextNode(bands.length === 1
+    ? ' (จัมเปอร์ 0Ω)'
+    : (bandCount === 4 ? ' (±5%)' : ' (±1%)')));
+}
+
 function openInspector(record) {
   const spec = window.LAB_COMPONENTS[record.typeId];
   document.getElementById('inspTitle').textContent = spec.name;
@@ -776,10 +803,18 @@ function openInspector(record) {
     row.className = 'prop-row';
     if (field.type === 'number' || field.type === 'text') {
       row.innerHTML = '<label>' + field.label + '</label><input type="' + field.type + '" value="' + record.props[field.key] + '">';
+      if (record.typeId === 'resistor' && field.key === 'resistance') {
+        const summary = document.createElement('div');
+        summary.id = 'resistorBandSummary';
+        summary.className = 'resistor-band-summary';
+        row.appendChild(summary);
+        updateResistorBandSummary(record, summary);
+      }
       row.querySelector('input').oninput = e => {
         record.props[field.key] = (field.type === 'number') ? (parseFloat(e.target.value) || 0) : e.target.value;
         if (record.typeId === 'resistor' && record.group.userData.updateResistorBands) {
-          record.group.userData.updateResistorBands(record.props.resistance);
+          record.group.userData.updateResistorBands(record.props.resistance, record.props.bandCount);
+          updateResistorBandSummary(record);
           record.labelEl.textContent = 'ตัวต้านทาน ' + record.props.resistance + 'Ω';
         }
         updateInspectorReadout(record);
@@ -794,8 +829,23 @@ function openInspector(record) {
         placedParts.filter(p => p.typeId === 'multimeter').forEach(updateInspectorReadout);
       };
     } else if (field.type === 'select') {
-      row.innerHTML = '<label>' + field.label + '</label><select>' + field.options.map(o => '<option value="' + o + '"' + (record.props[field.key] === o ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>';
-      row.querySelector('select').onchange = e => { record.props[field.key] = e.target.value; updateInspectorReadout(record); };
+      const options = field.options.map(option => {
+        const value = typeof option === 'object' ? option.value : option;
+        const label = typeof option === 'object' ? option.label : option;
+        const selected = field.key === 'bandCount'
+          ? Number(record.props[field.key]) === Number(value)
+          : record.props[field.key] === value;
+        return '<option value="' + value + '"' + (selected ? ' selected' : '') + '>' + label + '</option>';
+      }).join('');
+      row.innerHTML = '<label>' + field.label + '</label><select>' + options + '</select>';
+      row.querySelector('select').onchange = e => {
+        record.props[field.key] = field.key === 'bandCount' ? Number(e.target.value) : e.target.value;
+        if (record.typeId === 'resistor' && field.key === 'bandCount') {
+          record.group.userData.updateResistorBands(record.props.resistance, record.props.bandCount);
+          updateResistorBandSummary(record);
+        }
+        updateInspectorReadout(record);
+      };
     } else if (field.type === 'checkbox') {
       row.innerHTML = '<label class="prop-check"><input type="checkbox"' + (record.props[field.key] ? ' checked' : '') + '> ' + field.label + '</label>';
       row.querySelector('input').onchange = e => {
@@ -953,6 +1003,7 @@ function undoAction() {
     }
   });
   selectPart(null);
+  refreshMultimeterReadouts();
 }
 
 function rotateSelected() { if (selectedPart) { saveUndoSnapshot(); selectedPart.group.rotation.y += Math.PI / 2; rebuildAllWires(); } }
@@ -1349,6 +1400,151 @@ function getLedProbeVoltage(dmm) {
   return null;
 }
 
+function calculateEquivalentResistance(dmm) {
+  const connections = dmm.group.userData.probeConnections || {};
+  const pinForConnection = connection => {
+    if (!connection) return null;
+    const part = placedParts.find(p => p.uid === connection.partUid);
+    return part && part.pinMeshes.find(pin => pin.userData.pinId === connection.pinId);
+  };
+  const redPin = pinForConnection(connections.VPLUS);
+  const blackPin = pinForConnection(connections.COM);
+  if (!redPin || !blackPin) return null;
+
+  const parent = new Map(), rank = new Map();
+  const addNode = key => {
+    if (!parent.has(key)) {
+      parent.set(key, key);
+      rank.set(key, 0);
+    }
+  };
+  const find = key => {
+    let root = key;
+    while (parent.get(root) !== root) root = parent.get(root);
+    while (key !== root) {
+      const next = parent.get(key);
+      parent.set(key, root);
+      key = next;
+    }
+    return root;
+  };
+  const union = (keyA, keyB) => {
+    if (!parent.has(keyA) || !parent.has(keyB)) return;
+    let rootA = find(keyA), rootB = find(keyB);
+    if (rootA === rootB) return;
+    if (rank.get(rootA) < rank.get(rootB)) [rootA, rootB] = [rootB, rootA];
+    parent.set(rootB, rootA);
+    if (rank.get(rootA) === rank.get(rootB)) rank.set(rootA, rank.get(rootA) + 1);
+  };
+  const pinKey = pin => normalizePartPinKey(pin.userData.partUid, pin.userData.pinId);
+  const partPinKey = (part, pinId) => normalizePartPinKey(part.uid, pinId);
+
+  placedParts.forEach(part => part.pinMeshes.forEach(pin => addNode(pinKey(pin))));
+  const sameNetPin = new Map();
+  placedParts.forEach(part => part.pinMeshes.forEach(pin => {
+    const key = pinKey(pin);
+    if (sameNetPin.has(key)) union(key, sameNetPin.get(key));
+    else sameNetPin.set(key, key);
+  }));
+  wires.forEach(wire => union(pinKey(wire.fromPin), pinKey(wire.toPin)));
+
+  placedParts.forEach(part => {
+    if (part.typeId === 'pushbutton-4p') {
+      union(partPinKey(part, 'A1'), partPinKey(part, 'A2'));
+      union(partPinKey(part, 'B1'), partPinKey(part, 'B2'));
+      if (part.props.pressed) union(partPinKey(part, 'A1'), partPinKey(part, 'B1'));
+    } else if (part.typeId === 'button' && part.props.pressed) {
+      union(partPinKey(part, 'SIG'), partPinKey(part, 'GND'));
+    }
+  });
+
+  const nodeRed = find(pinKey(redPin)), nodeBlack = find(pinKey(blackPin));
+  if (nodeRed === nodeBlack) return 0;
+
+  const edges = [];
+  const adjacency = new Map();
+  const addEdge = (nodeA, nodeB, resistance) => {
+    if (nodeA === nodeB) return;
+    const edge = { nodeA: nodeA, nodeB: nodeB, resistance: resistance };
+    edges.push(edge);
+    if (!adjacency.has(nodeA)) adjacency.set(nodeA, []);
+    if (!adjacency.has(nodeB)) adjacency.set(nodeB, []);
+    adjacency.get(nodeA).push(edge);
+    adjacency.get(nodeB).push(edge);
+  };
+  placedParts.filter(part => part.typeId === 'resistor').forEach(resistor => {
+    const resistance = Number(resistor.props.resistance);
+    if (!Number.isFinite(resistance) || resistance <= 0) return;
+    const pin1 = resistor.pinMeshes.find(pin => pin.userData.pinId === 'R1');
+    const pin2 = resistor.pinMeshes.find(pin => pin.userData.pinId === 'R2');
+    if (pin1 && pin2) addEdge(find(pinKey(pin1)), find(pinKey(pin2)), resistance);
+  });
+
+  const connectedNodes = new Set([nodeRed]), queue = [nodeRed];
+  for (let index = 0; index < queue.length; index++) {
+    const current = queue[index];
+    (adjacency.get(current) || []).forEach(edge => {
+      const next = edge.nodeA === current ? edge.nodeB : edge.nodeA;
+      if (!connectedNodes.has(next)) {
+        connectedNodes.add(next);
+        queue.push(next);
+      }
+    });
+  }
+  if (!connectedNodes.has(nodeBlack)) return null;
+
+  const unknownNodes = Array.from(connectedNodes).filter(node => node !== nodeBlack);
+  const nodeIndex = new Map(unknownNodes.map((node, index) => [node, index]));
+  const matrix = unknownNodes.map(() => Array(unknownNodes.length).fill(0));
+  edges.forEach(edge => {
+    if (!connectedNodes.has(edge.nodeA) || !connectedNodes.has(edge.nodeB)) return;
+    const conductance = 1 / edge.resistance;
+    const indexA = nodeIndex.get(edge.nodeA), indexB = nodeIndex.get(edge.nodeB);
+    if (indexA !== undefined) matrix[indexA][indexA] += conductance;
+    if (indexB !== undefined) matrix[indexB][indexB] += conductance;
+    if (indexA !== undefined && indexB !== undefined) {
+      matrix[indexA][indexB] -= conductance;
+      matrix[indexB][indexA] -= conductance;
+    }
+  });
+
+  const redIndex = nodeIndex.get(nodeRed);
+  if (redIndex === undefined) return null;
+  const current = Array(unknownNodes.length).fill(0);
+  current[redIndex] = 1;
+  for (let column = 0; column < matrix.length; column++) {
+    let pivotRow = column;
+    for (let row = column + 1; row < matrix.length; row++) {
+      if (Math.abs(matrix[row][column]) > Math.abs(matrix[pivotRow][column])) pivotRow = row;
+    }
+    if (Math.abs(matrix[pivotRow][column]) < 1e-12) return null;
+    if (pivotRow !== column) {
+      [matrix[column], matrix[pivotRow]] = [matrix[pivotRow], matrix[column]];
+      [current[column], current[pivotRow]] = [current[pivotRow], current[column]];
+    }
+    for (let row = column + 1; row < matrix.length; row++) {
+      const factor = matrix[row][column] / matrix[column][column];
+      if (factor === 0) continue;
+      for (let col = column; col < matrix.length; col++) matrix[row][col] -= factor * matrix[column][col];
+      current[row] -= factor * current[column];
+    }
+  }
+  const voltage = Array(matrix.length).fill(0);
+  for (let row = matrix.length - 1; row >= 0; row--) {
+    let value = current[row];
+    for (let col = row + 1; col < matrix.length; col++) value -= matrix[row][col] * voltage[col];
+    voltage[row] = value / matrix[row][row];
+  }
+  const equivalent = voltage[redIndex];
+  return Number.isFinite(equivalent) && equivalent > 0 ? equivalent : null;
+}
+
+function formatResistance(resistance) {
+  if (resistance < 1000) return resistance.toFixed(1) + ' Ω';
+  if (resistance < 1000000) return (resistance / 1000).toFixed(2) + ' kΩ';
+  return (resistance / 1000000).toFixed(2) + ' MΩ';
+}
+
 function computeMultimeterValue(dmm) {
   const mode = (dmm && dmm.props && dmm.props.mode) || 'DCV';
   if (mode === 'OFF') return '';
@@ -1356,14 +1552,11 @@ function computeMultimeterValue(dmm) {
   const bothInputsConnected = hasBothDmmInputsConnected(dmm);
 
   if (mode.startsWith('Ω') || mode.startsWith('continuity')) {
-    if (!bothInputsConnected) return 'OL';
-    const resistors = placedParts.filter(p => p.typeId === 'resistor');
-    for (let i = 0; i < resistors.length; i++) {
-      const res = resistors[i];
-      if ((arePartPinsConnected(dmm.uid, 'VPLUS', res.uid, 'R1') && arePartPinsConnected(dmm.uid, 'COM', res.uid, 'R2')) ||
-          (arePartPinsConnected(dmm.uid, 'VPLUS', res.uid, 'R2') && arePartPinsConnected(dmm.uid, 'COM', res.uid, 'R1'))) {
-        return mode.startsWith('continuity') ? (res.props.resistance <= 50 ? '0.00 Ω 🔔' : 'OL') : (Number(res.props.resistance).toFixed(1) + ' Ω');
-      }
+    const resistance = calculateEquivalentResistance(dmm);
+    if (resistance !== null) {
+      return mode.startsWith('continuity')
+        ? (resistance <= 50 ? '0.00 Ω 🔔' : 'OL')
+        : formatResistance(resistance);
     }
     if (mode.startsWith('continuity')) {
       const diodes = placedParts.filter(p => p.typeId === 'diode');
@@ -1376,7 +1569,6 @@ function computeMultimeterValue(dmm) {
             arePartPinsConnected(dmm.uid, 'COM', leds[i].uid, 'CATHODE')) return '1.8 V';
       }
     }
-    if (arePartPinsConnected(dmm.uid, 'VPLUS', dmm.uid, 'COM')) return mode.startsWith('continuity') ? '0.00 Ω 🔔' : '0.00 Ω';
     return 'OL';
   }
 

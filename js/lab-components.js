@@ -108,30 +108,54 @@ function bindRealLedDomeMaterial(model, group, defaultHex) {
   }
 }
 
-// คำนวณสีแถบความต้านทาน 4 แถบอัตโนมัติตามค่าโอห์ม
-window.getResistorBandColors = function (ohms) {
-  const digitColors = [
-    0x111111, // 0 ดำ
-    0x7c3f1c, // 1 น้ำตาล
-    0xdc2626, // 2 แดง
-    0xf97316, // 3 ส้ม
-    0xfacc15, // 4 เหลือง
-    0x16a34a, // 5 เขียว
-    0x2563eb, // 6 น้ำเงิน
-    0x9333ea, // 7 ม่วง
-    0x64748b, // 8 เทา
-    0xffffff  // 9 ขาว
+// คำนวณแถบสีตัวต้านทานมาตรฐาน IEC สำหรับแบบ 4 หรือ 5 แถบ
+window.getResistorBandColors = function (ohms, bandCount = 5) {
+  const colors = [
+    { name: 'ดำ', hex: 0x09090b },
+    { name: 'น้ำตาล', hex: 0x5c2808 },
+    { name: 'แดง', hex: 0xe11d1d },
+    { name: 'ส้ม', hex: 0xf97316 },
+    { name: 'เหลือง', hex: 0xfacc15 },
+    { name: 'เขียว', hex: 0x15803d },
+    { name: 'น้ำเงิน', hex: 0x1e3a8a },
+    { name: 'ม่วง', hex: 0x6d28d9 },
+    { name: 'เทา', hex: 0x52525b },
+    { name: 'ขาว', hex: 0xf8fafc }
   ];
-  const val = Math.max(1, Number(ohms) || 220);
-  let exp = Math.max(0, Math.min(7, Math.floor(Math.log10(val) - 1 + 1e-9)));
-  let significant = Math.round(val / Math.pow(10, exp));
-  if (significant >= 100 && exp < 7) {
+  const count = Number(bandCount) === 4 ? 4 : 5;
+  const rawValue = Number(ohms);
+  if (rawValue === 0) return [{ name: colors[0].name, role: 'Jumper 0Ω', hex: colors[0].hex }];
+
+  const minimum = count === 5 ? 1 : 0.1;
+  const maximum = count === 5 ? 99900000 : 99000000;
+  const value = Math.min(maximum, Math.max(minimum, Number.isFinite(rawValue) ? rawValue : 220));
+  const significantDigits = count - 2;
+  let exponent = Math.floor(Math.log10(value)) - significantDigits + 1;
+  let significant = Math.round(value / Math.pow(10, exponent));
+  const largestSignificant = Math.pow(10, significantDigits);
+  if (significant >= largestSignificant) {
     significant = Math.round(significant / 10);
-    exp++;
+    exponent++;
+  } else if (significant < largestSignificant / 10) {
+    exponent--;
+    significant = Math.round(value / Math.pow(10, exponent));
   }
-  const d1 = Math.floor(significant / 10) % 10;
-  const d2 = significant % 10;
-  return [digitColors[d1], digitColors[d2], digitColors[exp], 0xd4af37];
+
+  const digits = String(significant).padStart(significantDigits, '0').split('').map(Number);
+  const bands = digits.map((digit, index) => ({
+    name: colors[digit].name,
+    role: 'หลักที่ ' + (index + 1),
+    hex: colors[digit].hex
+  }));
+  bands.push(exponent === -1
+    ? { name: 'ทอง', role: 'ตัวคูณ', hex: 0xca8a04 }
+    : exponent === -2
+      ? { name: 'เงิน', role: 'ตัวคูณ', hex: 0x94a3b8 }
+      : { name: colors[exponent].name, role: 'ตัวคูณ', hex: colors[exponent].hex });
+  bands.push(count === 5
+    ? { name: 'น้ำตาล', role: 'คลาดเคลื่อน', hex: 0x5c2808 }
+    : { name: 'ทอง', role: 'คลาดเคลื่อน', hex: 0xca8a04 });
+  return bands;
 };
 
 // สร้างพื้นผิว Canvas สำหรับจอ LCD / OLED / Multimeter
@@ -1561,23 +1585,172 @@ window.LAB_COMPONENTS = {
     id: 'resistor', file: 'resistor', name: 'ตัวต้านทานขาเสียบ (Resistor)',
     category: 'ชิ้นส่วนขาเสียบ', desc: 'ตัวต้านทานแกนตรง (เปลี่ยนแถบสีอัตโนมัติตามค่า Ω)',
     span: 1.6,
-    defaultProps: { resistance: 220 },
-    propSchema: [{ key: 'resistance', label: 'ความต้านทาน (Ω)', type: 'number', min: 1, max: 10000000, step: 10 }],
+    defaultProps: { resistance: 220, bandCount: 5 },
+    propSchema: [
+      { key: 'resistance', label: 'ความต้านทาน (Ω)', type: 'number', min: 1, max: 10000000, step: 10 },
+      { key: 'bandCount', label: 'จำนวนแถบสี', type: 'select', options: [
+        { value: 5, label: '5 แถบ (±1%)' },
+        { value: 4, label: '4 แถบ (±5%)' }
+      ] }
+    ],
     decorate: function (group) {
-      const bands = [];
-      [-0.24, -0.08, 0.08, 0.30].forEach(ox => {
-        const m = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
-        const r = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.045, 16), m);
-        r.rotation.z = Math.PI / 2;
-        r.position.set(ox, 0.74, 0);
-        group.add(r);
-        bands.push(m);
-      });
-      group.userData.updateResistorBands = function (ohms) {
-        const cols = window.getResistorBandColors(ohms);
-        bands.forEach((m, i) => m.color.setHex(cols[i]));
+      const visual = {
+        ohms: 220,
+        bandCount: 5,
+        bodyMesh: null,
+        bodyBounds: null,
+        bodySize: null,
+        bodyMaterials: [],
+        axisIndex: -1
       };
-      group.userData.updateResistorBands(220);
+      group.userData._resistorVisual = visual;
+      const setResistorColor = (material, hex) => {
+        material.color.setHex(hex);
+        if ((!THREE.ColorManagement || !THREE.ColorManagement.enabled) &&
+            typeof material.color.convertSRGBToLinear === 'function') {
+          material.color.convertSRGBToLinear();
+        }
+      };
+      group.children.filter(child => child.isMesh && child.material).forEach(child => {
+        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        visual.bodyMaterials.push.apply(visual.bodyMaterials, materials);
+      });
+      group.userData.updateResistorBands = function (ohms, bandCount) {
+        visual.ohms = Number.isFinite(Number(ohms)) ? Number(ohms) : 220;
+        visual.bandCount = Number(bandCount) === 4 ? 4 : 5;
+        const colors = window.getResistorBandColors(visual.ohms, visual.bandCount);
+        const bodyHex = visual.bandCount === 4 ? 0xc6935a : 0x2998e0;
+        visual.bodyMaterials.forEach(material => {
+          if (!material.color) return;
+          material.map = null;
+          material.emissiveMap = null;
+          material.roughnessMap = null;
+          material.metalnessMap = null;
+          material.aoMap = null;
+          material.normalMap = null;
+          material.vertexColors = false;
+          setResistorColor(material, bodyHex);
+          material.emissive.setHex(0x000000);
+          material.emissiveIntensity = 0;
+          material.transparent = false;
+          material.opacity = 1;
+          material.roughness = 0.85;
+          material.metalness = 0.0;
+          material.envMapIntensity = 0.1;
+          material.needsUpdate = true;
+        });
+        if (!visual.bodyMesh || !visual.bodyBounds || !visual.bodySize) return;
+
+        visual.bodyMesh.children.slice().filter(child => child.userData.isDynamicResistorBand).forEach(mesh => {
+          visual.bodyMesh.remove(mesh);
+          mesh.geometry.dispose();
+          if (Array.isArray(mesh.material)) mesh.material.forEach(material => material.dispose());
+          else mesh.material.dispose();
+        });
+
+        const dimensions = [visual.bodySize.x, visual.bodySize.y, visual.bodySize.z];
+        const crossAxes = [0, 1, 2].filter(axis => axis !== visual.axisIndex);
+        const length = dimensions[visual.axisIndex];
+        const bodyR = Math.max(dimensions[crossAxes[0]], dimensions[crossAxes[1]]) / 2;
+        const radius = bodyR * 1.04;
+        const thickness = length * 0.08;
+        const spacing = length * 0.14;
+        const regularCount = colors.length - 1;
+        const firstOffset = regularCount > 0 ? -((regularCount - 1) * spacing) / 2 : 0;
+        const cylinderAxis = new THREE.Vector3(
+          visual.axisIndex === 0 ? 1 : 0,
+          visual.axisIndex === 1 ? 1 : 0,
+          visual.axisIndex === 2 ? 1 : 0
+        );
+        const center = visual.bodyBounds.getCenter(new THREE.Vector3());
+
+        colors.forEach((bandColor, index) => {
+          const offset = colors.length === 1
+            ? 0
+            : index < regularCount
+              ? firstOffset + index * spacing
+              : firstOffset + (regularCount - 1) * spacing + spacing * 1.5;
+          const position = center.clone();
+          position.setComponent(visual.axisIndex, center.getComponent(visual.axisIndex) + offset);
+          const bandMaterial = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            roughness: 0.92,
+            metalness: bandColor.name === 'ทอง' || bandColor.name === 'เงิน' ? 0.35 : 0.0,
+            envMapIntensity: 0.0,
+            emissive: 0x000000,
+            emissiveIntensity: 0,
+            transparent: false,
+            opacity: 1,
+            side: THREE.DoubleSide,
+            polygonOffset: true,
+            polygonOffsetFactor: -1,
+            polygonOffsetUnits: -1
+          });
+          setResistorColor(bandMaterial, bandColor.hex);
+          const bandMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(radius, radius, thickness, 32, 1, false),
+            bandMaterial
+          );
+          bandMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), cylinderAxis);
+          bandMesh.position.copy(position);
+          bandMesh.visible = true;
+          bandMesh.userData.isDynamicResistorBand = true;
+          bandMesh.castShadow = true;
+          bandMesh.receiveShadow = true;
+          visual.bodyMesh.add(bandMesh);
+        });
+      };
+      group.userData.updateResistorBands(220, 5);
+    },
+    onModelLoaded: function (model, group) {
+      const visual = group.userData._resistorVisual;
+      const meshes = [];
+      model.traverse(child => {
+        if (!child.isMesh || !child.geometry) return;
+        if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
+        const bounds = child.geometry.boundingBox;
+        const size = bounds.getSize(new THREE.Vector3());
+        meshes.push({ mesh: child, bounds: bounds, size: size });
+      });
+
+      const body = meshes.find(entry => {
+        const dimensions = [entry.size.x, entry.size.y, entry.size.z];
+        const axisIndex = dimensions.indexOf(Math.max.apply(null, dimensions));
+        const crossSizes = dimensions.filter((size, index) => index !== axisIndex);
+        const crossRatio = Math.min(crossSizes[0], crossSizes[1]) / Math.max(crossSizes[0], crossSizes[1]);
+        return dimensions[axisIndex] > Math.max(crossSizes[0], crossSizes[1]) * 2 &&
+          crossRatio > 0.75 && crossRatio < 1.35;
+      });
+      if (!body) {
+        console.warn('ไม่พบ Mesh ตัวถังของตัวต้านทานในโมเดล GLB');
+        return;
+      }
+
+      const dimensions = [body.size.x, body.size.y, body.size.z];
+      visual.axisIndex = dimensions.indexOf(Math.max.apply(null, dimensions));
+      const embeddedBands = meshes.filter(entry => {
+        if (entry === body) return false;
+        const entryDimensions = [entry.size.x, entry.size.y, entry.size.z];
+        const cross = [0, 1, 2].filter(axis => axis !== visual.axisIndex).map(axis => entryDimensions[axis]);
+        return entryDimensions[visual.axisIndex] < Math.max(cross[0], cross[1]) * 0.5 &&
+          Math.min(cross[0], cross[1]) / Math.max(cross[0], cross[1]) > 0.75;
+      });
+      embeddedBands.forEach(entry => { entry.mesh.visible = false; });
+
+      visual.bodyMaterials = [];
+      const materials = Array.isArray(body.mesh.material) ? body.mesh.material : [body.mesh.material];
+      const clonedMaterials = materials.map(material => {
+        const cloned = material.clone();
+        cloned.map = null;
+        cloned.vertexColors = false;
+        visual.bodyMaterials.push(cloned);
+        return cloned;
+      });
+      body.mesh.material = Array.isArray(body.mesh.material) ? clonedMaterials : clonedMaterials[0];
+      visual.bodyMesh = body.mesh;
+      visual.bodyBounds = body.bounds.clone();
+      visual.bodySize = body.size.clone();
+      group.userData.updateResistorBands(visual.ohms, visual.bandCount);
     },
     pins: [
       { id: 'R1', label: '1. R1', x: -0.736, y: 0.993, z: 0 },
@@ -1695,10 +1868,18 @@ window.LAB_COMPONENTS = {
         scr.ctx.fillStyle = '#09090b';
         scr.ctx.font = 'bold 14px sans-serif';
         scr.ctx.fillText('Auto', 128, 16);
-        scr.ctx.font = 'bold ' + (reading.length > 7 ? '34px' : '48px') + ' monospace';
+        const maxTextWidth = 224;
+        scr.ctx.font = 'bold 48px monospace';
+        const readingWidth = scr.ctx.measureText(reading).width;
+        const readingFontSize = Math.min(48, Math.max(20, 48 * maxTextWidth / readingWidth));
+        scr.ctx.font = 'bold ' + readingFontSize + 'px monospace';
         scr.ctx.fillText(reading, 128, 61);
         if (unit) {
           scr.ctx.font = 'bold 18px monospace';
+          const unitWidth = scr.ctx.measureText(unit).width;
+          if (unitWidth > maxTextWidth) {
+            scr.ctx.font = 'bold ' + Math.max(12, 18 * maxTextWidth / unitWidth) + 'px monospace';
+          }
           scr.ctx.fillText(unit, 128, 91);
         }
         scr.ctx.font = 'bold 12px sans-serif';

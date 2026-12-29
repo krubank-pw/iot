@@ -111,7 +111,8 @@ nav {
 .nav-dropdown-toggle.active { background: #f97316; color: #fff; font-weight: 700; }
 .nav-chevron { font-size: 0.6rem; opacity: 0.7; transition: transform 0.2s; display: inline-block; }
 .nav-dropdown.open .nav-chevron { transform: rotate(180deg); }
-.nav-dropdown-menu { display: none; position: absolute; top: calc(100% + 10px); left: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.4rem; min-width: 235px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+.nav-dropdown-menu { display: none; position: absolute; top: calc(100% + 10px); left: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.4rem; min-width: 235px; max-height: 72vh; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+.nav-dropdown-menu--lessons { min-width: 280px; }
 .nav-dropdown-menu-end { right: 0; left: auto; }
 .nav-dropdown.open .nav-dropdown-menu { display: block; animation: dd-in 0.15s ease; }
 @keyframes dd-in { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
@@ -119,6 +120,8 @@ nav {
 .nav-dropdown-menu a:hover { background: var(--bg); }
 .nav-dropdown-menu a.active { background: #fff7ed; color: #ea580c; font-weight: 700; }
 [data-theme="dark"] .nav-dropdown-menu a.active { background: #27170c; color: #fb923c; }
+.nav-subheader { padding: 0.42rem 0.85rem 0.22rem; color: var(--text-light); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em; }
+.nav-subheader:not(:first-child) { margin-top: 0.2rem; border-top: 1px solid var(--border); }
 
 /* Hamburger */
 .nav-hamburger { display: none; background: none; border: 1.5px solid rgba(255,255,255,0.25); color: #fff; font-size: 1.1rem; cursor: pointer; padding: 0.3rem 0.65rem; border-radius: 10px; line-height: 1; margin-left: 0.5rem; }
@@ -142,6 +145,17 @@ nav {
 }
 .hero h1 { font-size: 2.6rem; font-weight: 800; margin-bottom: 0.75rem; position: relative; letter-spacing: -0.03em; }
 .hero p { font-size: 1.15rem; opacity: 0.92; max-width: 580px; margin: auto; position: relative; }
+.home-shortcuts { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.65rem; margin: 1.75rem auto 0; position: relative; }
+.home-shortcut { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.48rem 0.9rem; border: 1px solid rgba(255,255,255,0.38); border-radius: 999px; background: rgba(15,23,42,0.4); color: #fff; font-size: 0.9rem; font-weight: 700; text-decoration: none; transition: background 0.15s, transform 0.15s; }
+.home-shortcut:hover { background: rgba(255,255,255,0.16); transform: translateY(-2px); }
+.home-shortcut-primary { background: #f97316; border-color: #fdba74; }
+.home-shortcut-primary:hover { background: #ea580c; }
+.home-subsection { margin-top: 2rem; }
+.home-subsection-title { margin-bottom: 0.8rem; color: var(--primary-dark); font-size: 1.05rem; font-weight: 800; }
+.home-subsection-note { margin: -0.35rem 0 0.85rem; color: var(--text-light); font-size: 0.88rem; }
+.topic-card-unavailable { cursor: default; border-style: dashed; }
+.topic-card-unavailable:hover { transform: none; box-shadow: var(--shadow); border-color: var(--border); }
+.topic-card-unavailable .icon { opacity: 0.72; }
 
 /* ── PAGE HEADER (inner pages) ─────────────────────────────── */
 .page-header {
@@ -302,12 +316,17 @@ footer strong { color: #fff; }
     background: #0f172a; flex-direction: column; align-items: stretch;
     padding: 1rem 1.25rem 1.25rem; gap: 0.2rem;
     border-top: 1px solid rgba(255,255,255,0.1);
+    max-height: calc(100vh - 60px); overflow-y: auto; overscroll-behavior: contain;
     box-shadow: 0 12px 32px rgba(0,0,0,0.45);
   }
   .nav-menu.open { display: flex; }
   .nav-link, .nav-dropdown-toggle { width: 100%; text-align: left; border-radius: 10px; }
   .nav-sep { width: 100%; height: 1px; margin: 0.35rem 0; }
-  .nav-dropdown-menu { position: static; background: rgba(255,255,255,0.06); border: none; border-radius: 10px; box-shadow: none; margin-top: 0.15rem; }
+  .nav-dropdown-menu { position: static; background: rgba(255,255,255,0.06); border: none; border-radius: 10px; box-shadow: none; margin-top: 0.15rem; max-height: 45vh; }
+  .nav-dropdown-menu--lessons { max-height: 52vh; }
+  .nav-dropdown-menu a { white-space: normal; }
+  .nav-subheader { color: #cbd5e1; }
+  .nav-subheader:not(:first-child) { border-top-color: rgba(255,255,255,0.14); }
   .nav-dropdown-menu a { color: rgba(255,255,255,0.85); }
   .nav-dropdown-menu a:hover { background: rgba(255,255,255,0.1); color: #fff; }
   .nav-dropdown-menu a.active { background: #f97316; color: #fff; }
